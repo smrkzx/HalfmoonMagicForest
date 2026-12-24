@@ -324,6 +324,13 @@
       setTimeout(() => { copyBtn.innerHTML = orig; }, 1600);
     });
 
+    // Background light rays: forest green beams with gold dust; fewer particles on small screens
+    const raysEl = document.getElementById("raysBg");
+    if (raysEl && window.ParticleRays) {
+      window.ParticleRays(raysEl, { color: "#104911", particleColor: "#ffd449", angle: 0, spread: 1, sparkle: 1, rippleStrength: 1, intro: true,
+        particleCount: window.innerWidth < 700 ? 7000 : 16500 });
+    }
+
     // Printing shows every answer, not just the open one
     document.getElementById("printBtn").addEventListener("click", () => window.print());
     window.addEventListener("beforeprint", () => document.querySelectorAll(".faq details").forEach((d) => { d.open = true; }));
