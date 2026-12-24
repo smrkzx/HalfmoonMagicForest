@@ -13,8 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="preload" href="fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
 <body data-lang="en">
@@ -26,20 +25,25 @@
       <span class="brand-name">Halfmoon Magic Forest</span>
     </a>
     <nav class="nav" id="nav" aria-label="Sections">
-      <a href="#venues"><span class="t-en">Venues</span><span class="t-th">สถานที่</span></a>
-      <a href="#beach"><span class="t-en">Beach Club</span><span class="t-th">บีชคลับ</span></a>
-      <a href="#operations"><span class="t-en">Operations</span><span class="t-th">ระบบงาน</span></a>
-      <a href="#pricing"><span class="t-en">Pricing</span><span class="t-th">ราคา</span></a>
-      <a href="#dates"><span class="t-en">Dates</span><span class="t-th">ปฏิทิน</span></a>
-      <a href="#faq"><span class="t-en">FAQ</span><span class="t-th">คำถามที่พบบ่อย</span></a>
-      <a href="#contact"><span class="t-en">Contact</span><span class="t-th">ติดต่อ</span></a>
+      <a href="#venues"><span class="t-en" data-i="0">Venues</span><span class="t-th">สถานที่</span></a>
+      <a href="#beach"><span class="t-en" data-i="1">Beach Club</span><span class="t-th">บีชคลับ</span></a>
+      <a href="#operations"><span class="t-en" data-i="2">Operations</span><span class="t-th">ระบบงาน</span></a>
+      <a href="#pricing"><span class="t-en" data-i="3">Pricing</span><span class="t-th">ราคา</span></a>
+      <a href="#dates"><span class="t-en" data-i="4">Dates</span><span class="t-th">ปฏิทิน</span></a>
+      <a href="#faq"><span class="t-en" data-i="5">FAQ</span><span class="t-th">คำถามที่พบบ่อย</span></a>
+      <a href="#contact"><span class="t-en" data-i="6">Contact</span><span class="t-th">ติดต่อ</span></a>
     </nav>
     <div class="header-tools">
-      <div class="lang" role="group" aria-label="Language">
-        <button data-lang="en" class="active">EN</button>
-        <button data-lang="th">ไทย</button>
-      </div>
-      <a class="btn btn-gold btn-sm" href="#enquire"><span class="t-en">Enquire</span><span class="t-th">สอบถาม</span></a>
+      <label class="lang">
+        <select id="langSelect" aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="th" lang="th">ไทย</option>
+          <option value="ru" lang="ru">Русский</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="he" lang="he">עברית</option>
+        </select>
+      </label>
+      <a class="btn btn-gold btn-sm" href="#enquire"><span class="t-en" data-i="7">Enquire</span><span class="t-th">สอบถาม</span></a>
       <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span></button>
     </div>
   </div>
@@ -51,25 +55,25 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="eyebrow"><span class="t-en">KOH PHANGAN • EST. 2002</span><span class="t-th">เกาะพะงัน • ก่อตั้งปี 2002</span></span>
-        <h1>Halfmoon Magic Forest<em><span class="t-en">Multi-Scale Venue Rental 2027</span><span class="t-th">บริการเช่าสถานที่จัดงานครบทุกสเกล ปี 2027</span></em></h1>
-        <p class="lede"><span class="t-en">From intimate 20-guest jungle gatherings in <strong>The Cave</strong> and 1,000-guest bamboo-arch nights on <strong>G-Floor</strong> to full 5,000-capacity <strong>Prime Stage</strong> takeovers — plus our secondary <strong>Harmony Beach Club</strong> option open daily on Ban Tai Bay.</span>
+        <span class="eyebrow"><span class="t-en" data-i="8">KOH PHANGAN • EST. 2002</span><span class="t-th">เกาะพะงัน • ก่อตั้งปี 2002</span></span>
+        <h1>Halfmoon Magic Forest<em><span class="t-en" data-i="9">Multi-Scale Venue Rental 2027</span><span class="t-th">บริการเช่าสถานที่จัดงานครบทุกสเกล ปี 2027</span></em></h1>
+        <p class="lede"><span class="t-en" data-i="10">From intimate 20-guest jungle gatherings in <strong>The Cave</strong> and 1,000-guest bamboo-arch nights on <strong>G-Floor</strong> to full 5,000-capacity <strong>Prime Stage</strong> takeovers — plus our secondary <strong>Harmony Beach Club</strong> option open daily on Ban Tai Bay.</span>
         <span class="t-th">รองรับตั้งแต่งานส่วนตัว 20 ท่านใน <strong>The Cave</strong>, คืนดนตรีบูทีค 1,000 ท่านที่ <strong>G-Floor</strong> ไปจนถึงเช่าเหมาทั้งป่า 5,000 ท่านที่ <strong>Prime Stage</strong> พร้อมทางเลือกเสริมริมทะเล <strong>Harmony Beach Club</strong> เปิดให้เช่าทุกวันที่อ่าวบ้านใต้</span></p>
         <div class="hero-cta">
-          <a class="btn btn-gold" href="#enquire"><span class="t-en">Start an enquiry</span><span class="t-th">เริ่มสอบถามเช่าสถานที่</span></a>
-          <a class="btn btn-line" href="#venues"><span class="t-en">Explore the venues</span><span class="t-th">ดูสถานที่ทั้ง 4 สเกล</span></a>
+          <a class="btn btn-gold" href="#enquire"><span class="t-en" data-i="11">Start an enquiry</span><span class="t-th">เริ่มสอบถามเช่าสถานที่</span></a>
+          <a class="btn btn-line" href="#venues"><span class="t-en" data-i="12">Explore the venues</span><span class="t-th">ดูสถานที่ทั้ง 4 สเกล</span></a>
         </div>
       </div>
       <figure class="hero-photo">
-        <img src="img/gfloor_lasers.jpg" alt="G-Floor bamboo arch stage with lasers and a full crowd" width="720" height="480">
-        <figcaption><span class="t-en">Illuminated Laser Canopy</span><span class="t-th">ระบบแสงและเลเซอร์เต็มรูปแบบ</span> — G-Floor</figcaption>
+        <span class="frame" tabindex="0" role="button"><img class="photo" src="img/gfloor_lasers.jpg" alt="G-Floor bamboo arch stage with lasers and a full crowd" width="720" height="480"></span>
+        <figcaption><span class="t-en" data-i="13">Illuminated Laser Canopy</span><span class="t-th">ระบบแสงและเลเซอร์เต็มรูปแบบ</span> — G-Floor</figcaption>
       </figure>
     </div>
     <div class="stats">
-        <div><div class="stat-num">20 – 5,000</div><div class="stat-cap"><span class="t-en">4 Modular Event Scales</span><span class="t-th">4 สเกลพื้นที่ปรับขนาดได้</span></div></div>
-        <div><div class="stat-num">25+ Yrs</div><div class="stat-cap"><span class="t-en">Koh Phangan Legacy (Est. 2002)</span><span class="t-th">ประสบการณ์เกาะพะงันกว่า 25 ปี</span></div></div>
-        <div><div class="stat-num">3 Stages + Beach</div><div class="stat-cap"><span class="t-en">Magic Forest + Daily Beach Club</span><span class="t-th">3 เวทีป่าหลัก + บีชคลับรายวัน</span></div></div>
-        <div><div class="stat-num">25 Dates + Daily</div><div class="stat-cap"><span class="t-en">2027 Calendar &amp; Custom Rental</span><span class="t-th">รอบปี 2027 + เช่าวันกำหนดเอง</span></div></div>
+        <div><div class="stat-num">20 – 5,000</div><div class="stat-cap"><span class="t-en" data-i="14">4 Modular Event Scales</span><span class="t-th">4 สเกลพื้นที่ปรับขนาดได้</span></div></div>
+        <div><div class="stat-num">25+ Yrs</div><div class="stat-cap"><span class="t-en" data-i="15">Koh Phangan Legacy (Est. 2002)</span><span class="t-th">ประสบการณ์เกาะพะงันกว่า 25 ปี</span></div></div>
+        <div><div class="stat-num">3 Stages + Beach</div><div class="stat-cap"><span class="t-en" data-i="16">Magic Forest + Daily Beach Club</span><span class="t-th">3 เวทีป่าหลัก + บีชคลับรายวัน</span></div></div>
+        <div><div class="stat-num">25 Dates + Daily</div><div class="stat-cap"><span class="t-en" data-i="17">2027 Calendar &amp; Custom Rental</span><span class="t-th">รอบปี 2027 + เช่าวันกำหนดเอง</span></div></div>
     </div>
   </div>
 </section>
@@ -77,23 +81,23 @@
 <section id="why">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en">02 — VISION &amp; MAGIC FOREST STORY</span><span class="t-th">02 — วิสัยทัศน์และเรื่องราว Magic Forest</span></span>
-      <h2><span class="t-en">Why Rent Halfmoon Magic Forest?</span><span class="t-th">ทำไมต้องเลือกเช่า Halfmoon Magic Forest?</span></h2>
+      <span class="eyebrow"><span class="t-en" data-i="18">02 — VISION &amp; MAGIC FOREST STORY</span><span class="t-th">02 — วิสัยทัศน์และเรื่องราว Magic Forest</span></span>
+      <h2><span class="t-en" data-i="19">Why Rent Halfmoon Magic Forest?</span><span class="t-th">ทำไมต้องเลือกเช่า Halfmoon Magic Forest?</span></h2>
     </div>
     <blockquote class="pullquote">
-      <p><span class="t-en">“A monumental year is on the horizon — when creativity converges on the iconic landscape of Koh Phangan known as Magic Forest: a sanctuary of art powered by the pulse of music. Let’s awaken this living forest together. I am thrilled to co-create stories with you that will be written into music history forever.”</span>
+      <p><span class="t-en" data-i="20">“A monumental year is on the horizon — when creativity converges on the iconic landscape of Koh Phangan known as Magic Forest: a sanctuary of art powered by the pulse of music. Let’s awaken this living forest together. I am thrilled to co-create stories with you that will be written into music history forever.”</span>
       <span class="t-th">“ปีแห่งความยิ่งใหญ่กำลังเดินทางมา เมื่อความคิดสร้างสรรค์มารวมตัวกันบน Landscape ที่มีเอกลักษณ์ของเกาะพะงัน และถูกเรียกว่า Magic Forest ป่าแห่งความสร้างสรรค์ พื้นที่แห่งผลงานศิลปะ ที่มีพลังของดนตรีขับเคลื่อน เรามาร่วมกันปลุกป่าให้มีชีวิต ตื่นเต้นมากที่กำลังจะได้ร่วมสร้างเรื่องราวที่จะถูกบันทึกเป็นตำนานในวงการดนตรีตลอดไป”</span></p>
-      <footer><span class="t-en">— Jao Pattanasiri (CEO · Mindset 2027)</span>
+      <footer><span class="t-en" data-i="21">— Jao Pattanasiri (CEO · Mindset 2027)</span>
         <span class="t-th">— จาว พัฒนศิริ (CEO · Mindset 2027)</span></footer>
     </blockquote>
     <div class="why-grid">
-      <figure><img class="photo" src="img/night_aerial.jpg" alt="Magic Forest from above at night" width="376" height="720" loading="lazy"><figcaption><span class="t-en">Halfmoon Magic Forest — Illuminated Jungle Sanctuary, Ban Tai, Koh Phangan</span>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/night_aerial.jpg" alt="Magic Forest from above at night" width="376" height="720" loading="lazy"></span><figcaption><span class="t-en" data-i="22">Halfmoon Magic Forest — Illuminated Jungle Sanctuary, Ban Tai, Koh Phangan</span>
         <span class="t-th">Halfmoon Magic Forest — อาณาจักรจัดงานกลางป่า บ้านใต้ เกาะพะงัน</span></figcaption></figure>
       <div class="reasons">
-          <div class="reason"><span class="num">01</span><h3><span class="t-en">Global Brand Gravity</span><span class="t-th">พลังแบรนด์ระดับโลก</span></h3><p><span class="t-en">25+ years of island heritage with built-in international festival travelers and official website/IG/FB co-promotion.</span><span class="t-th">ตำนานกว่า 25 ปีบนเกาะพะงัน พร้อมฐานนักท่องเที่ยวต่างชาติและช่องทางโปรโมตเว็บไซต์/IG/FB ทางการ</span></p></div>
-          <div class="reason"><span class="num">02</span><h3><span class="t-en">Plug-and-Play Jungle</span><span class="t-th">พร้อมจัดงานได้ทันที</span></h3><p><span class="t-en">Permanent Star Canopy, Bamboo Arch, VIP decks, power grid, bars, food court, entry gates, and dedicated parking.</span><span class="t-th">โครงสร้างถาวรครบทั้ง Star Canopy, ซุ้มไม้ไผ่, โซน VIP, ระบบไฟ, บาร์, ศูนย์อาหาร, ประตูทางเข้า และลานจอดรถ</span></p></div>
-          <div class="reason"><span class="num">03</span><h3><span class="t-en">Proven Local Operations</span><span class="t-th">ทีมปฏิบัติการมืออาชีพ</span></h3><p><span class="t-en">Licensed venue with uniformed Halfmoon Security, First Aid, box office, deposit counters, and local authority coordination.</span><span class="t-th">ใบอนุญาตถูกต้อง พร้อมทีม Halfmoon Security หน่วยปฐมพยาบาล บ็อกซ์ออฟฟิศ และประสานงานท้องถิ่น</span></p></div>
-          <div class="reason"><span class="num">04</span><h3><span class="t-en">Transparent Financials</span><span class="t-th">โปร่งใส ตรวจสอบได้</span></h3><p><span class="t-en">Flexible pricing tailored by Scale + Management Plan + Business Model, with shared real-time ticketing &amp; POS dashboards.</span><span class="t-th">ปรับราคาตามขนาดงาน แผนบริหาร และโมเดลธุรกิจ พร้อมแดชบอร์ดขายบัตรและ POS แบบเรียลไทม์</span></p></div>
+          <div class="reason"><span class="num">01</span><h3><span class="t-en" data-i="23">Global Brand Gravity</span><span class="t-th">พลังแบรนด์ระดับโลก</span></h3><p><span class="t-en" data-i="24">25+ years of island heritage with built-in international festival travelers and official website/IG/FB co-promotion.</span><span class="t-th">ตำนานกว่า 25 ปีบนเกาะพะงัน พร้อมฐานนักท่องเที่ยวต่างชาติและช่องทางโปรโมตเว็บไซต์/IG/FB ทางการ</span></p></div>
+          <div class="reason"><span class="num">02</span><h3><span class="t-en" data-i="25">Plug-and-Play Jungle</span><span class="t-th">พร้อมจัดงานได้ทันที</span></h3><p><span class="t-en" data-i="26">Permanent Star Canopy, Bamboo Arch, VIP decks, power grid, bars, food court, entry gates, and dedicated parking.</span><span class="t-th">โครงสร้างถาวรครบทั้ง Star Canopy, ซุ้มไม้ไผ่, โซน VIP, ระบบไฟ, บาร์, ศูนย์อาหาร, ประตูทางเข้า และลานจอดรถ</span></p></div>
+          <div class="reason"><span class="num">03</span><h3><span class="t-en" data-i="27">Proven Local Operations</span><span class="t-th">ทีมปฏิบัติการมืออาชีพ</span></h3><p><span class="t-en" data-i="28">Licensed venue with uniformed Halfmoon Security, First Aid, box office, deposit counters, and local authority coordination.</span><span class="t-th">ใบอนุญาตถูกต้อง พร้อมทีม Halfmoon Security หน่วยปฐมพยาบาล บ็อกซ์ออฟฟิศ และประสานงานท้องถิ่น</span></p></div>
+          <div class="reason"><span class="num">04</span><h3><span class="t-en" data-i="29">Transparent Financials</span><span class="t-th">โปร่งใส ตรวจสอบได้</span></h3><p><span class="t-en" data-i="30">Flexible pricing tailored by Scale + Management Plan + Business Model, with shared real-time ticketing &amp; POS dashboards.</span><span class="t-th">ปรับราคาตามขนาดงาน แผนบริหาร และโมเดลธุรกิจ พร้อมแดชบอร์ดขายบัตรและ POS แบบเรียลไทม์</span></p></div>
       </div>
     </div>
   </div>
@@ -102,8 +106,8 @@
 <section id="venues" class="band" data-nav="venues">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en">03 — INTERACTIVE MASTER PLAN</span><span class="t-th">03 — แผนผังอินเทอร์แอกทีฟ</span></span>
-      <h2><span class="t-en">Explore Magic Forest Zones &amp; Secondary Beach Club</span><span class="t-th">คลิกเลือกโซนใน Magic Forest และทางเลือกเสริมริมทะเล</span></h2>
+      <span class="eyebrow"><span class="t-en" data-i="31">03 — INTERACTIVE MASTER PLAN</span><span class="t-th">03 — แผนผังอินเทอร์แอกทีฟ</span></span>
+      <h2><span class="t-en" data-i="32">Explore Magic Forest Zones &amp; Secondary Beach Club</span><span class="t-th">คลิกเลือกโซนใน Magic Forest และทางเลือกเสริมริมทะเล</span></h2>
     </div>
     <div class="chips" role="group" aria-label="Zones">
         <button class="zone-tab" data-zone="cave">The Cave (20–100)</button>
@@ -170,13 +174,13 @@
       </svg>
     </div>
     <div class="zone-detail">
-      <figure><img class="photo" id="zoneImg" src="img/night_aerial.jpg" alt=""><figcaption id="zoneBadge"></figcaption></figure>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo" id="zoneImg" src="img/night_aerial.jpg" alt=""></span><figcaption id="zoneBadge"></figcaption></figure>
       <div>
         <h3 class="serif" id="zoneName"></h3>
         <div id="zoneHours"></div>
         <p id="zoneDesc"></p>
         <ul class="facts plain" id="zoneSpecs"></ul>
-        <button class="btn btn-gold" id="selectZoneForInquiry"><span class="t-en">Select This Zone for Inquiry</span><span class="t-th">เลือกโซนนี้เพื่อสอบถามราคา</span></button>
+        <button class="btn btn-gold" id="selectZoneForInquiry"><span class="t-en" data-i="33">Select This Zone for Inquiry</span><span class="t-th">เลือกโซนนี้เพื่อสอบถามราคา</span></button>
       </div>
     </div>
   </div>
@@ -185,26 +189,26 @@
 <section id="prime" data-nav="venues">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en">04 — FLAGSHIP MAIN ARENA</span><span class="t-th">04 — เวทีหลักแฟลกชิป</span></span>
-      <h2><span class="t-en">Prime Stage — Concert &amp; EDM Main Arena</span><span class="t-th">Prime Stage — เวทีคอนเสิร์ตและ EDM ระดับเฟสติวัล</span></h2>
+      <span class="eyebrow"><span class="t-en" data-i="34">04 — FLAGSHIP MAIN ARENA</span><span class="t-th">04 — เวทีหลักแฟลกชิป</span></span>
+      <h2><span class="t-en" data-i="35">Prime Stage — Concert &amp; EDM Main Arena</span><span class="t-th">Prime Stage — เวทีคอนเสิร์ตและ EDM ระดับเฟสติวัล</span></h2>
     </div>
     <div class="cols">
       <div class="stack tall">
-        <figure><img class="photo" src="img/prime_canopy.jpg" alt="Prime Stage Star Canopy from above" loading="lazy" decoding="async"><figcaption><span class="t-en">Iconic White Star Canopy — Open-Air Jungle Main Stage</span><span class="t-th">หลังคา Star Canopy สีขาวอันเป็นเอกลักษณ์กลางป่า</span></figcaption></figure>
-        <figure><img class="photo" src="img/prime_vip.jpg" alt="Elevated VIP decks at Prime Stage" loading="lazy" decoding="async"><figcaption><span class="t-en">Elevated VIP A &amp; VIP B Table Decks Overlooking the Main Floor</span><span class="t-th">โซนโต๊ะ VIP A &amp; VIP B ยกระดับ มองเห็นฟลอร์หลักชัดเจน</span></figcaption></figure>
+        <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/prime_canopy.jpg" alt="Prime Stage Star Canopy from above" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="36">Iconic White Star Canopy — Open-Air Jungle Main Stage</span><span class="t-th">หลังคา Star Canopy สีขาวอันเป็นเอกลักษณ์กลางป่า</span></figcaption></figure>
+        <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/prime_vip.jpg" alt="Elevated VIP decks at Prime Stage" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="37">Elevated VIP A &amp; VIP B Table Decks Overlooking the Main Floor</span><span class="t-th">โซนโต๊ะ VIP A &amp; VIP B ยกระดับ มองเห็นฟลอร์หลักชัดเจน</span></figcaption></figure>
       </div>
       <div class="stack">
         <div>
-          <h3><span class="t-en">Production &amp; Arena Highlights</span><span class="t-th">จุดเด่นเวทีและระบบโปรดักชัน</span></h3>
-          <ul class="facts" style="margin-top:14px"><li><span class="t-en"><strong>Large-Scale Concert &amp; EDM Ready:</strong> Built for international headliner DJs, live electronic acts, and global brand festival showcases.</span><span class="t-th"><strong>รองรับคอนเสิร์ตและ EDM ขนาดใหญ่:</strong> ออกแบบมาเพื่อดีเจระดับโลก ไลฟ์อิเล็กทรอนิกส์ และงานโชว์เคสแบรนด์</span></li>
-          <li><span class="t-en"><strong>Iconic White Star Canopy:</strong> Architectural centerpiece delivering instant visual identity, weather shelter, and dramatic lighting projection.</span><span class="t-th"><strong>หลังคา Star Canopy สีขาว:</strong> ซิกเนเจอร์ที่สร้างภาพจำทันที ป้องกันสภาพอากาศ และรองรับการฉายแสงเลเซอร์</span></li>
-          <li><span class="t-en"><strong>VIP A &amp; VIP B Revenue Decks:</strong> Elevated table zones with direct sightlines, dedicated bottle service, and high-margin VIP hospitality.</span><span class="t-th"><strong>โซนสร้างรายได้ VIP A &amp; VIP B:</strong> พื้นที่ยกระดับพร้อมมุมมองชัดเจน รองรับบริการเปิดโต๊ะและเครื่องดื่มพรีเมียม</span></li>
-          <li><span class="t-en"><strong>Full Takeover Synergy:</strong> Combine Prime Stage with G-Floor &amp; The Cave for up to <strong>4,000–5,000 capacity</strong> on Official Halfmoon Nights.</span><span class="t-th"><strong>เชื่อมต่อได้ทั้งอาณาจักร:</strong> ผสาน Prime Stage ร่วมกับ G-Floor และ The Cave รองรับสูงสุด <strong>4,000–5,000 ท่าน</strong></span></li></ul>
+          <h3><span class="t-en" data-i="38">Production &amp; Arena Highlights</span><span class="t-th">จุดเด่นเวทีและระบบโปรดักชัน</span></h3>
+          <ul class="facts" style="margin-top:14px"><li><span class="t-en" data-i="39"><strong>Large-Scale Concert &amp; EDM Ready:</strong> Built for international headliner DJs, live electronic acts, and global brand festival showcases.</span><span class="t-th"><strong>รองรับคอนเสิร์ตและ EDM ขนาดใหญ่:</strong> ออกแบบมาเพื่อดีเจระดับโลก ไลฟ์อิเล็กทรอนิกส์ และงานโชว์เคสแบรนด์</span></li>
+          <li><span class="t-en" data-i="40"><strong>Iconic White Star Canopy:</strong> Architectural centerpiece delivering instant visual identity, weather shelter, and dramatic lighting projection.</span><span class="t-th"><strong>หลังคา Star Canopy สีขาว:</strong> ซิกเนเจอร์ที่สร้างภาพจำทันที ป้องกันสภาพอากาศ และรองรับการฉายแสงเลเซอร์</span></li>
+          <li><span class="t-en" data-i="41"><strong>VIP A &amp; VIP B Revenue Decks:</strong> Elevated table zones with direct sightlines, dedicated bottle service, and high-margin VIP hospitality.</span><span class="t-th"><strong>โซนสร้างรายได้ VIP A &amp; VIP B:</strong> พื้นที่ยกระดับพร้อมมุมมองชัดเจน รองรับบริการเปิดโต๊ะและเครื่องดื่มพรีเมียม</span></li>
+          <li><span class="t-en" data-i="42"><strong>Full Takeover Synergy:</strong> Combine Prime Stage with G-Floor &amp; The Cave for up to <strong>4,000–5,000 capacity</strong> on Official Halfmoon Nights.</span><span class="t-th"><strong>เชื่อมต่อได้ทั้งอาณาจักร:</strong> ผสาน Prime Stage ร่วมกับ G-Floor และ The Cave รองรับสูงสุด <strong>4,000–5,000 ท่าน</strong></span></li></ul>
         </div>
-        <p><span class="badge"><span class="t-en">From 2,500,000 THB • 7-Day Window</span><span class="t-th">เริ่มต้น 2.5 ล้านบาท • รวม 7 วัน</span></span> &nbsp; <a class="link" href="#pricing"><span class="t-en">See pricing</span><span class="t-th">ดูราคา</span></a></p>
+        <p><span class="badge"><span class="t-en" data-i="43">From 2,500,000 THB • 7-Day Window</span><span class="t-th">เริ่มต้น 2.5 ล้านบาท • รวม 7 วัน</span></span> &nbsp; <a class="link" href="#pricing"><span class="t-en" data-i="44">See pricing</span><span class="t-th">ดูราคา</span></a></p>
         <div class="note">
-          <h3><span class="t-en">Psytrance Heritage Preservation Note</span><span class="t-th">การคงอัตลักษณ์ Psytrance ดั้งเดิม</span></h3>
-          <p><span class="t-en">While Prime Stage welcomes diverse international EDM, Techno, and Concert genres, Official Halfmoon Night takeovers include a <strong>scaled-down Psytrance Heritage element</strong> (curated slot or dedicated zone) to honor our loyal global community and 25-year legacy.</span>
+          <h3><span class="t-en" data-i="45">Psytrance Heritage Preservation Note</span><span class="t-th">การคงอัตลักษณ์ Psytrance ดั้งเดิม</span></h3>
+          <p><span class="t-en" data-i="46">While Prime Stage welcomes diverse international EDM, Techno, and Concert genres, Official Halfmoon Night takeovers include a <strong>scaled-down Psytrance Heritage element</strong> (curated slot or dedicated zone) to honor our loyal global community and 25-year legacy.</span>
           <span class="t-th">แม้ Prime Stage จะเปิดรับดนตรี EDM, Techno และคอนเสิร์ตหลากหลายแนว แต่สำหรับคืนเทศกาล Halfmoon ทางการ จะมีการ<strong>คงสัดส่วนดนตรี Psytrance ดั้งเดิมแบบปรับสเกล</strong> (ช่วงเวลาหรือโซนเฉพาะ) เพื่อรักษาฐานแฟนคลับและตำนาน 25 ปี</span></p>
         </div>
       </div>
@@ -215,28 +219,28 @@
 <section id="gfloor-cave" class="band" data-nav="venues">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en">05 — MID-SCALE &amp; INTIMATE JUNGLE</span><span class="t-th">05 — โซนกลางและโซนส่วนตัว</span></span>
-      <h2><span class="t-en">G-Floor (200–1,000) &amp; The Cave (20–100)</span><span class="t-th">G-Floor (200–1,000 ท่าน) และ The Cave (20–100 ท่าน)</span></h2>
+      <span class="eyebrow"><span class="t-en" data-i="47">05 — MID-SCALE &amp; INTIMATE JUNGLE</span><span class="t-th">05 — โซนกลางและโซนส่วนตัว</span></span>
+      <h2><span class="t-en" data-i="48">G-Floor (200–1,000) &amp; The Cave (20–100)</span><span class="t-th">G-Floor (200–1,000 ท่าน) และ The Cave (20–100 ท่าน)</span></h2>
     </div>
     <div class="cols">
       <div>
         <div class="pair">
-          <figure><img class="photo" src="img/gfloor_bamboo.jpg" alt="G-Floor bamboo garden with a live crowd" loading="lazy" decoding="async"><figcaption><span class="t-en">G-Floor — Bamboo Garden Live</span><span class="t-th">G-Floor — ซุ้มไม้ไผ่บรรยากาศจริง</span></figcaption></figure>
-          <figure><img class="photo" src="img/gfloor_lasers.jpg" alt="G-Floor bamboo arch with lasers" loading="lazy" decoding="async"><figcaption><span class="t-en">Illuminated Laser Canopy</span><span class="t-th">ระบบแสงและเลเซอร์เต็มรูปแบบ</span></figcaption></figure>
+          <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/gfloor_bamboo.jpg" alt="G-Floor bamboo garden with a live crowd" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="49">G-Floor — Bamboo Garden Live</span><span class="t-th">G-Floor — ซุ้มไม้ไผ่บรรยากาศจริง</span></figcaption></figure>
+          <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/gfloor_lasers.jpg" alt="G-Floor bamboo arch with lasers" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="50">Illuminated Laser Canopy</span><span class="t-th">ระบบแสงและเลเซอร์เต็มรูปแบบ</span></figcaption></figure>
         </div>
-        <div class="venue-title"><h3 class="serif">G-Floor</h3><span class="badge">200–1,000 <span class="t-en">Guests</span><span class="t-th">ท่าน</span></span></div>
-        <ul class="facts"><li><span class="t-en"><strong>Signature Bamboo Arch:</strong> Organic jungle architecture wrapped in precision lighting and beams.</span><span class="t-th"><strong>ซุ้มไม้ไผ่ซิกเนเจอร์:</strong> สถาปัตยกรรมธรรมชาติผสานระบบไฟและเลเซอร์สุดล้ำ</span></li>
-          <li><span class="t-en"><strong>Music Focus:</strong> Boutique Melodic Techno, Afro House, Deep House, and curated label showcases.</span><span class="t-th"><strong>แนวดนตรีที่เหมาะสม:</strong> Melodic Techno, Afro House, Deep House และโชว์เคสค่ายเพลงบูทีค</span></li>
-          <li><span class="t-en"><strong>5 Official 2027 Dates:</strong> May 13, May 27, Jun 12, Jun 27, Oct 23 (21:30–Sunrise) + custom private dates.</span><span class="t-th"><strong>5 รอบทางการปี 2027:</strong> 13 พ.ค., 27 พ.ค., 12 มิ.ย., 27 มิ.ย., 23 ต.ค. (21:30–เช้า) + วันส่วนตัว</span></li></ul>
+        <div class="venue-title"><h3 class="serif">G-Floor</h3><span class="badge">200–1,000 <span class="t-en" data-i="51">Guests</span><span class="t-th">ท่าน</span></span></div>
+        <ul class="facts"><li><span class="t-en" data-i="52"><strong>Signature Bamboo Arch:</strong> Organic jungle architecture wrapped in precision lighting and beams.</span><span class="t-th"><strong>ซุ้มไม้ไผ่ซิกเนเจอร์:</strong> สถาปัตยกรรมธรรมชาติผสานระบบไฟและเลเซอร์สุดล้ำ</span></li>
+          <li><span class="t-en" data-i="53"><strong>Music Focus:</strong> Boutique Melodic Techno, Afro House, Deep House, and curated label showcases.</span><span class="t-th"><strong>แนวดนตรีที่เหมาะสม:</strong> Melodic Techno, Afro House, Deep House และโชว์เคสค่ายเพลงบูทีค</span></li>
+          <li><span class="t-en" data-i="54"><strong>5 Official 2027 Dates:</strong> May 13, May 27, Jun 12, Jun 27, Oct 23 (21:30–Sunrise) + custom private dates.</span><span class="t-th"><strong>5 รอบทางการปี 2027:</strong> 13 พ.ค., 27 พ.ค., 12 มิ.ย., 27 มิ.ย., 23 ต.ค. (21:30–เช้า) + วันส่วนตัว</span></li></ul>
       </div>
       <div>
         <div class="pair" style="grid-template-columns:1fr">
-          <figure><img class="photo" src="img/the_cave.jpg" alt="The Cave underground jungle stage" style="aspect-ratio:8/3" loading="lazy"><figcaption><span class="t-en">The Cave — Real Underground Jungle Stage &amp; DJ Booth</span><span class="t-th">The Cave — เวทีถ้ำอันเดอร์กราวด์กลางป่าและบูธดีเจจริง</span></figcaption></figure>
+          <figure class="cave-photo"><span class="frame" tabindex="0" role="button"><img class="photo" src="img/the_cave.jpg" alt="The Cave underground jungle stage" loading="lazy"></span><figcaption><span class="t-en" data-i="55">The Cave — Real Underground Jungle Stage &amp; DJ Booth</span><span class="t-th">The Cave — เวทีถ้ำอันเดอร์กราวด์กลางป่าและบูธดีเจจริง</span></figcaption></figure>
         </div>
-        <div class="venue-title"><h3 class="serif">The Cave</h3><span class="badge">20–100 <span class="t-en">Guests</span><span class="t-th">ท่าน</span></span></div>
-        <ul class="facts"><li><span class="t-en"><strong>Ultra-Private Gatherings:</strong> Tailored for birthday buyouts, VIP hospitality, artist receptions, and secret underground sessions.</span><span class="t-th"><strong>งานส่วนตัวสุดพิเศษ:</strong> เหมาะกับไพรเวทปาร์ตี้วันเกิด งานเลี้ยงวีไอพี และปาร์ตี้เอ็กซ์คลูซีฟกลุ่มเล็ก</span></li>
-          <li><span class="t-en"><strong>Flexible Operating Hours:</strong> Standard 21:30–Sunrise or custom private buyout schedule.</span><span class="t-th"><strong>เวลายืดหยุ่น:</strong> มาตรฐาน 21:30–เช้า หรือปรับเวลาจัดงานตามความต้องการส่วนตัว</span></li>
-          <li><span class="t-en"><strong>Low-Friction Turnkey Setup:</strong> Dedicated bar, sound system, and discreet jungle entrance ready within hours.</span><span class="t-th"><strong>พร้อมใช้งานรวดเร็ว:</strong> บาร์ส่วนตัว ระบบเสียง และทางเข้าที่เป็นส่วนตัวพร้อมเปิดงานทันที</span></li></ul>
+        <div class="venue-title"><h3 class="serif">The Cave</h3><span class="badge">20–100 <span class="t-en" data-i="56">Guests</span><span class="t-th">ท่าน</span></span></div>
+        <ul class="facts"><li><span class="t-en" data-i="57"><strong>Ultra-Private Gatherings:</strong> Tailored for birthday buyouts, VIP hospitality, artist receptions, and secret underground sessions.</span><span class="t-th"><strong>งานส่วนตัวสุดพิเศษ:</strong> เหมาะกับไพรเวทปาร์ตี้วันเกิด งานเลี้ยงวีไอพี และปาร์ตี้เอ็กซ์คลูซีฟกลุ่มเล็ก</span></li>
+          <li><span class="t-en" data-i="58"><strong>Flexible Operating Hours:</strong> Standard 21:30–Sunrise or custom private buyout schedule.</span><span class="t-th"><strong>เวลายืดหยุ่น:</strong> มาตรฐาน 21:30–เช้า หรือปรับเวลาจัดงานตามความต้องการส่วนตัว</span></li>
+          <li><span class="t-en" data-i="59"><strong>Low-Friction Turnkey Setup:</strong> Dedicated bar, sound system, and discreet jungle entrance ready within hours.</span><span class="t-th"><strong>พร้อมใช้งานรวดเร็ว:</strong> บาร์ส่วนตัว ระบบเสียง และทางเข้าที่เป็นส่วนตัวพร้อมเปิดงานทันที</span></li></ul>
       </div>
     </div>
   </div>
@@ -245,33 +249,33 @@
 <section id="beach" data-nav="beach">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en">06 — SECONDARY OPTION • OPEN DAILY</span><span class="t-th">06 — ทางเลือกเสริม • เปิดให้เช่าทุกวัน</span></span>
-      <h2><span class="t-en">DAY 1 HALFMOON on The Beach — Harmony Beach Club</span><span class="t-th">DAY 1 HALFMOON ริมทะเล — Harmony Beach Club</span></h2>
-      <p class="lede"><span class="t-en">Ban Tai Bay • Standalone or Day 1 Pair</span><span class="t-th">อ่าวบ้านใต้ • เช่าเดี่ยวหรือคู่กับป่าได้</span></p>
+      <span class="eyebrow"><span class="t-en" data-i="60">06 — SECONDARY OPTION • OPEN DAILY</span><span class="t-th">06 — ทางเลือกเสริม • เปิดให้เช่าทุกวัน</span></span>
+      <h2><span class="t-en" data-i="61">DAY 1 HALFMOON on The Beach — Harmony Beach Club</span><span class="t-th">DAY 1 HALFMOON ริมทะเล — Harmony Beach Club</span></h2>
+      <p class="lede"><span class="t-en" data-i="62">Ban Tai Bay • Standalone or Day 1 Pair</span><span class="t-th">อ่าวบ้านใต้ • เช่าเดี่ยวหรือคู่กับป่าได้</span></p>
     </div>
     <div class="gallery">
-      <figure><img class="photo" src="img/beach_pool_night.jpg" alt="Harmony Beach Club infinity pool at twilight" loading="lazy" decoding="async"><figcaption><span class="t-en">Harmony Beach Club — Twilight Infinity Pool &amp; Oceanfront Dining (Ban Tai Bay)</span>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/beach_pool_night.jpg" alt="Harmony Beach Club infinity pool at twilight" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="63">Harmony Beach Club — Twilight Infinity Pool &amp; Oceanfront Dining (Ban Tai Bay)</span>
           <span class="t-th">Harmony Beach Club — สระว่ายน้ำริมทะเลและบรรยากาศยามค่ำคืน อ่าวบ้านใต้</span></figcaption></figure>
-      <figure><img class="photo" src="img/beach_day_party.jpg" alt="Day 1 beach party crowd" loading="lazy" decoding="async"><figcaption><span class="t-en">DAY #1 Beach Party Crowd</span><span class="t-th">บรรยากาศ Beach Party DAY #1</span></figcaption></figure>
-      <figure><img class="photo" src="img/beach_dj_live.jpg" alt="Live DJ booth on the beachfront" loading="lazy" decoding="async"><figcaption><span class="t-en">Live Beachfront DJ Booth</span><span class="t-th">บูธดีเจสดริมชายหาด</span></figcaption></figure>
-      <figure><img class="photo" src="img/beach_fire_show.jpg" alt="Fire show at sunset" loading="lazy" decoding="async"><figcaption><span class="t-en">Fire Show &amp; Sunset Energy</span><span class="t-th">โชว์ควงไฟและปาร์ตี้ยามเย็น</span></figcaption></figure>
-      <figure><img class="photo" src="img/beach_drone_map.jpg" alt="Ban Tai Bay from above" loading="lazy" decoding="async"><figcaption><span class="t-en">Ban Tai Bay Aerial Layout</span><span class="t-th">ภาพมุมสูงอ่าวบ้านใต้</span></figcaption></figure>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/beach_day_party.jpg" alt="Day 1 beach party crowd" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="64">DAY #1 Beach Party Crowd</span><span class="t-th">บรรยากาศ Beach Party DAY #1</span></figcaption></figure>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/beach_dj_live.jpg" alt="Live DJ booth on the beachfront" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="65">Live Beachfront DJ Booth</span><span class="t-th">บูธดีเจสดริมชายหาด</span></figcaption></figure>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/beach_fire_show.jpg" alt="Fire show at sunset" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="66">Fire Show &amp; Sunset Energy</span><span class="t-th">โชว์ควงไฟและปาร์ตี้ยามเย็น</span></figcaption></figure>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/beach_drone_map.jpg" alt="Ban Tai Bay from above" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="67">Ban Tai Bay Aerial Layout</span><span class="t-th">ภาพมุมสูงอ่าวบ้านใต้</span></figcaption></figure>
     </div>
     <div class="cols">
       <div>
-        <div class="block-head"><h3 class="serif"><span class="t-en">Morning Block: 08:00 – 12:00</span><span class="t-th">ช่วงเช้า: 08:00 – 12:00 น.</span></h3><span class="badge"><span class="t-en">Sunrise &amp; Longevity</span><span class="t-th">รับแสงอาทิตย์ &amp; เวลเนส</span></span></div>
-        <p><span class="t-en">Ideal for <strong>Sunrise &amp; Longevity Events</strong> — beachfront yoga, breathwork, ice-bath recovery lounges, wellness retreats, healthy brunch pop-ups, and daytime community gatherings.</span>
+        <div class="block-head"><h3 class="serif"><span class="t-en" data-i="68">Morning Block: 08:00 – 12:00</span><span class="t-th">ช่วงเช้า: 08:00 – 12:00 น.</span></h3><span class="badge"><span class="t-en" data-i="69">Sunrise &amp; Longevity</span><span class="t-th">รับแสงอาทิตย์ &amp; เวลเนส</span></span></div>
+        <p><span class="t-en" data-i="70">Ideal for <strong>Sunrise &amp; Longevity Events</strong> — beachfront yoga, breathwork, ice-bath recovery lounges, wellness retreats, healthy brunch pop-ups, and daytime community gatherings.</span>
           <span class="t-th">เหมาะสำหรับ <strong>กิจกรรม Sunrise &amp; Longevity</strong> — โยคะริมหาด เวิร์กชอปฝึกหายใจ บ่อน้ำแข็งฟื้นฟูร่างกาย เวลเนสรีทรีต บรันช์เพื่อสุขภาพ และคอมมูนิตี้ยามเช้า</span></p>
       </div>
       <div>
-        <div class="block-head"><h3 class="serif"><span class="t-en">Daytime &amp; Sunset Block: 12:00 – 24:00</span><span class="t-th">ช่วงกลางวันถึงเที่ยงคืน: 12:00 – 24:00 น.</span></h3><span class="badge"><span class="t-en">3 Rentable Sub-Zones</span><span class="t-th">แบ่งเช่าได้ 3 โซนย่อย</span></span></div>
-        <ul class="facts"><li><span class="t-en"><strong>Finns Beach Club Bali Style:</strong> High-energy daytime pool &amp; sunset beach club parties with international DJs and beachfront daybeds.</span><span class="t-th"><strong>สไตล์ Finns Beach Club Bali:</strong> ปาร์ตี้ริมสระและดีเจยามพระอาทิตย์ตก พร้อมเดย์เบดและบรรยากาศริมทะเลระดับโลก</span></li>
-          <li><span class="t-en"><strong>3 Modular Sub-Zones:</strong> Rent an individual zone (Pool Deck, Beachfront Lawn, or Sunset Lounge) or buy out the entire beach club.</span><span class="t-th"><strong>3 โซนย่อยยืดหยุ่น:</strong> เลือกเช่าเฉพาะโซน (สระว่ายน้ำ, ริมหาด, ซันเซ็ตเลานจ์) หรือเหมาทั้งบีชคลับ</span></li>
-          <li><span class="t-en"><strong>Private &amp; Family Celebrations:</strong> Weddings, milestone birthdays, corporate retreats, and family beachfront dinners.</span><span class="t-th"><strong>งานส่วนตัวและครอบครัว:</strong> งานแต่งงานริมหาด งานวันเกิด ฉลองโอกาสพิเศษ และงานเลี้ยงบริษัท</span></li></ul>
+        <div class="block-head"><h3 class="serif"><span class="t-en" data-i="71">Daytime &amp; Sunset Block: 12:00 – 24:00</span><span class="t-th">ช่วงกลางวันถึงเที่ยงคืน: 12:00 – 24:00 น.</span></h3><span class="badge"><span class="t-en" data-i="72">3 Rentable Sub-Zones</span><span class="t-th">แบ่งเช่าได้ 3 โซนย่อย</span></span></div>
+        <ul class="facts"><li><span class="t-en" data-i="73"><strong>Finns Beach Club Bali Style:</strong> High-energy daytime pool &amp; sunset beach club parties with international DJs and beachfront daybeds.</span><span class="t-th"><strong>สไตล์ Finns Beach Club Bali:</strong> ปาร์ตี้ริมสระและดีเจยามพระอาทิตย์ตก พร้อมเดย์เบดและบรรยากาศริมทะเลระดับโลก</span></li>
+          <li><span class="t-en" data-i="74"><strong>3 Modular Sub-Zones:</strong> Rent an individual zone (Pool Deck, Beachfront Lawn, or Sunset Lounge) or buy out the entire beach club.</span><span class="t-th"><strong>3 โซนย่อยยืดหยุ่น:</strong> เลือกเช่าเฉพาะโซน (สระว่ายน้ำ, ริมหาด, ซันเซ็ตเลานจ์) หรือเหมาทั้งบีชคลับ</span></li>
+          <li><span class="t-en" data-i="75"><strong>Private &amp; Family Celebrations:</strong> Weddings, milestone birthdays, corporate retreats, and family beachfront dinners.</span><span class="t-th"><strong>งานส่วนตัวและครอบครัว:</strong> งานแต่งงานริมหาด งานวันเกิด ฉลองโอกาสพิเศษ และงานเลี้ยงบริษัท</span></li></ul>
       </div>
     </div>
-    <div class="callout"><strong><span class="t-en">Daily Availability:</span><span class="t-th">เปิดให้เช่าทุกวัน:</span></strong>
-          <span class="t-en"> Unlike jungle festival nights, Harmony Beach Club is available for rental <strong>every day of 2027</strong> — book standalone or bundle as Day 1 before Magic Forest.</span>
+    <div class="callout"><strong><span class="t-en" data-i="76">Daily Availability:</span><span class="t-th">เปิดให้เช่าทุกวัน:</span></strong>
+          <span class="t-en" data-i="77"> Unlike jungle festival nights, Harmony Beach Club is available for rental <strong>every day of 2027</strong> — book standalone or bundle as Day 1 before Magic Forest.</span>
           <span class="t-th"> Harmony Beach Club เปิดให้เช่า <strong>ทุกวันตลอดปี 2027</strong> สามารถจองเดี่ยวหรือจับคู่เป็น Day 1 ก่อนเข้าป่า Magic Forest ได้</span></div>
   </div>
 </section>
@@ -279,26 +283,26 @@
 <section id="operations" class="band" data-nav="operations">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en">07 — OPERATIONS &amp; INFRASTRUCTURE</span><span class="t-th">07 — ระบบปฏิบัติการและความปลอดภัย</span></span>
-      <h2><span class="t-en">Proven Site Logistics, Security &amp; Guest Flow</span><span class="t-th">ระบบโลจิสติกส์ ความปลอดภัย และการจัดการฝูงชนระดับมาตรฐาน</span></h2>
-      <p class="lede"><span class="t-en">Drone-Verified Grounds + Uniformed Team</span><span class="t-th">พื้นที่จริงพร้อมทีมรักษาความปลอดภัยในเครื่องแบบ</span></p>
+      <span class="eyebrow"><span class="t-en" data-i="78">07 — OPERATIONS &amp; INFRASTRUCTURE</span><span class="t-th">07 — ระบบปฏิบัติการและความปลอดภัย</span></span>
+      <h2><span class="t-en" data-i="79">Proven Site Logistics, Security &amp; Guest Flow</span><span class="t-th">ระบบโลจิสติกส์ ความปลอดภัย และการจัดการฝูงชนระดับมาตรฐาน</span></h2>
+      <p class="lede"><span class="t-en" data-i="80">Drone-Verified Grounds + Uniformed Team</span><span class="t-th">พื้นที่จริงพร้อมทีมรักษาความปลอดภัยในเครื่องแบบ</span></p>
     </div>
     <div class="strip">
-      <figure><img class="photo" src="img/drone_wide.jpg" alt="Wide aerial view of the jungle site" loading="lazy" decoding="async"><figcaption><span class="t-en">Wide Jungle Perimeter</span><span class="t-th">ภาพมุมสูงรอบพื้นที่ป่า</span></figcaption></figure>
-      <figure><img class="photo" src="img/drone_center.jpg" alt="Central stages and bars from above" loading="lazy" decoding="async"><figcaption><span class="t-en">Central Stages &amp; Bars</span><span class="t-th">แกนกลางเวทีและโซนบาร์</span></figcaption></figure>
-      <figure><img class="photo" src="img/drone_parking.jpg" alt="Parking and entry zone from above" loading="lazy" decoding="async"><figcaption><span class="t-en">Dedicated Parking &amp; Access</span><span class="t-th">ลานจอดรถและทางเข้าหลัก</span></figcaption></figure>
-      <figure><img class="photo" src="img/security.jpg" alt="Uniformed Halfmoon Security team" loading="lazy" decoding="async"><figcaption><span class="t-en">Uniformed Halfmoon Security</span><span class="t-th">ทีม Halfmoon Security มืออาชีพ</span></figcaption></figure>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/drone_wide.jpg" alt="Wide aerial view of the jungle site" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="81">Wide Jungle Perimeter</span><span class="t-th">ภาพมุมสูงรอบพื้นที่ป่า</span></figcaption></figure>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/drone_center.jpg" alt="Central stages and bars from above" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="82">Central Stages &amp; Bars</span><span class="t-th">แกนกลางเวทีและโซนบาร์</span></figcaption></figure>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/drone_parking.jpg" alt="Parking and entry zone from above" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="83">Dedicated Parking &amp; Access</span><span class="t-th">ลานจอดรถและทางเข้าหลัก</span></figcaption></figure>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/security.jpg" alt="Uniformed Halfmoon Security team" loading="lazy" decoding="async"></span><figcaption><span class="t-en" data-i="84">Uniformed Halfmoon Security</span><span class="t-th">ทีม Halfmoon Security มืออาชีพ</span></figcaption></figure>
     </div>
     <div class="cols-3">
-        <div><h3><span class="t-en">Entry, Box Office &amp; VIP Flow</span><span class="t-th">ประตูทางเข้า บ็อกซ์ออฟฟิศ &amp; VIP</span></h3><ul class="facts plain" style="margin-top:14px"><li><span class="t-en">Dedicated General Admission &amp; fast-track VIP entry lanes.</span><span class="t-th">แยกช่องทางเข้า GA และช่องทางด่วน VIP ชัดเจน</span></li>
-        <li><span class="t-en">Permanent Box Office, RFID/wristband check-in &amp; cashless/POS hubs.</span><span class="t-th">บ็อกซ์ออฟฟิศถาวร ระบบเช็คอินริสต์แบนด์ และจุดบริการ POS</span></li>
-        <li><span class="t-en">Secured Bag Deposit counters &amp; lost-and-found station.</span><span class="t-th">จุดรับฝากสัมภาระปลอดภัยและศูนย์บริการลูกค้า</span></li></ul></div>
-        <div><h3><span class="t-en">Safety, Security &amp; Medical</span><span class="t-th">ความปลอดภัยและหน่วยแพทย์</span></h3><ul class="facts plain" style="margin-top:14px"><li><span class="t-en">In-house uniformed <strong>Halfmoon Security</strong> trained in island crowd management.</span><span class="t-th">ทีม <strong>Halfmoon Security</strong> ในเครื่องแบบ เชี่ยวชาญการดูแลฝูงชน</span></li>
-        <li><span class="t-en">On-site <strong>First Aid</strong> clinic with rapid ambulance egress route.</span><span class="t-th">หน่วย <strong>ปฐมพยาบาล (First Aid)</strong> ประจำจุดพร้อมเส้นทางรถพยาบาล</span></li>
-        <li><span class="t-en">Full perimeter lighting, CCTV zones, and local authority liaison.</span><span class="t-th">ไฟส่องสว่างรอบพื้นที่ จุดกล้องวงจรปิด และประสานงานท้องถิ่น</span></li></ul></div>
-        <div><h3><span class="t-en">Utilities, F&amp;B &amp; Transport</span><span class="t-th">สาธารณูปโภค อาหาร และการเดินทาง</span></h3><ul class="facts plain" style="margin-top:14px"><li><span class="t-en">Dedicated car/motorbike parking &amp; island songthaew drop-off bay.</span><span class="t-th">ลานจอดรถยนต์/มอเตอร์ไซค์ และจุดรับ-ส่งรถสองแถวเกาะพะงัน</span></li>
-        <li><span class="t-en">High-capacity power infrastructure, multiple bar clusters &amp; food court.</span><span class="t-th">ระบบไฟฟ้ากำลังสูง คลัสเตอร์บาร์หลายจุด และศูนย์อาหาร</span></li>
-        <li><span class="t-en">Artist backstage access, load-in road, and equipment storage.</span><span class="t-th">ทางเข้าหลังเวทีสำหรับศิลปิน เส้นทางขนส่งอุปกรณ์ และห้องเก็บของ</span></li></ul></div>
+        <div><h3><span class="t-en" data-i="85">Entry, Box Office &amp; VIP Flow</span><span class="t-th">ประตูทางเข้า บ็อกซ์ออฟฟิศ &amp; VIP</span></h3><ul class="facts plain" style="margin-top:14px"><li><span class="t-en" data-i="86">Dedicated General Admission &amp; fast-track VIP entry lanes.</span><span class="t-th">แยกช่องทางเข้า GA และช่องทางด่วน VIP ชัดเจน</span></li>
+        <li><span class="t-en" data-i="87">Permanent Box Office, RFID/wristband check-in &amp; cashless/POS hubs.</span><span class="t-th">บ็อกซ์ออฟฟิศถาวร ระบบเช็คอินริสต์แบนด์ และจุดบริการ POS</span></li>
+        <li><span class="t-en" data-i="88">Secured Bag Deposit counters &amp; lost-and-found station.</span><span class="t-th">จุดรับฝากสัมภาระปลอดภัยและศูนย์บริการลูกค้า</span></li></ul></div>
+        <div><h3><span class="t-en" data-i="89">Safety, Security &amp; Medical</span><span class="t-th">ความปลอดภัยและหน่วยแพทย์</span></h3><ul class="facts plain" style="margin-top:14px"><li><span class="t-en" data-i="90">In-house uniformed <strong>Halfmoon Security</strong> trained in island crowd management.</span><span class="t-th">ทีม <strong>Halfmoon Security</strong> ในเครื่องแบบ เชี่ยวชาญการดูแลฝูงชน</span></li>
+        <li><span class="t-en" data-i="91">On-site <strong>First Aid</strong> clinic with rapid ambulance egress route.</span><span class="t-th">หน่วย <strong>ปฐมพยาบาล (First Aid)</strong> ประจำจุดพร้อมเส้นทางรถพยาบาล</span></li>
+        <li><span class="t-en" data-i="92">Full perimeter lighting, CCTV zones, and local authority liaison.</span><span class="t-th">ไฟส่องสว่างรอบพื้นที่ จุดกล้องวงจรปิด และประสานงานท้องถิ่น</span></li></ul></div>
+        <div><h3><span class="t-en" data-i="93">Utilities, F&amp;B &amp; Transport</span><span class="t-th">สาธารณูปโภค อาหาร และการเดินทาง</span></h3><ul class="facts plain" style="margin-top:14px"><li><span class="t-en" data-i="94">Dedicated car/motorbike parking &amp; island songthaew drop-off bay.</span><span class="t-th">ลานจอดรถยนต์/มอเตอร์ไซค์ และจุดรับ-ส่งรถสองแถวเกาะพะงัน</span></li>
+        <li><span class="t-en" data-i="95">High-capacity power infrastructure, multiple bar clusters &amp; food court.</span><span class="t-th">ระบบไฟฟ้ากำลังสูง คลัสเตอร์บาร์หลายจุด และศูนย์อาหาร</span></li>
+        <li><span class="t-en" data-i="96">Artist backstage access, load-in road, and equipment storage.</span><span class="t-th">ทางเข้าหลังเวทีสำหรับศิลปิน เส้นทางขนส่งอุปกรณ์ และห้องเก็บของ</span></li></ul></div>
     </div>
   </div>
 </section>
@@ -306,50 +310,50 @@
 <section id="pricing" data-nav="pricing">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en">08 — TIERED PRICING &amp; COMMERCIAL FRAMEWORK</span><span class="t-th">08 — อัตราค่าเช่าสถานที่และโครงสร้างข้อเสนอ</span></span>
-      <h2><span class="t-en">Venue Rental Tiers, 7-Day Window &amp; Production Takeover</span><span class="t-th">แพ็กเกจเช่าสถานที่ สิทธิ์ใช้งาน 7 วัน และออปชัน Standard of Halfmoon</span></h2>
-      <p class="lede"><span class="t-en">Draft Contract Available Upon Clear Format</span><span class="t-th">ขอดูร่างสัญญาเช่าได้ทันทีเมื่อรูปแบบงานชัดเจน</span></p>
+      <span class="eyebrow"><span class="t-en" data-i="97">08 — TIERED PRICING &amp; COMMERCIAL FRAMEWORK</span><span class="t-th">08 — อัตราค่าเช่าสถานที่และโครงสร้างข้อเสนอ</span></span>
+      <h2><span class="t-en" data-i="98">Venue Rental Tiers, 7-Day Window &amp; Production Takeover</span><span class="t-th">แพ็กเกจเช่าสถานที่ สิทธิ์ใช้งาน 7 วัน และออปชัน Standard of Halfmoon</span></h2>
+      <p class="lede"><span class="t-en" data-i="99">Draft Contract Available Upon Clear Format</span><span class="t-th">ขอดูร่างสัญญาเช่าได้ทันทีเมื่อรูปแบบงานชัดเจน</span></p>
     </div>
     <div class="tiers">
-        <div class="tier"><div class="tier-label"><span class="t-en">TIER 1 • PRIME STAGE ONLY (DRY-HIRE)</span>
-        <span class="t-th">แบบที่ 1 • เช่าเฉพาะ PRIME STAGE (เวทีเปล่า)</span></div><div class="tier-price"><span class="t-en">From 2,500,000 THB</span>
-        <span class="t-th">เริ่มต้น 2,500,000 บาท (2.5 ล้าน)</span></div><ul class="facts"><li><span class="t-en"><strong>7-Day Venue Access Window:</strong> <strong>5 days pre-event</strong> (setup, custom decor, area customization &amp; vendor/stall layout) + <strong>Event Day</strong> + <strong>2 days post-event</strong> (teardown).</span><span class="t-th"><strong>กำหนดเวลาเช่ารวม 7 วัน:</strong> <strong>ก่อนวันงาน 5 วัน</strong> (จัดเตรียม ตกแต่ง ปรับพื้นที่ และจัดรูปแบบร้านค้า) + <strong>วันงาน</strong> + <strong>หลังวันงาน 2 วัน</strong></span></li>
-        <li><span class="t-en">Empty Main Stage dry-hire — bring your own custom production rig.</span><span class="t-th">เช่าเวทีหลักเปล่า พร้อมพื้นที่สำหรับนำโปรดักชันของท่านมาติดตั้งเอง</span></li></ul></div>
-        <div class="tier"><div class="tier-label"><span class="t-en">TIER 2 • FULL MAGIC FOREST (VENUE ONLY)</span>
-        <span class="t-th">แบบที่ 2 • เช่าทั้ง MAGIC FOREST (เฉพาะ VENUE)</span></div><div class="tier-price"><span class="t-en">From 3,000,000 THB</span>
-        <span class="t-th">เริ่มต้น 3,000,000 บาท (3 ล้าน)</span></div><ul class="facts"><li><span class="t-en"><strong>All 3 Stages Included:</strong> Prime Stage + G-Floor + The Cave (7-Day Access Window).</span><span class="t-th"><strong>ครอบคลุมครบทั้ง 3 เวที:</strong> Prime Stage + G-Floor + The Cave (สิทธิ์ใช้งานรวม 7 วัน)</span></li>
-        <li><span class="t-en"><strong>Included Basic Infrastructure:</strong> Parking, Main Entrance Gates, Gardens &amp; Seating Areas, Restrooms, Food Zone &amp; Night Market Area.</span><span class="t-th"><strong>รวมสิ่งอำนวยความสะดวกพื้นฐาน:</strong> ที่จอดรถ, ประตูทางเข้า, สวนและพื้นที่นั่ง, ห้องน้ำ, โซนอาหาร และตลาดนัด</span></li>
-        <li><span class="t-en"><strong>Excluded:</strong> Production, Sound &amp; Lighting equipment.</span><span class="t-th"><strong>ไม่รวม:</strong> อุปกรณ์ Production, Sound &amp; Lights</span></li></ul></div>
-        <div class="tier"><div class="tier-label"><span class="t-en">OPTIONAL ADD-ON • PRODUCTION TAKEOVER</span>
-        <span class="t-th">ออปชันเสริม • TAKE OVER อุปกรณ์มาตรฐาน</span></div><div class="tier-price"><span class="t-en">+ Approx. 1,000,000 THB</span>
-        <span class="t-th">+ ประมาณ 1,000,000 บาท</span></div><ul class="facts"><li><span class="t-en"><strong>Standard of Halfmoon Production:</strong> Full festival-grade Sound &amp; Lighting system matching official Halfmoon standards.</span><span class="t-th"><strong>มาตรฐาน Standard of Halfmoon:</strong> ระบบเสียง แสง และโปรดักชันระดับเดียวกับงานเทศกาล Halfmoon ทางการ</span></li>
-        <li><span class="t-en"><strong>DJ Mixing &amp; Control + Crew:</strong> Complete DJ Mixing/Control setup plus dedicated Halfmoon technical &amp; operations crew.</span><span class="t-th"><strong>ระบบดีเจ Mixing คอนโทรล + ทีมดูแล:</strong> พร้อมทีมเทคนิคและทีมปฏิบัติการประจำงานครบชุด</span></li></ul></div>
+        <div class="tier"><div class="tier-label"><span class="t-en" data-i="100">TIER 1 • PRIME STAGE ONLY (DRY-HIRE)</span>
+        <span class="t-th">แบบที่ 1 • เช่าเฉพาะ PRIME STAGE (เวทีเปล่า)</span></div><div class="tier-price"><span class="t-en" data-i="101">From 2,500,000 THB</span>
+        <span class="t-th">เริ่มต้น 2,500,000 บาท (2.5 ล้าน)</span></div><ul class="facts"><li><span class="t-en" data-i="102"><strong>7-Day Venue Access Window:</strong> <strong>5 days pre-event</strong> (setup, custom decor, area customization &amp; vendor/stall layout) + <strong>Event Day</strong> + <strong>2 days post-event</strong> (teardown).</span><span class="t-th"><strong>กำหนดเวลาเช่ารวม 7 วัน:</strong> <strong>ก่อนวันงาน 5 วัน</strong> (จัดเตรียม ตกแต่ง ปรับพื้นที่ และจัดรูปแบบร้านค้า) + <strong>วันงาน</strong> + <strong>หลังวันงาน 2 วัน</strong></span></li>
+        <li><span class="t-en" data-i="103">Empty Main Stage dry-hire — bring your own custom production rig.</span><span class="t-th">เช่าเวทีหลักเปล่า พร้อมพื้นที่สำหรับนำโปรดักชันของท่านมาติดตั้งเอง</span></li></ul></div>
+        <div class="tier"><div class="tier-label"><span class="t-en" data-i="104">TIER 2 • FULL MAGIC FOREST (VENUE ONLY)</span>
+        <span class="t-th">แบบที่ 2 • เช่าทั้ง MAGIC FOREST (เฉพาะ VENUE)</span></div><div class="tier-price"><span class="t-en" data-i="105">From 3,000,000 THB</span>
+        <span class="t-th">เริ่มต้น 3,000,000 บาท (3 ล้าน)</span></div><ul class="facts"><li><span class="t-en" data-i="106"><strong>All 3 Stages Included:</strong> Prime Stage + G-Floor + The Cave (7-Day Access Window).</span><span class="t-th"><strong>ครอบคลุมครบทั้ง 3 เวที:</strong> Prime Stage + G-Floor + The Cave (สิทธิ์ใช้งานรวม 7 วัน)</span></li>
+        <li><span class="t-en" data-i="107"><strong>Included Basic Infrastructure:</strong> Parking, Main Entrance Gates, Gardens &amp; Seating Areas, Restrooms, Food Zone &amp; Night Market Area.</span><span class="t-th"><strong>รวมสิ่งอำนวยความสะดวกพื้นฐาน:</strong> ที่จอดรถ, ประตูทางเข้า, สวนและพื้นที่นั่ง, ห้องน้ำ, โซนอาหาร และตลาดนัด</span></li>
+        <li><span class="t-en" data-i="108"><strong>Excluded:</strong> Production, Sound &amp; Lighting equipment.</span><span class="t-th"><strong>ไม่รวม:</strong> อุปกรณ์ Production, Sound &amp; Lights</span></li></ul></div>
+        <div class="tier"><div class="tier-label"><span class="t-en" data-i="109">OPTIONAL ADD-ON • PRODUCTION TAKEOVER</span>
+        <span class="t-th">ออปชันเสริม • TAKE OVER อุปกรณ์มาตรฐาน</span></div><div class="tier-price"><span class="t-en" data-i="110">+ Approx. 1,000,000 THB</span>
+        <span class="t-th">+ ประมาณ 1,000,000 บาท</span></div><ul class="facts"><li><span class="t-en" data-i="111"><strong>Standard of Halfmoon Production:</strong> Full festival-grade Sound &amp; Lighting system matching official Halfmoon standards.</span><span class="t-th"><strong>มาตรฐาน Standard of Halfmoon:</strong> ระบบเสียง แสง และโปรดักชันระดับเดียวกับงานเทศกาล Halfmoon ทางการ</span></li>
+        <li><span class="t-en" data-i="112"><strong>DJ Mixing &amp; Control + Crew:</strong> Complete DJ Mixing/Control setup plus dedicated Halfmoon technical &amp; operations crew.</span><span class="t-th"><strong>ระบบดีเจ Mixing คอนโทรล + ทีมดูแล:</strong> พร้อมทีมเทคนิคและทีมปฏิบัติการประจำงานครบชุด</span></li></ul></div>
     </div>
     <div class="copromo cols">
       <div>
-        <h3><span class="t-en">Co-promotion on an Official Halfmoon Night</span><span class="t-th">โมเดลร่วมจัดงาน (คืนเทศกาล HALFMOON ทางการ) และตัวอย่างประมาณการ</span></h3>
-        <p><span class="t-en">Official Halfmoon Night co-promotion pairs base rental with <strong>90% Promoter / 10% Halfmoon Gross Revenue</strong> (tickets + bar + sponsors), shared real-time ticketing/POS, T+5–7 settlement, and official calendar &amp; IG/FB co-promotion. <em>Illustrative (not guaranteed):</em></span>
+        <h3><span class="t-en" data-i="113">Co-promotion on an Official Halfmoon Night</span><span class="t-th">โมเดลร่วมจัดงาน (คืนเทศกาล HALFMOON ทางการ) และตัวอย่างประมาณการ</span></h3>
+        <p><span class="t-en" data-i="114">Official Halfmoon Night co-promotion pairs base rental with <strong>90% Promoter / 10% Halfmoon Gross Revenue</strong> (tickets + bar + sponsors), shared real-time ticketing/POS, T+5–7 settlement, and official calendar &amp; IG/FB co-promotion. <em>Illustrative (not guaranteed):</em></span>
         <span class="t-th">สำหรับรอบเทศกาลทางการสามารถเลือกโมเดลแบ่งรายได้ <strong>ผู้จัดงาน 90% / Halfmoon 10%</strong> (บัตร + บาร์ + สปอนเซอร์) พร้อมแดชบอร์ด POS เรียลไทม์ โอนยอด T+5–7 และโปรโมตผ่านช่องทางทางการ <em>ตัวอย่างประมาณการ:</em></span></p>
       </div>
       <div class="sums">
-            <div class="sum"><b>3,000</b><span><span class="t-en">Guests</span><span class="t-th">ผู้เข้างาน</span></span></div>
-            <div class="sum"><b>10.0M</b><span><span class="t-en">Gross THB</span><span class="t-th">รายได้รวม</span></span></div>
-            <div class="sum"><b>9.0M</b><span><span class="t-en">Promoter 90%</span><span class="t-th">ส่วนแบ่ง 90%</span></span></div>
-            <div class="sum total"><b>6.0M</b><span><span class="t-en">After 3M Rent</span><span class="t-th">หลังหักค่าเช่า 3M</span></span></div>
+            <div class="sum"><b>3,000</b><span><span class="t-en" data-i="115">Guests</span><span class="t-th">ผู้เข้างาน</span></span></div>
+            <div class="sum"><b>10.0M</b><span><span class="t-en" data-i="116">Gross THB</span><span class="t-th">รายได้รวม</span></span></div>
+            <div class="sum"><b>9.0M</b><span><span class="t-en" data-i="117">Promoter 90%</span><span class="t-th">ส่วนแบ่ง 90%</span></span></div>
+            <div class="sum total"><b>6.0M</b><span><span class="t-en" data-i="118">After 3M Rent</span><span class="t-th">หลังหักค่าเช่า 3M</span></span></div>
       </div>
     </div>
     <div class="clauses cols">
       <div>
-        <h3><span class="t-en">4 Protection Clauses &amp; Draft Contract Request</span><span class="t-th">เงื่อนไขคุ้มครอง 4 ข้อ และการขอดูร่างสัญญาเช่า</span></h3>
+        <h3><span class="t-en" data-i="119">4 Protection Clauses &amp; Draft Contract Request</span><span class="t-th">เงื่อนไขคุ้มครอง 4 ข้อ และการขอดูร่างสัญญาเช่า</span></h3>
         <ul class="facts" style="margin-top:14px">
-            <li><span class="t-en"><strong>1. Compliance &amp; Safety:</strong> Thai law, sound limits &amp; Halfmoon safety standards.</span><span class="t-th"><strong>1. กฎหมายและความปลอดภัย:</strong> มาตรฐาน Halfmoon</span></li>
-            <li><span class="t-en"><strong>2. Scaled Psytrance Heritage:</strong> Official nights preserve scaled Psytrance identity.</span><span class="t-th"><strong>2. คงอัตลักษณ์ Psytrance:</strong> รอบเทศกาลทางการคงสัดส่วน Psytrance ดั้งเดิม</span></li>
-            <li><span class="t-en"><strong>3. Financial Auditability:</strong> Shared real-time POS &amp; ticketing.</span><span class="t-th"><strong>3. ตรวจสอบการเงินได้ 100%:</strong> ระบบ POS กลางเรียลไทม์</span></li>
-            <li><span class="t-en"><strong>4. Force Majeure &amp; Date Hold:</strong> Clear deposit &amp; reschedule protection.</span><span class="t-th"><strong>4. มัดจำและเหตุสุดวิสัย:</strong> ข้อตกลงเลื่อนวันชัดเจน</span></li>
+            <li><span class="t-en" data-i="120"><strong>1. Compliance &amp; Safety:</strong> Thai law, sound limits &amp; Halfmoon safety standards.</span><span class="t-th"><strong>1. กฎหมายและความปลอดภัย:</strong> มาตรฐาน Halfmoon</span></li>
+            <li><span class="t-en" data-i="121"><strong>2. Scaled Psytrance Heritage:</strong> Official nights preserve scaled Psytrance identity.</span><span class="t-th"><strong>2. คงอัตลักษณ์ Psytrance:</strong> รอบเทศกาลทางการคงสัดส่วน Psytrance ดั้งเดิม</span></li>
+            <li><span class="t-en" data-i="122"><strong>3. Financial Auditability:</strong> Shared real-time POS &amp; ticketing.</span><span class="t-th"><strong>3. ตรวจสอบการเงินได้ 100%:</strong> ระบบ POS กลางเรียลไทม์</span></li>
+            <li><span class="t-en" data-i="123"><strong>4. Force Majeure &amp; Date Hold:</strong> Clear deposit &amp; reschedule protection.</span><span class="t-th"><strong>4. มัดจำและเหตุสุดวิสัย:</strong> ข้อตกลงเลื่อนวันชัดเจน</span></li>
         </ul>
       </div>
-      <div class="callout" style="margin-top:0"><strong><span class="t-en">Draft Rental Contract:</span><span class="t-th">ขอดูร่างสัญญาเช่า:</span></strong>
-        <span class="t-en"> Final terms align with Stage Scale, Management Plan &amp; Business Model. Promoters with a clear event format can <strong>request a draft venue rental contract directly</strong>.</span>
+      <div class="callout" style="margin-top:0"><strong><span class="t-en" data-i="124">Draft Rental Contract:</span><span class="t-th">ขอดูร่างสัญญาเช่า:</span></strong>
+        <span class="t-en" data-i="125"> Final terms align with Stage Scale, Management Plan &amp; Business Model. Promoters with a clear event format can <strong>request a draft venue rental contract directly</strong>.</span>
         <span class="t-th"> ราคาสุดท้ายปรับตามสเกล แผนบริหาร และโมเดลธุรกิจ <strong>สามารถสอบถามขอดูร่างสัญญาเช่าได้ทันทีเมื่อมีรูปแบบการจัดงานที่ชัดเจนแล้ว</strong></span></div>
     </div>
   </div>
@@ -358,23 +362,23 @@
 <section id="dates" class="band" data-nav="dates">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en">09 — OFFICIAL 2027 SCHEDULE</span><span class="t-th">09 — ปฏิทินทางการปี 2027</span></span>
-      <h2><span class="t-en">2027 Halfmoon Calendar &amp; Date Picker</span><span class="t-th">ปฏิทิน Halfmoon ปี 2027 — คลิกเลือกวันที่ต้องการ</span></h2>
+      <span class="eyebrow"><span class="t-en" data-i="126">09 — OFFICIAL 2027 SCHEDULE</span><span class="t-th">09 — ปฏิทินทางการปี 2027</span></span>
+      <h2><span class="t-en" data-i="127">2027 Halfmoon Calendar &amp; Date Picker</span><span class="t-th">ปฏิทิน Halfmoon ปี 2027 — คลิกเลือกวันที่ต้องการ</span></h2>
     </div>
     <div class="cal-bar">
       <div class="chips" role="group" aria-label="Filter dates">
-        <button class="chip cal-filter active" data-filter="all"><span class="t-en">All Dates (25 + Custom)</span><span class="t-th">ทั้งหมด (25 รอบ + กำหนดเอง)</span></button>
-        <button class="chip cal-filter" data-filter="full"><span class="t-en">Full 2-Day Festival (18)</span><span class="t-th">เฟสติวัล 2 วัน (18)</span></button>
-        <button class="chip cal-filter" data-filter="gfloor"><span class="t-en">G-Floor Concept (5)</span><span class="t-th">G-Floor คอนเซปต์ (5)</span></button>
-        <button class="chip cal-filter" data-filter="beach"><span class="t-en">Beach Special (2)</span><span class="t-th">บีชคลับสเปเชียล (2)</span></button>
-        <button class="chip cal-filter" data-filter="custom"><span class="t-en">Custom / Daily Beach</span><span class="t-th">กำหนดเอง / หาดรายวัน</span></button>
+        <button class="chip cal-filter active" data-filter="all"><span class="t-en" data-i="128">All Dates (25 + Custom)</span><span class="t-th">ทั้งหมด (25 รอบ + กำหนดเอง)</span></button>
+        <button class="chip cal-filter" data-filter="full"><span class="t-en" data-i="129">Full 2-Day Festival (18)</span><span class="t-th">เฟสติวัล 2 วัน (18)</span></button>
+        <button class="chip cal-filter" data-filter="gfloor"><span class="t-en" data-i="130">G-Floor Concept (5)</span><span class="t-th">G-Floor คอนเซปต์ (5)</span></button>
+        <button class="chip cal-filter" data-filter="beach"><span class="t-en" data-i="131">Beach Special (2)</span><span class="t-th">บีชคลับสเปเชียล (2)</span></button>
+        <button class="chip cal-filter" data-filter="custom"><span class="t-en" data-i="132">Custom / Daily Beach</span><span class="t-th">กำหนดเอง / หาดรายวัน</span></button>
       </div>
-      <button class="btn btn-line btn-sm" id="openPosterBtn"><span class="t-en">View Official 2027 Poster</span><span class="t-th">ดูโปสเตอร์ปฏิทิน 2027</span></button>
+      <button class="btn btn-line btn-sm" id="openPosterBtn"><span class="t-en" data-i="133">View Official 2027 Poster</span><span class="t-th">ดูโปสเตอร์ปฏิทิน 2027</span></button>
     </div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-picked">
-      <div><span class="muted"><span class="t-en">Selected:</span><span class="t-th">เลือกไว้:</span></span> <b id="calSelectedLabel">Jan 15–16, 2027 (Full 2-Day Festival)</b></div>
-      <a class="btn btn-gold btn-sm" href="#enquire"><span class="t-en">Plan Date</span><span class="t-th">ไปหน้าวางแผน</span></a>
+      <div><span class="muted"><span class="t-en" data-i="134">Selected:</span><span class="t-th">เลือกไว้:</span></span> <b id="calSelectedLabel">Jan 15–16, 2027 (Full 2-Day Festival)</b></div>
+      <a class="btn btn-gold btn-sm" href="#enquire"><span class="t-en" data-i="135">Plan Date</span><span class="t-th">ไปหน้าวางแผน</span></a>
     </div>
     <div class="cal-legend">
         <div><strong>Full 2-Day:</strong> Day 1 Beach Club (14:00–24:00) + Day 2 Magic Forest (21:30–Sunrise)</div>
@@ -386,23 +390,23 @@
 <section id="enquire" data-nav="enquire">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en">10 — INTERACTIVE INQUIRY BUILDER</span><span class="t-th">10 — เครื่องมือวางแผนเช่าและสร้างอีเมล</span></span>
-      <h2><span class="t-en">Configure Your 2027 Rental Brief &amp; Q&amp;A</span><span class="t-th">กำหนดสเกล เวลา และคำถามเพื่อขอใบเสนอราคา</span></h2>
-      <p class="lede"><span class="t-en">Pricing Calculated on Scale + Plan + Model</span><span class="t-th">คำนวณราคาตามสเกล + แผนบริหาร + โมเดลธุรกิจ</span></p>
+      <span class="eyebrow"><span class="t-en" data-i="136">10 — INTERACTIVE INQUIRY BUILDER</span><span class="t-th">10 — เครื่องมือวางแผนเช่าและสร้างอีเมล</span></span>
+      <h2><span class="t-en" data-i="137">Configure Your 2027 Rental Brief &amp; Q&amp;A</span><span class="t-th">กำหนดสเกล เวลา และคำถามเพื่อขอใบเสนอราคา</span></h2>
+      <p class="lede"><span class="t-en" data-i="138">Pricing Calculated on Scale + Plan + Model</span><span class="t-th">คำนวณราคาตามสเกล + แผนบริหาร + โมเดลธุรกิจ</span></p>
     </div>
     <div class="enquire-grid">
       <div class="form">
         <div class="form-grid">
         <div class="field">
-          <label><span class="t-en">Promoter / Brand Name</span><span class="t-th">ชื่อผู้จัดงาน / แบรนด์</span></label>
+          <label><span class="t-en" data-i="139">Promoter / Brand Name</span><span class="t-th">ชื่อผู้จัดงาน / แบรนด์</span></label>
           <input id="inqName" type="text" placeholder="e.g. Horizon Events Asia">
         </div>
         <div class="field">
-          <label><span class="t-en">Preferred 2027 Date</span><span class="t-th">วันที่ต้องการ (ซิงก์จากปฏิทิน)</span></label>
+          <label><span class="t-en" data-i="140">Preferred 2027 Date</span><span class="t-th">วันที่ต้องการ (ซิงก์จากปฏิทิน)</span></label>
           <input id="inqDate" type="text" value="Jan 15–16, 2027 (Full 2-Day Festival)">
         </div>
         <div class="field">
-          <label><span class="t-en">Stage / Zone Scale</span><span class="t-th">โซน / ขนาดเวที</span></label>
+          <label><span class="t-en" data-i="141">Stage / Zone Scale</span><span class="t-th">โซน / ขนาดเวที</span></label>
           <select id="inqZone">
             <option>Full Magic Forest Takeover (All 3 Stages)</option>
             <option>Prime Stage — Concert &amp; EDM Main Stage</option>
@@ -413,7 +417,7 @@
           </select>
         </div>
         <div class="field">
-          <label><span class="t-en">Operating Hours</span><span class="t-th">ช่วงเวลาจัดงาน</span></label>
+          <label><span class="t-en" data-i="142">Operating Hours</span><span class="t-th">ช่วงเวลาจัดงาน</span></label>
           <select id="inqHours">
             <option>21:30–Sunrise (Magic Forest Night)</option>
             <option>08:00–12:00 (Beach Sunrise &amp; Longevity)</option>
@@ -423,11 +427,11 @@
           </select>
         </div>
         <div class="field">
-          <label><span class="t-en">Expected Attendance</span><span class="t-th">จำนวนผู้เข้าร่วมโดยประมาณ</span></label>
+          <label><span class="t-en" data-i="143">Expected Attendance</span><span class="t-th">จำนวนผู้เข้าร่วมโดยประมาณ</span></label>
           <input id="inqGuests" type="text" placeholder="e.g. 2,500–3,500 guests">
         </div>
         <div class="field">
-          <label><span class="t-en">Business Model</span><span class="t-th">โมเดลธุรกิจที่สนใจ</span></label>
+          <label><span class="t-en" data-i="144">Business Model</span><span class="t-th">โมเดลธุรกิจที่สนใจ</span></label>
           <select id="inqModel">
             <option>Tier 1: Prime Stage Only (From 2.5M THB • 7-Day Window)</option>
             <option>Tier 2: Full Magic Forest Venue (From 3.0M THB • Venue Only)</option>
@@ -439,7 +443,7 @@
       </div>
 
       <div class="field">
-        <label><span class="t-en">Management Plan</span><span class="t-th">แผนการบริหารจัดการ</span></label>
+        <label><span class="t-en" data-i="145">Management Plan</span><span class="t-th">แผนการบริหารจัดการ</span></label>
         <select id="inqMgmt">
           <option>Full Halfmoon Turnkey Operations (Security, Bar, POS, Permits)</option>
           <option>Co-Managed (Promoter Production + Halfmoon Venue Ops)</option>
@@ -449,30 +453,31 @@
       </div>
 
       <div class="field">
-        <label><span class="t-en">Select Q&amp;A Topics to Include</span><span class="t-th">เลือกหัวข้อคำถามที่ต้องการให้ส่งกลับ</span></label>
+        <label><span class="t-en" data-i="146">Select Q&amp;A Topics to Include</span><span class="t-th">เลือกหัวข้อคำถามที่ต้องการให้ส่งกลับ</span></label>
         <div class="check-grid">
-          <label class="check-item"><input type="checkbox" class="qa-check" checked="" data-en="Tailored pricing quote &amp; deposit schedule" data-th="ใบเสนอราคาตามสเกลและเงื่อนไขมัดจำ"><span><span class="t-en">Pricing &amp; Deposit</span><span class="t-th">ราคาและมัดจำ</span></span></label>
-          <label class="check-item"><input type="checkbox" class="qa-check" checked="" data-en="Sound, lighting &amp; stage technical rider" data-th="สเปกระบบเสียง แสง และเทคนิคเวที"><span><span class="t-en">Tech &amp; Sound Rider</span><span class="t-th">ระบบเสียงและไฟ</span></span></label>
-          <label class="check-item"><input type="checkbox" class="qa-check" data-en="Ticketing, POS &amp; T+5–7 settlement flow" data-th="ขั้นตอนระบบขายบัตร POS และการชำระยอด"><span><span class="t-en">POS &amp; Settlement</span><span class="t-th">POS &amp; การโอนยอด</span></span></label>
-          <label class="check-item"><input type="checkbox" class="qa-check" data-en="Psytrance Heritage / music curation guidelines" data-th="แนวทางดนตรีและการคงสัดส่วน Psytrance"><span><span class="t-en">Music / Heritage</span><span class="t-th">แนวดนตรี/อัตลักษณ์</span></span></label>
-          <label class="check-item"><input type="checkbox" class="qa-check" data-en="Harmony Beach Club 3 sub-zones &amp; daily options" data-th="รายละเอียด 3 โซนย่อยของ Harmony Beach Club"><span><span class="t-en">Beach 3 Sub-Zones</span><span class="t-th">3 โซนย่อยริมหาด</span></span></label>
-          <label class="check-item"><input type="checkbox" class="qa-check" data-en="Site inspection &amp; production timeline" data-th="นัดหมายดูสถานที่จริงและไทม์ไลน์งาน"><span><span class="t-en">Site Visit Schedule</span><span class="t-th">นัดดูสถานที่จริง</span></span></label>
-          <label class="check-item wide"><input type="checkbox" class="qa-check" checked="" data-en="Request draft venue rental contract &amp; Standard of Halfmoon (+1M THB) production spec" data-th="ขอดูร่างสัญญาเช่า และรายละเอียดออปชัน Standard of Halfmoon (+1 ล้านบาท)"><span><span class="t-en">Request Draft Contract / Standard of Halfmoon (+1M) Spec</span><span class="t-th">ขอดูร่างสัญญาเช่า / ออปชัน Standard of Halfmoon (+1 ล้านบาท)</span></span></label>
+          <label class="check-item"><input type="checkbox" class="qa-check" checked="" data-en="Tailored pricing quote &amp; deposit schedule" data-th="ใบเสนอราคาตามสเกลและเงื่อนไขมัดจำ"><span><span class="t-en" data-i="147">Pricing &amp; Deposit</span><span class="t-th">ราคาและมัดจำ</span></span></label>
+          <label class="check-item"><input type="checkbox" class="qa-check" checked="" data-en="Sound, lighting &amp; stage technical rider" data-th="สเปกระบบเสียง แสง และเทคนิคเวที"><span><span class="t-en" data-i="148">Tech &amp; Sound Rider</span><span class="t-th">ระบบเสียงและไฟ</span></span></label>
+          <label class="check-item"><input type="checkbox" class="qa-check" data-en="Ticketing, POS &amp; T+5–7 settlement flow" data-th="ขั้นตอนระบบขายบัตร POS และการชำระยอด"><span><span class="t-en" data-i="149">POS &amp; Settlement</span><span class="t-th">POS &amp; การโอนยอด</span></span></label>
+          <label class="check-item"><input type="checkbox" class="qa-check" data-en="Psytrance Heritage / music curation guidelines" data-th="แนวทางดนตรีและการคงสัดส่วน Psytrance"><span><span class="t-en" data-i="150">Music / Heritage</span><span class="t-th">แนวดนตรี/อัตลักษณ์</span></span></label>
+          <label class="check-item"><input type="checkbox" class="qa-check" data-en="Harmony Beach Club 3 sub-zones &amp; daily options" data-th="รายละเอียด 3 โซนย่อยของ Harmony Beach Club"><span><span class="t-en" data-i="151">Beach 3 Sub-Zones</span><span class="t-th">3 โซนย่อยริมหาด</span></span></label>
+          <label class="check-item"><input type="checkbox" class="qa-check" data-en="Site inspection &amp; production timeline" data-th="นัดหมายดูสถานที่จริงและไทม์ไลน์งาน"><span><span class="t-en" data-i="152">Site Visit Schedule</span><span class="t-th">นัดดูสถานที่จริง</span></span></label>
+          <label class="check-item wide"><input type="checkbox" class="qa-check" checked="" data-en="Request draft venue rental contract &amp; Standard of Halfmoon (+1M THB) production spec" data-th="ขอดูร่างสัญญาเช่า และรายละเอียดออปชัน Standard of Halfmoon (+1 ล้านบาท)"><span><span class="t-en" data-i="153">Request Draft Contract / Standard of Halfmoon (+1M) Spec</span><span class="t-th">ขอดูร่างสัญญาเช่า / ออปชัน Standard of Halfmoon (+1 ล้านบาท)</span></span></label>
         </div>
       </div>
 
       <div class="field">
-        <label><span class="t-en">Additional Notes / Concept</span><span class="t-th">รายละเอียดเพิ่มเติม / คอนเซปต์งาน</span></label>
+        <label><span class="t-en" data-i="154">Additional Notes / Concept</span><span class="t-th">รายละเอียดเพิ่มเติม / คอนเซปต์งาน</span></label>
         <textarea id="inqNotes" rows="2" placeholder="Lineup ideas, brand partners, special production needs..."></textarea>
       </div>
       </div>
       <div class="preview">
-        <h3><span class="t-en">Live Email Draft Preview</span><span class="t-th">ตัวอย่างอีเมลแบบเรียลไทม์</span></h3>
+        <h3><span class="t-en" data-i="155">Live Email Draft Preview</span><span class="t-th">ตัวอย่างอีเมลแบบเรียลไทม์</span></h3>
+        <p class="draft-note" id="draftNote"></p>
         <div class="email-preview" id="emailPreview"></div>
         <div class="send-row">
-          <a class="btn btn-gold" id="whatsappBtn" href="https://wa.me/66969897895" target="_blank" rel="noopener"><span class="t-en">Send via WhatsApp</span><span class="t-th">ส่งทาง WhatsApp</span></a>
-          <a class="btn btn-line" id="mailtoBtn" href="mailto:tripical@halfmoonfestival.com"><span class="t-en">Open in email</span><span class="t-th">เปิดแอปอีเมล</span></a>
-          <button class="btn btn-line" id="copyEmailBtn"><span class="t-en">Copy text</span><span class="t-th">คัดลอกข้อความ</span></button>
+          <a class="btn btn-gold" id="whatsappBtn" href="https://wa.me/66969897895" target="_blank" rel="noopener"><span class="t-en" data-i="156">Send via WhatsApp</span><span class="t-th">ส่งทาง WhatsApp</span></a>
+          <a class="btn btn-line" id="mailtoBtn" href="mailto:tripical@halfmoonfestival.com"><span class="t-en" data-i="157">Open in email</span><span class="t-th">เปิดแอปอีเมล</span></a>
+          <button class="btn btn-line" id="copyEmailBtn"><span class="t-en" data-i="158">Copy text</span><span class="t-th">คัดลอกข้อความ</span></button>
         </div>
       </div>
     </div>
@@ -482,16 +487,16 @@
 <section id="faq" class="band" data-nav="faq">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en">11 — EXECUTIVE FAQ &amp; DIRECT CONTACT</span><span class="t-th">11 — คำถามที่พบบ่อยและช่องทางติดต่อ</span></span>
-      <h2><span class="t-en">Frequently asked questions</span><span class="t-th">คำถามที่พบบ่อย</span></h2>
+      <span class="eyebrow"><span class="t-en" data-i="159">11 — EXECUTIVE FAQ &amp; DIRECT CONTACT</span><span class="t-th">11 — คำถามที่พบบ่อยและช่องทางติดต่อ</span></span>
+      <h2><span class="t-en" data-i="160">Frequently asked questions</span><span class="t-th">คำถามที่พบบ่อย</span></h2>
     </div>
     <div class="faq">
-        <details open><summary><span class="t-en">How is final venue rental pricing determined?</span><span class="t-th">การกำหนดราคาเช่าสถานที่คำนวณอย่างไร?</span></summary><p><span class="t-en">Tier 1 Prime Stage Only (empty stage, 7-day window: 5 pre + event + 2 post) starts from 2.5M THB; Tier 2 Full Magic Forest (Venue Only) starts from 3.0M THB; Standard of Halfmoon Production adds ~1.0M THB. Draft contract available upon clear event format.</span><span class="t-th">เช่าเฉพาะ Prime Stage เวทีเปล่า (รวม 7 วัน: ก่อน 5 + วันงาน + หลัง 2) เริ่ม 2.5 ล้านบาท • ทั้งป่าเฉพาะ Venue เริ่ม 3 ล้านบาท • เสริม Standard of Halfmoon Production เพิ่ม ~1 ล้านบาท • ขอดูร่างสัญญาได้ทันทีเมื่อรูปแบบงานชัดเจน</span></p></details>
-        <details><summary><span class="t-en">Can we rent only The Cave or G-Floor for smaller events?</span><span class="t-th">สามารถเช่าเฉพาะ The Cave หรือ G-Floor ได้หรือไม่?</span></summary><p><span class="t-en">Yes — The Cave (20–100 guests) and G-Floor (200–1,000 guests) are available individually or combined on official G-Floor dates or custom dates.</span><span class="t-th">ได้ทั้งเช่าแยกเดี่ยวและเช่าร่วมกัน ทั้งในรอบ G-Floor ทางการ 5 วัน หรือวันกำหนดเองตลอดปี</span></p></details>
-        <details><summary><span class="t-en">Can Harmony Beach Club be booked without Magic Forest?</span><span class="t-th">จอง Harmony Beach Club แยกจาก Magic Forest ได้ไหม?</span></summary><p><span class="t-en">Yes — Harmony Beach Club is open daily (08:00–12:00 Wellness/Longevity &amp; 12:00–24:00 3 Sub-Zones) for standalone events or Day 1 pairing.</span><span class="t-th">ได้ครับ บีชคลับเปิดให้เช่าทุกวัน ทั้งช่วงเช้าเวลเนส (08:00–12:00) และ 3 โซนย่อยช่วงกลางวัน–เที่ยงคืน (12:00–24:00)</span></p></details>
-        <details><summary><span class="t-en">How does ticketing &amp; bar revenue transparency work?</span><span class="t-th">ความโปร่งใสด้านรายได้บัตรและบาร์ทำงานอย่างไร?</span></summary><p><span class="t-en">Promoters receive live shared access to ticketing &amp; POS dashboards with audited T+5–7 settlement.</span><span class="t-th">ผู้จัดงานเข้าถึงแดชบอร์ดยอดขายบัตรและ POS แบบเรียลไทม์ พร้อมสรุปยอดโอนภายใน T+5–7 วัน</span></p></details>
-        <details><summary><span class="t-en">Are sound, lighting, permits &amp; security included?</span><span class="t-th">รวมใบอนุญาต ระบบเสียง แสง และความปลอดภัยหรือไม่?</span></summary><p><span class="t-en">Base venue rental includes parking, gates, gardens, seating, restrooms, food zone &amp; night market (excludes Production/Sound/Lights). Add Standard of Halfmoon Production (+~1.0M THB) for full Sound/Lights, DJ Mixing/Control &amp; crew.</span><span class="t-th">ค่าเช่าพื้นฐานรวมที่จอดรถ ประตู สวน ที่นั่ง ห้องน้ำ โซนอาหาร ตลาดนัด (ไม่รวม Production/Sound/Lights) สามารถเพิ่มออปชัน Standard of Halfmoon (+~1 ล้านบาท) พร้อมระบบเสียง แสง ดีเจ Mixing และทีมดูแล</span></p></details>
-        <details><summary><span class="t-en">How far in advance should we lock a 2027 date?</span><span class="t-th">ควรจองล็อควันปี 2027 ล่วงหน้านานแค่ไหน?</span></summary><p><span class="t-en">High-season Full 2-Day dates (Jan–Apr, Jul–Aug, Dec) book 4–9 months ahead; daily beach &amp; private cave dates can confirm faster.</span><span class="t-th">รอบไฮซีซัน (ม.ค.–เม.ย., ก.ค.–ส.ค., ธ.ค.) แนะนำจองล่วงหน้า 4–9 เดือน ส่วนบีชคลับและงานส่วนตัวสามารถยืนยันได้เร็วกว่า</span></p></details>
+        <details open><summary><span class="t-en" data-i="161">How is final venue rental pricing determined?</span><span class="t-th">การกำหนดราคาเช่าสถานที่คำนวณอย่างไร?</span></summary><p><span class="t-en" data-i="162">Tier 1 Prime Stage Only (empty stage, 7-day window: 5 pre + event + 2 post) starts from 2.5M THB; Tier 2 Full Magic Forest (Venue Only) starts from 3.0M THB; Standard of Halfmoon Production adds ~1.0M THB. Draft contract available upon clear event format.</span><span class="t-th">เช่าเฉพาะ Prime Stage เวทีเปล่า (รวม 7 วัน: ก่อน 5 + วันงาน + หลัง 2) เริ่ม 2.5 ล้านบาท • ทั้งป่าเฉพาะ Venue เริ่ม 3 ล้านบาท • เสริม Standard of Halfmoon Production เพิ่ม ~1 ล้านบาท • ขอดูร่างสัญญาได้ทันทีเมื่อรูปแบบงานชัดเจน</span></p></details>
+        <details><summary><span class="t-en" data-i="163">Can we rent only The Cave or G-Floor for smaller events?</span><span class="t-th">สามารถเช่าเฉพาะ The Cave หรือ G-Floor ได้หรือไม่?</span></summary><p><span class="t-en" data-i="164">Yes — The Cave (20–100 guests) and G-Floor (200–1,000 guests) are available individually or combined on official G-Floor dates or custom dates.</span><span class="t-th">ได้ทั้งเช่าแยกเดี่ยวและเช่าร่วมกัน ทั้งในรอบ G-Floor ทางการ 5 วัน หรือวันกำหนดเองตลอดปี</span></p></details>
+        <details><summary><span class="t-en" data-i="165">Can Harmony Beach Club be booked without Magic Forest?</span><span class="t-th">จอง Harmony Beach Club แยกจาก Magic Forest ได้ไหม?</span></summary><p><span class="t-en" data-i="166">Yes — Harmony Beach Club is open daily (08:00–12:00 Wellness/Longevity &amp; 12:00–24:00 3 Sub-Zones) for standalone events or Day 1 pairing.</span><span class="t-th">ได้ครับ บีชคลับเปิดให้เช่าทุกวัน ทั้งช่วงเช้าเวลเนส (08:00–12:00) และ 3 โซนย่อยช่วงกลางวัน–เที่ยงคืน (12:00–24:00)</span></p></details>
+        <details><summary><span class="t-en" data-i="167">How does ticketing &amp; bar revenue transparency work?</span><span class="t-th">ความโปร่งใสด้านรายได้บัตรและบาร์ทำงานอย่างไร?</span></summary><p><span class="t-en" data-i="168">Promoters receive live shared access to ticketing &amp; POS dashboards with audited T+5–7 settlement.</span><span class="t-th">ผู้จัดงานเข้าถึงแดชบอร์ดยอดขายบัตรและ POS แบบเรียลไทม์ พร้อมสรุปยอดโอนภายใน T+5–7 วัน</span></p></details>
+        <details><summary><span class="t-en" data-i="169">Are sound, lighting, permits &amp; security included?</span><span class="t-th">รวมใบอนุญาต ระบบเสียง แสง และความปลอดภัยหรือไม่?</span></summary><p><span class="t-en" data-i="170">Base venue rental includes parking, gates, gardens, seating, restrooms, food zone &amp; night market (excludes Production/Sound/Lights). Add Standard of Halfmoon Production (+~1.0M THB) for full Sound/Lights, DJ Mixing/Control &amp; crew.</span><span class="t-th">ค่าเช่าพื้นฐานรวมที่จอดรถ ประตู สวน ที่นั่ง ห้องน้ำ โซนอาหาร ตลาดนัด (ไม่รวม Production/Sound/Lights) สามารถเพิ่มออปชัน Standard of Halfmoon (+~1 ล้านบาท) พร้อมระบบเสียง แสง ดีเจ Mixing และทีมดูแล</span></p></details>
+        <details><summary><span class="t-en" data-i="171">How far in advance should we lock a 2027 date?</span><span class="t-th">ควรจองล็อควันปี 2027 ล่วงหน้านานแค่ไหน?</span></summary><p><span class="t-en" data-i="172">High-season Full 2-Day dates (Jan–Apr, Jul–Aug, Dec) book 4–9 months ahead; daily beach &amp; private cave dates can confirm faster.</span><span class="t-th">รอบไฮซีซัน (ม.ค.–เม.ย., ก.ค.–ส.ค., ธ.ค.) แนะนำจองล่วงหน้า 4–9 เดือน ส่วนบีชคลับและงานส่วนตัวสามารถยืนยันได้เร็วกว่า</span></p></details>
     </div>
   </div>
 </section>
@@ -499,25 +504,25 @@
 <section id="contact" data-nav="contact">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en">DIRECT MESSAGE TO • FOUNDER</span><span class="t-th">ติดต่อโดยตรง • ผู้ก่อตั้ง</span></span>
-      <h2><span class="t-en">Partner With Koh Phangan's Original Jungle Icon</span><span class="t-th">ร่วมสร้างปรากฏการณ์กับตำนานกลางป่าเกาะพะงัน</span></h2>
+      <span class="eyebrow"><span class="t-en" data-i="173">DIRECT MESSAGE TO • FOUNDER</span><span class="t-th">ติดต่อโดยตรง • ผู้ก่อตั้ง</span></span>
+      <h2><span class="t-en" data-i="174">Partner With Koh Phangan's Original Jungle Icon</span><span class="t-th">ร่วมสร้างปรากฏการณ์กับตำนานกลางป่าเกาะพะงัน</span></h2>
     </div>
     <div class="contact-grid">
       <div class="founder">
         <img src="img/founder.jpg" alt="Mr. Pi Pattanasiri (Jao aka Tripical)" width="112" height="112" loading="lazy">
         <div>
-          <h3 class="serif"><span class="t-en">Mr. Pi Pattanasiri (Jao aka Tripical)</span><span class="t-th">นาย พี พัฒนศิริ (Jao aka Tripical)</span></h3>
-          <div class="role"><span class="t-en">Founder, Halfmoon Festival • Est. 2002 (25+ Years)</span>
+          <h3 class="serif"><span class="t-en" data-i="175">Mr. Pi Pattanasiri (Jao aka Tripical)</span><span class="t-th">นาย พี พัฒนศิริ (Jao aka Tripical)</span></h3>
+          <div class="role"><span class="t-en" data-i="176">Founder, Halfmoon Festival • Est. 2002 (25+ Years)</span>
             <span class="t-th">ผู้ก่อตั้ง Halfmoon Festival • ตั้งแต่ปี 2002 (กว่า 25 ปี)</span></div>
-          <p><span class="t-en">Pioneer of Koh Phangan's iconic jungle festival sanctuary, welcoming international promoters, brands, and creators to craft unforgettable 2027 experiences.</span>
+          <p><span class="t-en" data-i="177">Pioneer of Koh Phangan's iconic jungle festival sanctuary, welcoming international promoters, brands, and creators to craft unforgettable 2027 experiences.</span>
             <span class="t-th">ผู้บุกเบิกเทศกาลดนตรีกลางป่าอันเป็นตำนานของเกาะพะงัน พร้อมต้อนรับผู้จัดงาน แบรนด์ และครีเอเตอร์ระดับโลกสู่ปี 2027</span></p>
         </div>
       </div>
       <ul class="contact-list">
-        <li><a href="mailto:tripical@halfmoonfestival.com"><span class="k"><span class="t-en">Email</span><span class="t-th">อีเมล</span></span><span class="v">tripical@halfmoonfestival.com</span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="mailto:tripical@halfmoonfestival.com"><span class="k"><span class="t-en" data-i="178">Email</span><span class="t-th">อีเมล</span></span><span class="v">tripical@halfmoonfestival.com</span><span class="go" aria-hidden="true">→</span></a></li>
         <li><a href="https://wa.me/66969897895" target="_blank" rel="noopener"><span class="k">WhatsApp</span><span class="v">+66 96 989 7895</span><span class="go" aria-hidden="true">→</span></a></li>
-        <li><a href="tel:+66969897895"><span class="k"><span class="t-en">Phone</span><span class="t-th">โทรศัพท์</span></span><span class="v">+66 96 989 7895</span><span class="go" aria-hidden="true">→</span></a></li>
-        <li><a href="https://www.halfmoonfestival.com" target="_blank" rel="noopener"><span class="k"><span class="t-en">Website</span><span class="t-th">เว็บไซต์</span></span><span class="v">www.halfmoonfestival.com</span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="tel:+66969897895"><span class="k"><span class="t-en" data-i="179">Phone</span><span class="t-th">โทรศัพท์</span></span><span class="v">+66 96 989 7895</span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="https://www.halfmoonfestival.com" target="_blank" rel="noopener"><span class="k"><span class="t-en" data-i="180">Website</span><span class="t-th">เว็บไซต์</span></span><span class="v">www.halfmoonfestival.com</span><span class="go" aria-hidden="true">→</span></a></li>
       </ul>
     </div>
   </div>
@@ -529,20 +534,27 @@
   <div class="wrap">
     <img class="banner" src="img/hero.jpg" alt="Halfmoon Festival — Koh Phangan, Thailand" width="1100" height="367" loading="lazy">
     <div class="foot-row">
-      <div>Halfmoon Festival · <span class="t-en">Ban Tai, Koh Phangan, Thailand · Est. 2002</span><span class="t-th">บ้านใต้ เกาะพะงัน ประเทศไทย · ก่อตั้งปี 2002</span></div>
+      <div>Halfmoon Festival · <span class="t-en" data-i="181">Ban Tai, Koh Phangan, Thailand · Est. 2002</span><span class="t-th">บ้านใต้ เกาะพะงัน ประเทศไทย · ก่อตั้งปี 2002</span></div>
       <div class="foot-links">
-        <span class="offline-chip" id="offlineChip"><span class="t-en">Saved for offline reading</span><span class="t-th">บันทึกไว้อ่านออฟไลน์แล้ว</span></span>
-        <button id="printBtn"><span class="t-en">Print / save as PDF</span><span class="t-th">พิมพ์ / บันทึกเป็น PDF</span></button>
-        <a href="#top"><span class="t-en">Back to top</span><span class="t-th">กลับขึ้นด้านบน</span></a>
+        <span class="offline-chip" id="offlineChip"><span class="t-en" data-i="182">Saved for offline reading</span><span class="t-th">บันทึกไว้อ่านออฟไลน์แล้ว</span></span>
+        <button id="printBtn"><span class="t-en" data-i="183">Print / save as PDF</span><span class="t-th">พิมพ์ / บันทึกเป็น PDF</span></button>
+        <a href="#top"><span class="t-en" data-i="184">Back to top</span><span class="t-th">กลับขึ้นด้านบน</span></a>
       </div>
     </div>
   </div>
 </footer>
 
+<div class="modal lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="modal-close" id="lbClose" aria-label="Close">✕</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+  <figure><img id="lbImg" src="" alt=""><figcaption><span id="lbCap"></span><span id="lbCount"></span></figcaption></figure>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="Next photo">›</button>
+</div>
+
 <div class="modal" id="posterModal" role="dialog" aria-modal="true">
   <div class="modal-box">
     <button class="modal-close" id="closePosterBtn" aria-label="Close">✕</button>
-    <h3><span class="t-en">Official 2027 Halfmoon Festival Calendar Poster</span>
+    <h3><span class="t-en" data-i="185">Official 2027 Halfmoon Festival Calendar Poster</span>
       <span class="t-th">โปสเตอร์ปฏิทิน Halfmoon Festival ปี 2027 อย่างเป็นทางการ</span></h3>
     <img src="img/poster_2027.jpg" alt="Official 2027 Halfmoon Calendar Poster" loading="lazy">
   </div>

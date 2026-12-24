@@ -115,22 +115,54 @@
     custom: { en: "Custom / Daily", th: "กำหนดเอง / รายวัน" }
   };
 
-  function setLang(newLang, remember) {
-    lang = newLang === "th" ? "th" : "en";
+  // English and Thai are written into the page. Other languages load from lang/<code>.json.
+  const LANGS = ["en", "th", "ru", "de", "he"];
+  const packs = {};
+  let pack = null;      // the loaded translation in use, or null for English / Thai
+  let english = null;   // the page's original English text, kept so we can switch back
+  const base = () => (lang === "th" ? "th" : "en");   // language of the enquiry draft and form values
+
+  async function setLang(newLang, remember) {
+    let next = LANGS.includes(newLang) ? newLang : "en";
+    if (next !== "en" && next !== "th" && !packs[next]) {
+      try { const r = await fetch("lang/" + next + ".json"); if (!r.ok) throw 0; packs[next] = await r.json(); }
+      catch (e) { next = "en"; }
+    }
+    lang = next;
+    pack = packs[lang] || null;
+    const spans = document.querySelectorAll(".t-en[data-i]");
+    if (!english) english = Array.from(spans, (el) => el.innerHTML);
+    spans.forEach((el) => { const i = +el.dataset.i; el.innerHTML = (pack && pack.html[i]) || english[i]; });
     document.body.dataset.lang = lang;
     document.documentElement.lang = lang;
-    document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+    document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+    document.getElementById("langSelect").value = lang;
+    document.getElementById("draftNote").textContent = pack ? pack.misc.emailNote : "";
     if (remember) { try { localStorage.setItem("lang", lang); } catch (e) {} }
     renderZone(selectedZone);
     renderCalendar();
     updateEmailPreview();
   }
 
+  const typeLabel = (type) => (pack ? pack.types[type] : TYPE_LABELS[type][lang]);
+  // "Jan 3–4" / "Feb 28–Mar 1" shown in the reader's language; the English form stays the value sent in the enquiry
+  function showDate(dt) {
+    if (!pack) return dt;
+    if (dt === "Custom 2027 Date") return pack.misc.customDate;
+    if (dt === "Daily Beach Club") return pack.misc.dailyBeach;
+    const EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const dot = lang === "de" ? "." : "";
+    const one = (p) => { const m = p.match(/^([A-Z][a-z]{2}) (\d+)$/); return m ? { d: m[2] + dot, mon: pack.months[EN.indexOf(m[1])] } : { d: p + dot }; };
+    const [a, b] = dt.split("–").map(one);
+    if (!b) return a.d + " " + a.mon;
+    return b.mon ? a.d + " " + a.mon + "–" + b.d + " " + b.mon : a.d + "–" + b.d + " " + a.mon;
+  }
+
   function renderZone(key) {
     selectedZone = key;
     const z = ZONES[key];
     if (!z) return;
-    const data = z[lang];
+    const data = pack ? pack.zones[key] : z[lang];
     document.querySelectorAll(".zone-tab").forEach((t) => t.classList.toggle("active", t.dataset.zone === key));
     document.querySelectorAll(".map-node").forEach((n) => n.classList.toggle("active", n.dataset.zone === key));
     const imgEl = document.getElementById("zoneImg");
@@ -151,15 +183,15 @@
     grid.innerHTML = items.map(([dt, type]) => {
       const isSel = selectedDate.startsWith(dt);
       return `<button type="button" class="cal-card ${isSel ? "selected" : ""}" data-date="${dt}" data-type="${type}">
-        <div class="cal-date">${dt}</div>
-        <span class="cal-type ${type}">${TYPE_LABELS[type][lang]}</span>
+        <div class="cal-date">${showDate(dt)}</div>
+        <span class="cal-type ${type}">${typeLabel(type)}</span>
       </button>`;
     }).join("");
     grid.querySelectorAll(".cal-card").forEach((btn) => {
       btn.addEventListener("click", () => {
         const dt = btn.dataset.date;
         const type = btn.dataset.type;
-        selectedDate = `${dt}, 2027 (${TYPE_LABELS[type][lang]})`;
+        selectedDate = `${dt}, 2027 (${TYPE_LABELS[type][base()]})`;
         const dateInput = document.getElementById("inqDate");
         if (dateInput) dateInput.value = selectedDate;
         const badge = document.getElementById("calSelectedLabel");
@@ -172,21 +204,21 @@
 
   function updateEmailPreview() {
     const val = (id) => (document.getElementById(id) ? document.getElementById(id).value : "");
-    const name = val("inqName") || (lang === "en" ? "[Your Name / Company]" : "[ชื่อ / บริษัทของคุณ]");
+    const name = val("inqName") || (lang !== "th" ? "[Your Name / Company]" : "[ชื่อ / บริษัทของคุณ]");
     const dt = val("inqDate") || selectedDate;
     const zone = val("inqZone");
     const hours = val("inqHours");
-    const guests = val("inqGuests") || (lang === "en" ? "TBD" : "รอประเมิน");
+    const guests = val("inqGuests") || (lang !== "th" ? "TBD" : "รอประเมิน");
     const model = val("inqModel");
     const mgmt = val("inqMgmt");
     const notes = val("inqNotes").trim();
-    const qs = Array.from(document.querySelectorAll(".qa-check:checked")).map((c) => `- ${c.dataset[lang]}`);
+    const qs = Array.from(document.querySelectorAll(".qa-check:checked")).map((c) => `- ${c.dataset[base()]}`);
 
-    const subject = lang === "en"
+    const subject = lang !== "th"
       ? `Halfmoon 2027 Venue Rental Inquiry — ${zone} | ${dt}`
       : `สอบถามการเช่าสถานที่ Halfmoon 2027 — ${zone} | ${dt}`;
 
-    const body = lang === "en"
+    const body = lang !== "th"
       ? `Dear Mr. Pi Pattanasiri (Jao aka Tripical),\n\nWe would like to inquire about renting your venue in Koh Phangan for 2027:\n\n• Promoter / Brand: ${name}\n• Preferred Date(s): ${dt}\n• Stage / Zone Scale: ${zone}\n• Operating Hours: ${hours}\n• Expected Attendance: ${guests}\n• Preferred Business Model: ${model}\n• Management Plan: ${mgmt}\n${qs.length ? `\nQuestions & Information Requested:\n${qs.join("\n")}\n` : ""}${notes ? `\nAdditional Notes:\n${notes}\n` : ""}\nPlease share availability, tailored pricing based on our scale and management plan, and next steps for a call or site visit.\n\nBest regards,\n${name}`
       : `เรียน คุณพี พัฒนศิริ (นาย พี พัฒนศิริ — Jao aka Tripical),\n\nทางเรามีความประสงค์สอบถามรายละเอียดการเช่าสถานที่บนเกาะพะงัน ประจำปี 2027 ดังนี้:\n\n• ผู้จัดงาน / แบรนด์: ${name}\n• วันที่ต้องการจัดงาน: ${dt}\n• โซน / ขนาดเวที: ${zone}\n• ช่วงเวลาจัดงาน: ${hours}\n• จำนวนผู้เข้าร่วมโดยประมาณ: ${guests}\n• โมเดลธุรกิจที่สนใจ: ${model}\n• แผนการบริหารจัดการ: ${mgmt}\n${qs.length ? `\nหัวข้อที่ต้องการสอบถามเพิ่มเติม:\n${qs.join("\n")}\n` : ""}${notes ? `\nรายละเอียดเพิ่มเติม:\n${notes}\n` : ""}\nรบกวนแจ้งตารางวันว่าง ข้อเสนอราคาตามขนาดงานและแผนการบริหารจัดการ รวมถึงขั้นตอนการนัดพูดคุยหรือเข้าชมสถานที่\n\nขอแสดงความนับถือ,\n${name}`;
 
@@ -202,7 +234,7 @@
   }
 
   function init() {
-    document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
+    document.getElementById("langSelect").addEventListener("change", (e) => setLang(e.target.value, true));
 
     // Small-screen menu
     const nav = document.getElementById("nav");
@@ -237,6 +269,42 @@
       renderCalendar();
     }));
 
+    // Photos: blurred backdrop behind each framed photo, and click to view it full size
+    const setBackdrop = (img) => { const f = img.closest(".frame"); if (f) f.style.setProperty("--bg", 'url("' + img.getAttribute("src") + '")');
+      // the zone photo changes shape with the zone: fit the frame to it (no narrower than 3:4)
+      if (f && img.id === "zoneImg" && img.naturalWidth) f.style.aspectRatio = String(Math.max(img.naturalWidth / img.naturalHeight, 0.75));
+    };
+    document.querySelectorAll(".frame img").forEach(setBackdrop);
+    document.addEventListener("load", (e) => { if (e.target.matches && e.target.matches(".frame img")) setBackdrop(e.target); }, true);
+
+    const lb = document.getElementById("lightbox");
+    const frames = [...document.querySelectorAll(".frame")];
+    let lbIndex = 0, lbFrom = null;
+    const lbShow = (i) => {
+      lbIndex = (i + frames.length) % frames.length;
+      const f = frames[lbIndex], img = f.querySelector("img"), cap = f.parentElement.querySelector("figcaption");
+      document.getElementById("lbImg").src = img.getAttribute("src");
+      document.getElementById("lbImg").alt = img.alt;
+      document.getElementById("lbCap").textContent = cap ? cap.innerText.trim() : img.alt;
+      document.getElementById("lbCount").textContent = (lbIndex + 1) + " / " + frames.length;
+    };
+    const lbClose = () => { lb.classList.remove("open"); if (lbFrom) lbFrom.focus({ preventScroll: true }); lbFrom = null; };
+    frames.forEach((f, i) => {
+      const open = () => { lbFrom = f; lbShow(i); lb.classList.add("open"); document.getElementById("lbClose").focus(); };
+      f.addEventListener("click", open);
+      f.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    });
+    document.getElementById("lbClose").addEventListener("click", lbClose);
+    document.getElementById("lbPrev").addEventListener("click", () => lbShow(lbIndex - 1));
+    document.getElementById("lbNext").addEventListener("click", () => lbShow(lbIndex + 1));
+    lb.addEventListener("click", (e) => { if (e.target === lb) lbClose(); });
+    document.addEventListener("keydown", (e) => {
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") lbClose();
+      if (e.key === "ArrowLeft") lbShow(lbIndex - 1);
+      if (e.key === "ArrowRight") lbShow(lbIndex + 1);
+    });
+
     const poster = document.getElementById("posterModal");
     document.getElementById("openPosterBtn").addEventListener("click", () => poster.classList.add("open"));
     document.getElementById("closePosterBtn").addEventListener("click", () => poster.classList.remove("open"));
@@ -252,7 +320,7 @@
     copyBtn.addEventListener("click", () => {
       navigator.clipboard?.writeText(document.getElementById("emailPreview").textContent || "");
       const orig = copyBtn.innerHTML;
-      copyBtn.textContent = lang === "en" ? "Copied" : "คัดลอกแล้ว";
+      copyBtn.textContent = pack ? pack.misc.copied : lang === "en" ? "Copied" : "คัดลอกแล้ว";
       setTimeout(() => { copyBtn.innerHTML = orig; }, 1600);
     });
 
@@ -274,7 +342,9 @@
 
     let saved = null;
     try { saved = localStorage.getItem("lang"); } catch (e) {}
-    setLang(saved || ((navigator.language || "").toLowerCase().startsWith("th") ? "th" : "en"));
+    // First visit: use the browser's language if we have it ("iw" is the old code for Hebrew)
+    const wanted = (navigator.languages || [navigator.language || "en"]).map((l) => l.toLowerCase().slice(0, 2).replace("iw", "he"));
+    setLang(saved || wanted.find((l) => LANGS.includes(l)) || "en");
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
