@@ -512,3 +512,18 @@ body.long .nav { gap: 18px; }
 body.long .nav a { font-size: 14.5px; }
 .cal-rows .h { direction: ltr; text-align: start; }
 .cal-day .dot.d1 { width: 10px; height: 10px; }
+
+/* every day is rentable: ordinary days carry a light availability tint, Halfmoon days a half-moon */
+.cal-day.open { color: var(--fg-2); background: color-mix(in srgb, var(--c) 7%, transparent); border-color: color-mix(in srgb, var(--c) 16%, transparent); }
+.cal-day.open:hover { background: color-mix(in srgb, var(--c) 16%, transparent); border-color: color-mix(in srgb, var(--c) 40%, transparent); color: var(--fg); }
+.cal-day.open.selected { background: rgba(243, 217, 142, 0.12); border-color: var(--gold-2); }
+.cal-day.ev { background: color-mix(in srgb, var(--c) 24%, transparent); border-color: color-mix(in srgb, var(--c) 75%, transparent); }
+.moon { display: inline-block; width: 13px; height: 13px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--d); background: linear-gradient(90deg, var(--d) 50%, transparent 50%); box-shadow: 0 0 9px 1px color-mix(in srgb, var(--d) 65%, transparent); }
+.moon.d1 { --d: #ffe14d; box-shadow: 0 0 6px 1px #fff3a8, 0 0 16px 4px rgba(255, 225, 77, 0.85); animation: dotPulse 2.4s ease-in-out infinite; }
+.moon.d2 { --d: #c08bff; }
+.moon.gfloor { --d: #45e0d0; }
+.moon.beach { --d: #6fb2ff; }
+@media (prefers-reduced-motion: reduce) { .moon.d1 { animation: none; } }
+.cal-rows li { grid-template-columns: 98px 13px 1fr; }
+.cal-key.dots li { gap: 11px; padding-inline-start: 0; }
+.cal-key.dots { margin-top: 14px; }

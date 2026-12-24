@@ -187,10 +187,12 @@
   }
 
   // ---- Booking status -------------------------------------------------------
-  // To mark a date as taken, add it here using the same text as in DATES_2027:
+  // Every day of 2027 can be rented. To mark a date as taken, add it here.
+  // Halfmoon dates use the same text as in DATES_2027; any other day is written like "Mar 5":
   //   "Jan 15–16": "confirmed"   → red    (confirmed booking)
   //   "Feb 13–14": "pending"     → yellow (booked, not yet confirmed)
-  // Dates not listed are shown green (available).
+  //   "Mar 5": "confirmed"
+  // Days not listed are shown green (available).
   const BOOKINGS = {
   };
 
@@ -259,10 +261,11 @@
       if (ev) {
         const st = statusOf(ev.dt);
         const label = d + " " + monLong.format(utc(viewMonth, d)) + " — " + (ev.part ? calText("day" + ev.part) : typeLabel(ev.type)) + " — " + calText(st);
-        cells += '<button type="button" class="cal-day ev st-' + st + (ev.dt === selectedKey ? " selected" : "") + (shown(ev.type) ? "" : " dim") + '" data-date="' + ev.dt + '" data-type="' + ev.type + '" aria-label="' + label + '" title="' + label + '"><span class="n">' + d + '</span><i class="dot ' + dotClass(ev.type, ev.part) + '"></i></button>';
+        cells += '<button type="button" class="cal-day ev st-' + st + (ev.dt === selectedKey ? " selected" : "") + (shown(ev.type) ? "" : " dim") + '" data-date="' + ev.dt + '" data-type="' + ev.type + '" aria-label="' + label + '" title="' + label + '"><span class="n">' + d + '</span><i class="moon ' + dotClass(ev.type, ev.part) + '"></i></button>';
       } else {
         const dt = EN_MON[viewMonth] + " " + d;
-        cells += '<button type="button" class="cal-day open' + (dt === selectedKey ? " selected" : "") + '" data-date="' + dt + '" data-type="custom"><span class="n">' + d + "</span></button>";
+        const ost = statusOf(dt), olabel = d + " " + monLong.format(utc(viewMonth, d)) + " — " + calText(ost);
+        cells += '<button type="button" title="' + olabel + '" aria-label="' + olabel + '" class="cal-day open st-' + ost + (dt === selectedKey ? " selected" : "") + '" data-date="' + dt + '" data-type="custom"><span class="n">' + d + "</span></button>";
       }
     }
     grid.innerHTML =
@@ -276,21 +279,20 @@
     // side panel: the selected date, then the key
     const selEv = EVENTS.find((e) => e.dt === selectedKey);
     const type = selEv ? selEv.type : "custom";
-    const st = selEv ? statusOf(selectedKey) : "";
-    const rows = HOURS[type].map(([h, what, dot]) => '<li><span class="h">' + h + '</span><i class="dot ' + dot + '"></i><span>' + (what === "day1" || what === "day2" ? calText(what) : what) + "</span></li>").join("");
-    const count = (s) => EVENTS.filter((e) => statusOf(e.dt) === s).length;
-    const segs = EVENTS.map((e) => '<i class="st-' + statusOf(e.dt) + '"></i>').join("");
+    const st = /\d$/.test(selectedKey) ? statusOf(selectedKey) : "";
+    const rows = HOURS[type].map(([h, what, dot]) => '<li><span class="h">' + h + '</span><i class="moon ' + dot + '"></i><span>' + (what === "day1" || what === "day2" ? calText(what) : what) + "</span></li>").join("");
+    const count = (s) => { let n = 0; MDAYS.forEach((len, m) => { for (let d = 1; d <= len; d++) { const ev = DAYMAP[m + "-" + d]; if (statusOf(ev ? ev.dt : EN_MON[m] + " " + d) === s) n++; } }); return n; };   // days of the year
     side.innerHTML =
       '<div class="cal-card-glass"><div class="cal-sel-top"><span class="cal-moon" aria-hidden="true"></span><div><div class="cal-sel-date">' + showDate(selectedKey) + (/\d/.test(selectedKey.slice(-1)) ? ", 2027" : "") + '</div><div class="cal-sel-type">' + typeLabel(type) + "</div></div></div>" +
       (st ? '<div class="cal-status st-' + st + '"><i></i>' + calText(st) + "</div>" : "") +
       '<ul class="cal-rows">' + rows + "</ul></div>" +
       '<div class="cal-card-glass"><ul class="cal-key">' +
       ["available", "pending", "confirmed"].map((s) => '<li><i class="sw st-' + s + '"></i><span>' + calText(s) + "</span><b>" + count(s) + "</b></li>").join("") +
-      '</ul><div class="cal-segs">' + segs + '</div><ul class="cal-key dots">' +
-      '<li><i class="dot d1"></i><span>' + calText("day1") + "</span></li>" +
-      '<li><i class="dot d2"></i><span>' + calText("day2") + "</span></li>" +
-      '<li><i class="dot gfloor"></i><span>' + typeLabel("gfloor") + "</span></li>" +
-      '<li><i class="dot beach"></i><span>' + typeLabel("beach") + "</span></li></ul></div>" +
+      '</ul><ul class="cal-key dots">' +
+      '<li><i class="moon d1"></i><span>' + calText("day1") + "</span></li>" +
+      '<li><i class="moon d2"></i><span>' + calText("day2") + "</span></li>" +
+      '<li><i class="moon gfloor"></i><span>' + typeLabel("gfloor") + "</span></li>" +
+      '<li><i class="moon beach"></i><span>' + typeLabel("beach") + "</span></li></ul></div>" +
       '<div class="cal-extra">' + ["Custom 2027 Date", "Daily Beach Club"].map((dt) => '<button type="button" class="chip' + (dt === selectedKey ? " active" : "") + '" data-date="' + dt + '" data-type="custom">' + showDate(dt) + "</button>").join("") + "</div>";
 
     document.querySelectorAll("#calGrid [data-date], #calSide [data-date]").forEach((btn) => btn.addEventListener("click", () => pickDate(btn.dataset.date, btn.dataset.type)));
