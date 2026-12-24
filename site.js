@@ -13,10 +13,10 @@
       img: "the_cave",
       en: {
         name: "The Cave — Intimate Private Zone",
-        badge: "20–100 Guests • Neon Magenta Jungle",
+        badge: "20–100 Guests • Neon Magenta Magic Forest",
         hours: "21:30–Sunrise or Custom Private Hours",
         desc: "Tucked inside Magic Forest for ultra-private parties, VIP after-hours, artist showcases, and boutique brand gatherings.",
-        specs: ["Capacity: 20–100 guests", "Private bar & acoustic jungle enclosure", "Seamless add-on to G-Floor or standalone rental", "Full Halfmoon entry & security perimeter"]
+        specs: ["Capacity: 20–100 guests", "Private bar & acoustic Magic Forest enclosure", "Seamless add-on to G-Floor or standalone rental", "Full Halfmoon entry & security perimeter"]
       },
       th: {
         name: "The Cave — โซนปาร์ตี้ส่วนตัวสุดเอ็กซ์คลูซีฟ",
@@ -84,7 +84,7 @@
         badge: "Open Daily • 3 Sub-Zones • Tropical Ban Tai Bay",
         hours: "08:00–12:00 Wellness | 12:00–00:00 Beach Club",
         desc: "Secondary oceanfront option available EVERY DAY — book standalone or pair as Day 1 before Magic Forest. Finns Beach Club Bali-style sunset parties, wellness, or private events.",
-        specs: ["08:00–12:00: Sunrise, yoga, breathwork & longevity events", "12:00–00:00: 3 rentable sub-zones (Pool, Beachfront, Lounge)", "Ideal for sunset DJ parties, weddings & family milestones", "Available 365 days/year independently of jungle dates"]
+        specs: ["08:00–12:00: Sunrise, yoga, breathwork & longevity events", "12:00–00:00: 3 rentable sub-zones (Pool, Beachfront, Lounge)", "Ideal for sunset DJ parties, weddings & family milestones", "Available 365 days/year independently of Magic Forest dates"]
       },
       th: {
         name: "Harmony Beach Club — ทางเลือกเสริมริมหาดเปิดทุกวัน",
@@ -548,6 +548,9 @@
       f.title = "Halfmoon Festival film";
       f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       f.allowFullscreen = true;
+      // sized here as well as in the stylesheet, so the player can never fall back to the tiny default
+      f.width = "1280"; f.height = "720";
+      f.style.cssText = "display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid #3a3a43;border-radius:16px;background:#000";
       b.replaceWith(f);
     }));
 
