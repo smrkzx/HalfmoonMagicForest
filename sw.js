@@ -1,6 +1,6 @@
 // Venue deck service worker: saves the whole deck on the first visit so it opens without internet.
 // Its scope is this folder only. Bump CACHE whenever a file listed in ASSETS changes.
-const CACHE = "venue-deck-v16";
+const CACHE = "venue-deck-v17";
 const ASSETS = [
   "./",
   "site.css",
@@ -24,7 +24,6 @@ const ASSETS = [
   "lang/it.json",
   "lang/id.json",
   "lang/he.json",
-  "img/beach_club.jpg",
   "img/beach_day_party.jpg",
   "img/beach_dj_live.jpg",
   "img/beach_drone_map.jpg",

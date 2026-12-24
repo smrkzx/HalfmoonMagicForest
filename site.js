@@ -78,7 +78,7 @@
       }
     },
     beach: {
-      img: "beach_club",
+      img: "beach_pool_night",
       en: {
         name: "Harmony Beach Club — Secondary Daily Beachfront",
         badge: "Open Daily • 3 Sub-Zones • Tropical Ban Tai Bay",
@@ -411,10 +411,9 @@
         drone_parking: ["parking", 84, 116, "Parking & Entry"],
         security: ["entry", 247, 116, "Entry & Security"],
         beach_club: ["beach", 380, 388, "Harmony Beach Club"],
-        past_main_blue: ["forest", 0, 0, "Halfmoon Festival"], past_canopy: ["forest", 0, 0, "Halfmoon Festival"],
-        past_stage_wide: ["forest", 0, 0, "Halfmoon Festival"], past_stage_night: ["forest", 0, 0, "Halfmoon Festival"],
-        past_lasers: ["forest", 0, 0, "Halfmoon Festival"], past_gfloor_red: ["forest", 0, 0, "Halfmoon Festival · G-Floor"],
-        past_beach_day: ["beach", 0, 0, "Harmony Beach Club"], past_beach_dj: ["beach", 0, 0, "Harmony Beach Club"], past_beach_crowd: ["beach", 0, 0, "Harmony Beach Club"],
+        past_main_blue: ["forest", 0, 0, "Halfmoon Magic Forest"], past_canopy: ["forest", 0, 0, "Halfmoon Magic Forest"],
+        past_stage_wide: ["forest", 0, 0, "Halfmoon Magic Forest"], past_stage_night: ["forest", 0, 0, "Halfmoon Magic Forest"],
+        past_lasers: ["forest", 0, 0, "Halfmoon Magic Forest"],
         beach_pool_night: ["beach", 250, 388, "Harmony Beach Club · Pool"],
         beach_day_party: ["beach", 380, 388, "Harmony Beach Club · Beachfront"],
         beach_dj_live: ["beach", 470, 388, "Harmony Beach Club · DJ Booth"],
@@ -423,7 +422,7 @@
       };
       // Outline of the island from OpenStreetMap (© OpenStreetMap contributors), simplified.
       // Pins from the venues' Google Maps listings: Magic Forest 9.71336 N, 100.03027 E; Harmony Beach Club 9.70216 N, 100.01281 E.
-      const SITES = { forest: "Halfmoon Festival · Ban Tai", beach: "Harmony Beach Club · Ban Tai Bay" };
+      const SITES = { forest: "Halfmoon Magic Forest · Ban Tai", beach: "Harmony Beach Club · Ban Tai Bay" };
       const pop = document.createElement("div");
       pop.className = "spot-pop";
       pop.setAttribute("aria-hidden", "true");
