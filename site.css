@@ -605,3 +605,18 @@ details.more[open] summary::after { content: "–"; }
 @keyframes spotPing { from { transform: scale(0.4); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .spot-pin .ring { animation: none; opacity: 0.6; } }
 @media print { .spot-pop { display: none; } }
+
+/* pop-up map: real outline of Koh Phangan */
+.spot-pop { width: 300px; }
+.spot-title { align-items: flex-start; }
+.spot-title i { margin-top: 6px; }
+.spot-title small { display: block; font-size: 13px; color: var(--fg-3); line-height: 1.35; }
+.spot-pop .isl { fill: rgba(16, 73, 17, 0.5); stroke: #86cf8f; stroke-width: 2.5; stroke-linejoin: round; }
+.spot-pop .isl-name { font-size: 30px; letter-spacing: 7px; fill: rgba(134, 207, 143, 0.55); }
+.spot-pop .town { fill: #cfccc3; }
+.spot-pop .town-t { font-size: 24px; font-weight: 600; letter-spacing: 0; fill: #cfccc3; text-anchor: end; }
+.spot-pin .core { fill: #6b6a66; stroke: #0c0d10; }
+.spot-pin .ring { display: none; }
+.spot-pin.on .core { fill: #ffe14d; stroke: #1a1405; }
+.spot-pin.on .ring { display: inline; stroke-width: 3; }
+.spot-credit { margin-top: 6px; font-size: 10.5px; color: #77746d; text-align: end; }
