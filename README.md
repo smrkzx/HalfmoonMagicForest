@@ -2,7 +2,7 @@
 
 The public venue rental site for Halfmoon Magic Forest and Harmony Beach Club, Koh Phangan.
 
-Live: https://smrkzx.github.io/HalfmoonMagicForest/
+Live: https://halfmoonmagicforest.app/
 
 A plain static site: `index.html`, `site.css`, `site.js`, photos in `img/`, fonts in `fonts/`.
 English and Thai text is written in `index.html`; the other thirteen languages are in `lang/*.json`
