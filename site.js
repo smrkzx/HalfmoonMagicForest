@@ -1,6 +1,5 @@
-// Halfmoon Magic Forest — 2027 venue rental deck: navigation, language, zone map, calendar, inquiry builder.
+// Halfmoon Magic Forest — venue rental site: language, zone map, calendar, enquiry builder, offline.
 (function () {
-  let currentSlide = 0;
   let lang = "en";
   let calFilter = "all";
   let selectedDate = "Jan 15–16, 2027 (Full 2-Day Festival)";
@@ -116,34 +115,12 @@
     custom: { en: "Custom / Daily", th: "กำหนดเอง / รายวัน" }
   };
 
-  const slides = () => Array.from(document.querySelectorAll(".slide"));
-
-  function updateNavUI(idx) {
-    const list = slides();
-    currentSlide = Math.max(0, Math.min(idx, list.length - 1));
-    list.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
-    document.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === currentSlide));
-    document.querySelectorAll(".jump-pill").forEach((p) => {
-      p.classList.toggle("active", Number(p.dataset.slide) === currentSlide);
-    });
-    const counter = document.getElementById("slideCounter");
-    if (counter) counter.textContent = `${currentSlide + 1} / ${list.length}`;
-  }
-
-  function goToSlide(idx, scroll = true) {
-    const list = slides();
-    const targetIdx = (idx + list.length) % list.length;
-    updateNavUI(targetIdx);
-    if (list[targetIdx]) list[targetIdx].scrollTop = 0;
-    if (scroll && !document.body.classList.contains("mode-single") && list[targetIdx]) {
-      list[targetIdx].scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-
-  function setLang(newLang) {
-    lang = newLang;
-    document.body.dataset.lang = newLang;
-    document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === newLang));
+  function setLang(newLang, remember) {
+    lang = newLang === "th" ? "th" : "en";
+    document.body.dataset.lang = lang;
+    document.documentElement.lang = lang;
+    document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+    if (remember) { try { localStorage.setItem("lang", lang); } catch (e) {} }
     renderZone(selectedZone);
     renderCalendar();
     updateEmailPreview();
@@ -225,99 +202,69 @@
   }
 
   function init() {
+    document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
 
-    const dotsWrap = document.getElementById("dotsWrap");
-    if (dotsWrap) {
-      dotsWrap.innerHTML = slides().map((_, i) => `<button class="dot" aria-label="Slide ${i + 1}"></button>`).join("");
-      dotsWrap.querySelectorAll(".dot").forEach((d, i) => d.addEventListener("click", () => goToSlide(i)));
-    }
-    document.getElementById("prevBtn")?.addEventListener("click", () => goToSlide(currentSlide - 1));
-    document.getElementById("nextBtn")?.addEventListener("click", () => goToSlide(currentSlide + 1));
-    document.querySelectorAll(".jump-pill").forEach((p) => p.addEventListener("click", (e) => {
-      e.preventDefault();
-      goToSlide(Number(p.dataset.slide));
-    }));
-    document.getElementById("modeBtn")?.addEventListener("click", () => {
-      const single = document.body.classList.toggle("mode-single");
-      const btn = document.getElementById("modeBtn");
-      if (btn) btn.textContent = single ? "Scroll View" : "Slide View";
-      if (!single) goToSlide(currentSlide, true);
-    });
+    // Small-screen menu
+    const nav = document.getElementById("nav");
+    const menuBtn = document.getElementById("menuBtn");
+    const closeMenu = () => { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); };
+    menuBtn.addEventListener("click", () => menuBtn.setAttribute("aria-expanded", String(nav.classList.toggle("open"))));
+    nav.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
+
+    // Highlight the section being read: whichever one crosses the middle of the screen
     if ("IntersectionObserver" in window) {
+      const links = Array.from(nav.querySelectorAll("a"));
       const obs = new IntersectionObserver((entries) => {
-        if (document.body.classList.contains("mode-single")) return;
         entries.forEach((en) => {
-          if (en.isIntersecting) {
-            const idx = slides().indexOf(en.target);
-            if (idx >= 0) updateNavUI(idx);
-          }
+          if (!en.isIntersecting) return;
+          const key = en.target.dataset.nav;
+          links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + key));
         });
       }, { rootMargin: "-45% 0px -45% 0px" });
-      slides().forEach((s) => obs.observe(s));
+      document.querySelectorAll("section").forEach((s) => obs.observe(s));
     }
-    document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
-    document.getElementById("fsBtn")?.addEventListener("click", () => {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-      else document.exitFullscreen?.();
-    });
-    document.getElementById("printBtn")?.addEventListener("click", () => window.print());
 
-    document.addEventListener("keydown", (e) => {
-      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
-      if (e.key === "ArrowRight" || e.key === "PageDown") goToSlide(currentSlide + 1);
-      if (e.key === "ArrowLeft" || e.key === "PageUp") goToSlide(currentSlide - 1);
-      if (e.key === "Escape") document.getElementById("posterModal")?.classList.remove("open");
-    });
-
-    document.querySelectorAll(".zone-tab, .map-node").forEach((el) => {
-      el.addEventListener("click", () => renderZone(el.dataset.zone));
-    });
-    document.getElementById("selectZoneForInquiry")?.addEventListener("click", () => {
-      const sel = document.getElementById("inqZone");
-      if (sel) sel.value = ZONES[selectedZone].en.name;
+    document.querySelectorAll(".zone-tab, .map-node").forEach((el) => el.addEventListener("click", () => renderZone(el.dataset.zone)));
+    document.getElementById("selectZoneForInquiry").addEventListener("click", () => {
+      document.getElementById("inqZone").value = ZONES[selectedZone].en.name;
       updateEmailPreview();
-      goToSlide(9);
+      document.getElementById("enquire").scrollIntoView();
     });
 
-    document.querySelectorAll(".cal-filter").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        calFilter = btn.dataset.filter;
-        document.querySelectorAll(".cal-filter").forEach((b) => b.classList.toggle("active", b === btn));
-        renderCalendar();
-      });
-    });
-    document.getElementById("openPosterBtn")?.addEventListener("click", () => document.getElementById("posterModal")?.classList.add("open"));
-    document.getElementById("closePosterBtn")?.addEventListener("click", () => document.getElementById("posterModal")?.classList.remove("open"));
-    document.getElementById("posterModal")?.addEventListener("click", (e) => {
-      if (e.target.id === "posterModal") e.target.classList.remove("open");
-    });
-
-    ["inqName", "inqDate", "inqZone", "inqHours", "inqGuests", "inqModel", "inqMgmt", "inqNotes"].forEach((id) => {
-      document.getElementById(id)?.addEventListener("input", updateEmailPreview);
-      document.getElementById(id)?.addEventListener("change", updateEmailPreview);
-    });
-    document.querySelectorAll(".qa-check").forEach((c) => c.addEventListener("change", updateEmailPreview));
-    document.getElementById("copyEmailBtn")?.addEventListener("click", () => {
-      const txt = document.getElementById("emailPreview")?.textContent || "";
-      navigator.clipboard?.writeText(txt);
-      const btn = document.getElementById("copyEmailBtn");
-      if (btn) {
-        const orig = btn.innerHTML;
-        btn.textContent = lang === "en" ? "✓ Copied!" : "✓ คัดลอกแล้ว!";
-        setTimeout(() => { btn.innerHTML = orig; }, 1600);
-      }
-    });
-
-    document.querySelectorAll("[data-goto]").forEach((el) => el.addEventListener("click", (e) => {
-      e.preventDefault();
-      goToSlide(Number(el.dataset.goto));
+    document.querySelectorAll(".cal-filter").forEach((btn) => btn.addEventListener("click", () => {
+      calFilter = btn.dataset.filter;
+      document.querySelectorAll(".cal-filter").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCalendar();
     }));
 
-    // Offline reading: the service worker saves the whole deck on the first visit.
+    const poster = document.getElementById("posterModal");
+    document.getElementById("openPosterBtn").addEventListener("click", () => poster.classList.add("open"));
+    document.getElementById("closePosterBtn").addEventListener("click", () => poster.classList.remove("open"));
+    poster.addEventListener("click", (e) => { if (e.target === poster) poster.classList.remove("open"); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { poster.classList.remove("open"); closeMenu(); } });
+
+    ["inqName", "inqDate", "inqZone", "inqHours", "inqGuests", "inqModel", "inqMgmt", "inqNotes"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateEmailPreview);
+      document.getElementById(id).addEventListener("change", updateEmailPreview);
+    });
+    document.querySelectorAll(".qa-check").forEach((c) => c.addEventListener("change", updateEmailPreview));
+    const copyBtn = document.getElementById("copyEmailBtn");
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("emailPreview").textContent || "");
+      const orig = copyBtn.innerHTML;
+      copyBtn.textContent = lang === "en" ? "Copied" : "คัดลอกแล้ว";
+      setTimeout(() => { copyBtn.innerHTML = orig; }, 1600);
+    });
+
+    // Printing shows every answer, not just the open one
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    window.addEventListener("beforeprint", () => document.querySelectorAll(".faq details").forEach((d) => { d.open = true; }));
+
+    // Offline reading: the service worker saves the whole site on the first visit
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       const chip = document.getElementById("offlineChip");
       navigator.serviceWorker.addEventListener("message", (e) => {
-        if (e.data === "offline-ready" && chip) chip.classList.add("ready");
+        if (e.data === "offline-ready") chip.classList.add("ready");
       });
       navigator.serviceWorker.register("sw.js")
         .then(() => navigator.serviceWorker.ready)
@@ -325,9 +272,9 @@
         .catch(() => {});
     }
 
-    window.goToSlide = goToSlide;
-    updateNavUI(0);
-    setLang("en");
+    let saved = null;
+    try { saved = localStorage.getItem("lang"); } catch (e) {}
+    setLang(saved || ((navigator.language || "").toLowerCase().startsWith("th") ? "th" : "en"));
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
