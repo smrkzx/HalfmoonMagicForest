@@ -82,16 +82,16 @@
       en: {
         name: "Harmony Beach Club — Secondary Daily Beachfront",
         badge: "Open Daily • 3 Sub-Zones • Tropical Ban Tai Bay",
-        hours: "08:00–12:00 Wellness | 12:00–24:00 Beach Club",
+        hours: "08:00–12:00 Wellness | 12:00–00:00 Beach Club",
         desc: "Secondary oceanfront option available EVERY DAY — book standalone or pair as Day 1 before Magic Forest. Finns Beach Club Bali-style sunset parties, wellness, or private events.",
-        specs: ["08:00–12:00: Sunrise, yoga, breathwork & longevity events", "12:00–24:00: 3 rentable sub-zones (Pool, Beachfront, Lounge)", "Ideal for sunset DJ parties, weddings & family milestones", "Available 365 days/year independently of jungle dates"]
+        specs: ["08:00–12:00: Sunrise, yoga, breathwork & longevity events", "12:00–00:00: 3 rentable sub-zones (Pool, Beachfront, Lounge)", "Ideal for sunset DJ parties, weddings & family milestones", "Available 365 days/year independently of jungle dates"]
       },
       th: {
         name: "Harmony Beach Club — ทางเลือกเสริมริมหาดเปิดทุกวัน",
         badge: "เปิดให้เช่าทุกวัน • 3 โซนย่อย • อ่าวบ้านใต้",
-        hours: "08:00–12:00 เวลเนส | 12:00–24:00 บีชคลับ",
+        hours: "08:00–12:00 เวลเนส | 12:00–00:00 บีชคลับ",
         desc: "ทางเลือกเสริมริมทะเลเปิดให้เช่าทุกวัน จองเดี่ยวหรือจับคู่เป็น Day 1 ก่อนเข้าป่าได้ เหมาะสำหรับปาร์ตี้ริมหาดสไตล์ Finns Bali เวลเนส และงานครอบครัว",
-        specs: ["08:00–12:00: กิจกรรมรับแสงอาทิตย์ โยคะ และ Longevity", "12:00–24:00: เช่าได้ 3 โซนย่อย (สระว่ายน้ำ ริมหาด เลานจ์)", "เหมาะกับปาร์ตี้ดีเจยามเย็น งานแต่งงาน และงานสังสรรค์ส่วนตัว", "เปิดให้เช่าได้ทุกวันตลอดปี แยกจากรอบป่าได้อิสระ"]
+        specs: ["08:00–12:00: กิจกรรมรับแสงอาทิตย์ โยคะ และ Longevity", "12:00–00:00: เช่าได้ 3 โซนย่อย (สระว่ายน้ำ ริมหาด เลานจ์)", "เหมาะกับปาร์ตี้ดีเจยามเย็น งานแต่งงาน และงานสังสรรค์ส่วนตัว", "เปิดให้เช่าได้ทุกวันตลอดปี แยกจากรอบป่าได้อิสระ"]
       }
     }
   };
@@ -134,7 +134,7 @@
     lang = next;
     pack = packs[lang] || null;
     const spans = document.querySelectorAll(".t-en[data-i]");
-    if (!english) english = Array.from(spans, (el) => el.innerHTML);
+    if (!english) { english = {}; spans.forEach((el) => { if (!(el.dataset.i in english)) english[el.dataset.i] = el.innerHTML; }); }
     spans.forEach((el) => { const i = +el.dataset.i; el.innerHTML = (pack && pack.html[i]) || english[i]; });
     document.body.dataset.lang = lang;
     document.documentElement.lang = lang;
@@ -204,10 +204,10 @@
   const EN_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];   // 2027
   const HOURS = {
-    full: [["14:00–24:00", "day1", "d1"], ["21:30–Sunrise", "day2", "d2"]],
+    full: [["14:30–00:00", "day1", "d1"], ["21:30–Sunrise", "day2", "d2"]],
     gfloor: [["21:30–Sunrise", "G-Floor + The Cave", "gfloor"]],
-    beach: [["08:00–24:00", "Harmony Beach Club", "beach"]],
-    custom: [["08:00–24:00", "Harmony Beach Club", "beach"], ["21:30–Sunrise", "Magic Forest", "d2"]]
+    beach: [["08:00–00:00", "Harmony Beach Club", "beach"]],
+    custom: [["08:00–00:00", "Harmony Beach Club", "beach"], ["21:30–Sunrise", "Magic Forest", "d2"]]
   };
   const statusOf = (dt) => BOOKINGS[dt] || "available";
   // every calendar day that belongs to an official date: "month-day" → { dt, type, part }
@@ -301,7 +301,17 @@
     document.getElementById("calNext").addEventListener("click", () => { viewMonth = Math.min(11, viewMonth + 1); renderCalendar(); });
   }
 
+  // big tap buttons that stand in for a dropdown or text box
+  function syncPicks() {
+    document.querySelectorAll(".pick[data-for]").forEach((b) => {
+      const on = document.getElementById(b.dataset.for).value === b.dataset.value;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-checked", on);
+    });
+  }
+
   function updateEmailPreview() {
+    syncPicks();
     const val = (id) => (document.getElementById(id) ? document.getElementById(id).value : "");
     const name = val("inqName") || (lang !== "th" ? "[Your Name / Company]" : "[ชื่อ / บริษัทของคุณ]");
     const dt = val("inqDate") || selectedDate;
@@ -361,6 +371,11 @@
       updateEmailPreview();
       document.getElementById("enquire").scrollIntoView();
     });
+
+    document.querySelectorAll(".pick[data-for]").forEach((b) => b.addEventListener("click", () => {
+      document.getElementById(b.dataset.for).value = b.dataset.value;
+      updateEmailPreview();
+    }));
 
     document.querySelectorAll(".cal-filter").forEach((btn) => btn.addEventListener("click", () => {
       calFilter = btn.dataset.filter;
