@@ -620,3 +620,14 @@ details.more[open] summary::after { content: "–"; }
 .spot-pin.on .core { fill: #ffe14d; stroke: #1a1405; }
 .spot-pin.on .ring { display: inline; stroke-width: 3; }
 .spot-credit { margin-top: 6px; font-size: 10.5px; color: #77746d; text-align: end; }
+
+/* ---------- Scroll reveal and FAQ motion ---------- */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1); will-change: opacity, transform; }
+.reveal.in { opacity: 1; transform: none; will-change: auto; }
+.faq details p { box-sizing: border-box; overflow: hidden; }
+.faq summary { transition: color 0.2s; }
+.faq summary:hover { color: var(--gold-2); }
+.faq summary::after { transition: transform 0.3s ease; }
+.faq details[open]:not(.closing) summary::after { transform: rotate(180deg); }
+.faq details.closing summary::after { content: "+"; }
+@media print { .reveal { opacity: 1 !important; transform: none !important; } }

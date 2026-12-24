@@ -521,6 +521,35 @@
 
     // Printing shows every answer, not just the open one
     document.getElementById("printBtn").addEventListener("click", () => window.print());
+    // Sections fade and rise into place as they scroll into view
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!calm && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      }), { threshold: 0.06, rootMargin: "0px 0px -7% 0px" });
+      document.querySelectorAll("main section:not(#top) .wrap > *").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+      window.addEventListener("beforeprint", () => document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in")));
+    }
+
+    // FAQ answers slide open and closed
+    document.querySelectorAll(".faq details").forEach((d) => {
+      const sum = d.querySelector("summary"), p = d.querySelector("p");
+      if (!sum || !p || calm || !p.animate) return;
+      let busy = null;
+      sum.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (busy) busy.cancel();
+        const opening = !d.open;
+        if (opening) d.open = true;
+        const h = p.offsetHeight + "px", pad = getComputedStyle(p).paddingBottom;
+        const shut = { height: "0px", paddingBottom: "0px", opacity: 0 }, full = { height: h, paddingBottom: pad, opacity: 1 };
+        d.classList.toggle("closing", !opening);
+        busy = p.animate(opening ? [shut, full] : [full, shut], { duration: 320, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+        busy.onfinish = () => { if (!opening) d.open = false; d.classList.remove("closing"); busy = null; };
+        busy.oncancel = () => { d.classList.remove("closing"); };
+      });
+    });
+
     window.addEventListener("beforeprint", () => document.querySelectorAll(".faq details").forEach((d) => { d.open = true; }));
 
     // Offline reading: the service worker saves the whole site on the first visit
