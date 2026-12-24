@@ -116,7 +116,10 @@
   };
 
   // English and Thai are written into the page. Other languages load from lang/<code>.json.
-  const LANGS = ["en", "th", "ru", "de", "he"];
+  const LANGS = ["en", "th", "zh", "hi", "es", "fr", "ar", "pt", "ru", "de", "ja", "ko", "it", "id", "he"];
+  const RTL = ["he", "ar"];
+  const WIDE = ["he", "ar", "zh", "ja", "ko", "hi"];          // scripts where tight letter-spacing and all-caps styling do not apply
+  const LONG = ["ru", "de", "es", "fr", "pt", "it", "id"];    // languages that run longer than English
   const packs = {};
   let pack = null;      // the loaded translation in use, or null for English / Thai
   let english = null;   // the page's original English text, kept so we can switch back
@@ -135,7 +138,9 @@
     spans.forEach((el) => { const i = +el.dataset.i; el.innerHTML = (pack && pack.html[i]) || english[i]; });
     document.body.dataset.lang = lang;
     document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+    document.documentElement.dir = RTL.includes(lang) ? "rtl" : "ltr";
+    document.body.classList.toggle("wide", WIDE.includes(lang));
+    document.body.classList.toggle("long", LONG.includes(lang));
     document.getElementById("langSelect").value = lang;
     document.getElementById("draftNote").textContent = pack ? pack.misc.emailNote : "";
     if (remember) { try { localStorage.setItem("lang", lang); } catch (e) {} }
@@ -154,6 +159,11 @@
     const dot = lang === "de" ? "." : "";
     const one = (p) => { const m = p.match(/^([A-Z][a-z]{2}) (\d+)$/); return m ? { d: m[2] + dot, mon: pack.months[EN.indexOf(m[1])] } : { d: p + dot }; };
     const [a, b] = dt.split("–").map(one);
+    if (lang === "zh" || lang === "ja" || lang === "ko") {   // month first: 1月3–4日
+      const day = lang === "ko" ? "일" : "日", sp = lang === "ko" ? " " : "";
+      if (!b) return a.mon + sp + a.d + day;
+      return b.mon ? a.mon + sp + a.d + day + "–" + b.mon + sp + b.d + day : a.mon + sp + a.d + "–" + b.d + day;
+    }
     if (!b) return a.d + " " + a.mon;
     return b.mon ? a.d + " " + a.mon + "–" + b.d + " " + b.mon : a.d + "–" + b.d + " " + a.mon;
   }

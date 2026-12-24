@@ -77,6 +77,7 @@ strong { color: var(--fg); font-weight: 700; }
   transition: border-color 0.2s;
 }
 .lang select:hover, .lang select:focus-visible { border-color: var(--gold); outline: none; }
+.lang select { max-width: 150px; text-overflow: ellipsis; }
 .lang select option { background: #141417; color: #f3f0e8; }
 .lang::after { content: ""; position: absolute; inset-inline-end: 14px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border-right: 1.5px solid var(--gold-2); border-bottom: 1.5px solid var(--gold-2); transform: rotate(45deg); pointer-events: none; }
 .menu-btn { display: none; border: 1px solid var(--line-2); background: transparent; border-radius: 10px; width: 44px; height: 40px; cursor: pointer; }
@@ -106,14 +107,14 @@ h2 { font-size: clamp(28px, 3.3vw, 42px); line-height: 1.16; max-width: 28ch; te
 h3 { font-size: 19px; line-height: 1.4; font-weight: 700; color: var(--fg); }
 h3.serif { font-size: 25px; line-height: 1.25; letter-spacing: -0.02em; }
 body[data-lang="th"] h1 { font-size: clamp(32px, 4vw, 50px); line-height: 1.35; letter-spacing: 0; }
-body[data-lang="he"] h1, body[data-lang="he"] h2, body[data-lang="he"] h3.serif, body[data-lang="th"] h2, body[data-lang="th"] h3.serif { letter-spacing: 0; }
-body[data-lang="ru"] h1, body[data-lang="de"] h1 { font-size: clamp(32px, 4vw, 52px); }
-body[data-lang="ru"] h2, body[data-lang="de"] h2 { font-size: clamp(26px, 3vw, 38px); hyphens: auto; }
+body.wide h1, body.wide h2, body.wide h3.serif, body.wide .stat-num, body.wide .tier-price, body.wide .copromo h3, body.wide .pullquote p, body[data-lang="th"] h2, body[data-lang="th"] h3.serif { letter-spacing: 0; }
+body.long h1 { font-size: clamp(32px, 4vw, 52px); }
+body.long h2 { font-size: clamp(26px, 3vw, 38px); hyphens: auto; }
 body[data-lang="th"] h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.45; max-width: 26ch; }
 body[data-lang="th"] h3.serif { font-size: 23px; line-height: 1.45; }
 .eyebrow { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
-body[data-lang="th"] .eyebrow, body[data-lang="he"] .eyebrow { letter-spacing: 0.06em; font-size: 14px; }
-body[data-lang="ru"] .eyebrow, body[data-lang="de"] .eyebrow { letter-spacing: 0.14em; }
+body[data-lang="th"] .eyebrow, body.wide .eyebrow { letter-spacing: 0.06em; font-size: 14px; }
+body.long .eyebrow { letter-spacing: 0.14em; }
 .lede { font-size: clamp(18px, 1.5vw, 20px); line-height: 1.65; color: var(--fg-2); max-width: 62ch; }
 .muted { color: var(--fg-3); }
 .small { font-size: 15px; }
@@ -244,7 +245,7 @@ figure > figcaption { transition: color 0.3s; }
 .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .tier { background: var(--panel-2); border: 1px solid var(--line); border-radius: 16px; padding: 32px 30px 20px; display: flex; flex-direction: column; }
 .tier-label { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); line-height: 1.5; min-height: 3em; }
-body[data-lang="th"] .tier-label, body[data-lang="he"] .tier-label { letter-spacing: 0.02em; font-size: 14.5px; }
+body[data-lang="th"] .tier-label, body.wide .tier-label { letter-spacing: 0.02em; font-size: 14.5px; }
 .tier-price { font-family: var(--display); font-size: clamp(24px, 2.3vw, 30px); font-weight: 650; letter-spacing: -0.03em; line-height: 1.2; color: var(--fg); margin: 14px 0 20px; font-variant-numeric: lining-nums; }
 .tier .facts li { font-size: 16px; }
 .tier .facts li:last-child { border-bottom: 0; }
@@ -307,10 +308,18 @@ body[data-lang="th"] .copromo h3 { font-size: 22px; line-height: 1.45; letter-sp
 [dir="rtl"] .contact-list .go { transform: scaleX(-1); }
 [dir="rtl"] .contact-list a:hover .go { transform: scaleX(-1) translateX(4px); }
 [dir="rtl"] .map-wrap svg, [dir="rtl"] .email-preview, [dir="rtl"] .field input, [dir="rtl"] .field select, [dir="rtl"] .field textarea { direction: ltr; text-align: left; }
-[dir="rtl"] .stat-num, [dir="rtl"] .sum b, [dir="rtl"] .tier-price { direction: ltr; text-align: right; }
+[dir="rtl"] .stat-num, [dir="rtl"] .sum b { direction: ltr; text-align: right; }
 [dir="rtl"] .contact-list .v { direction: ltr; text-align: right; }
-.draft-note { display: none; font-size: 14px; color: var(--fg-3); margin-top: -8px; margin-bottom: 16px; }
-body[data-lang="ru"] .draft-note, body[data-lang="de"] .draft-note, body[data-lang="he"] .draft-note { display: block; }
+.draft-note { font-size: 14px; color: var(--fg-3); margin-top: -8px; margin-bottom: 16px; }
+.draft-note:empty { display: none; }
+/* Scripts without a bundled font use the device's own fonts for that language */
+body[data-lang="zh"] { --sans: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif; --display: var(--sans); }
+body[data-lang="ja"] { --sans: "Inter", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; --display: var(--sans); }
+body[data-lang="ko"] { --sans: "Inter", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif; --display: var(--sans); word-break: keep-all; }
+body[data-lang="hi"] { --sans: "Inter", "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif; --display: var(--sans); line-height: 1.8; }
+body[data-lang="ar"] { --sans: "Inter", "Segoe UI", "SF Arabic", "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic", sans-serif; --display: var(--sans); line-height: 1.8; }
+body[data-lang="hi"] h1, body[data-lang="hi"] h2, body[data-lang="ar"] h1, body[data-lang="ar"] h2 { line-height: 1.35; }
+body[data-lang="ar"] .eyebrow, body[data-lang="ar"] .tier-label, body[data-lang="ar"] .contact-list .k { letter-spacing: 0; }
 
 /* ---------- FAQ and contact ---------- */
 .faq { max-width: 860px; }
@@ -330,7 +339,7 @@ body[data-lang="ru"] .draft-note, body[data-lang="de"] .draft-note, body[data-la
 .contact-list a { display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 16px; padding: 22px 0; border-top: 1px solid var(--line); text-decoration: none; }
 .contact-list li:last-child a { border-bottom: 1px solid var(--line); }
 .contact-list .k { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-3); }
-body[data-lang="th"] .contact-list .k, body[data-lang="he"] .contact-list .k { letter-spacing: 0.02em; font-size: 14.5px; }
+body[data-lang="th"] .contact-list .k, body.wide .contact-list .k { letter-spacing: 0.02em; font-size: 14.5px; }
 .contact-list .v { font-size: 19px; font-weight: 700; color: var(--fg); overflow-wrap: anywhere; }
 .contact-list .go { color: var(--gold); font-size: 20px; transition: transform 0.2s; }
 .contact-list a:hover .v { color: var(--gold-2); }
@@ -408,7 +417,7 @@ body[data-lang="th"] .contact-list .k, body[data-lang="he"] .contact-list .k { l
   .brand-name { font-size: 17px; line-height: 1.08; white-space: normal; max-width: 108px; }
   .site-header .wrap { gap: 10px; }
   .header-tools { gap: 8px; }
-  .lang select { height: 40px; padding-inline: 10px 28px; font-size: 14px; }
+  .lang select { height: 40px; padding-inline: 10px 28px; font-size: 14px; max-width: 118px; text-overflow: ellipsis; }
   .lang::after { inset-inline-end: 11px; }
   .header-tools .btn { display: none; }
   .reasons, .form-grid, .check-grid, .sums { grid-template-columns: 1fr; }
@@ -438,3 +447,6 @@ body[data-lang="th"] .contact-list .k, body[data-lang="he"] .contact-list .k { l
   .preview { position: static; }
   .faq details > p { display: block !important; }
 }
+
+body.long .nav { gap: 18px; }
+body.long .nav a { font-size: 14.5px; }
