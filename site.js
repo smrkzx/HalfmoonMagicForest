@@ -332,7 +332,11 @@
       : `เรียน คุณพี พัฒนศิริ (นาย พี พัฒนศิริ — Jao aka Tripical),\n\nทางเรามีความประสงค์สอบถามรายละเอียดการเช่าสถานที่บนเกาะพะงัน ประจำปี 2027 ดังนี้:\n\n• ผู้จัดงาน / แบรนด์: ${name}\n• วันที่ต้องการจัดงาน: ${dt}\n• โซน / ขนาดเวที: ${zone}\n• ช่วงเวลาจัดงาน: ${hours}\n• จำนวนผู้เข้าร่วมโดยประมาณ: ${guests}\n• โมเดลธุรกิจที่สนใจ: ${model}\n• แผนการบริหารจัดการ: ${mgmt}\n${qs.length ? `\nหัวข้อที่ต้องการสอบถามเพิ่มเติม:\n${qs.join("\n")}\n` : ""}${notes ? `\nรายละเอียดเพิ่มเติม:\n${notes}\n` : ""}\nรบกวนแจ้งตารางวันว่าง ข้อเสนอราคาตามขนาดงานและแผนการบริหารจัดการ รวมถึงขั้นตอนการนัดพูดคุยหรือเข้าชมสถานที่\n\nขอแสดงความนับถือ,\n${name}`;
 
     const preview = document.getElementById("emailPreview");
-    if (preview) preview.textContent = `To: ${CONTACT_EMAIL}\nSubject: ${subject}\n\n${body}`;
+    if (preview) {
+      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      preview.dataset.text = `To: ${CONTACT_EMAIL}\nSubject: ${subject}\n\n${body}`;
+      preview.innerHTML = '<div class="mail-head"><div><span>To</span><b>' + esc(CONTACT_EMAIL) + '</b></div><div><span>Subject</span><b>' + esc(subject) + '</b></div></div><div class="mail-body">' + esc(body) + "</div>";
+    }
     const mailto = document.getElementById("mailtoBtn");
     if (mailto) mailto.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     const waBtn = document.getElementById("whatsappBtn");
@@ -434,7 +438,7 @@
     document.querySelectorAll(".qa-check").forEach((c) => c.addEventListener("change", updateEmailPreview));
     const copyBtn = document.getElementById("copyEmailBtn");
     copyBtn.addEventListener("click", () => {
-      navigator.clipboard?.writeText(document.getElementById("emailPreview").textContent || "");
+      navigator.clipboard?.writeText(document.getElementById("emailPreview").dataset.text || "");
       const orig = copyBtn.innerHTML;
       copyBtn.textContent = pack ? pack.misc.copied : lang === "en" ? "Copied" : "คัดลอกแล้ว";
       setTimeout(() => { copyBtn.innerHTML = orig; }, 1600);

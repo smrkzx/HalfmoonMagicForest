@@ -572,3 +572,17 @@ details.more[open] summary::after { content: "–"; }
   .form.easy .field > label { font-size: 19px; }
 }
 .pick-grid.guests .pick:not(.unsure) { white-space: nowrap; font-size: 16.5px; padding-inline: 6px; }
+
+/* ---------- Message box: stays in place, no moving parts ---------- */
+.preview { position: static; padding: 24px; border-radius: 20px; background: rgba(16, 18, 22, 0.72); border-color: rgba(255, 255, 255, 0.1); }
+.preview h3 { font-size: 22px; margin-bottom: 14px; }
+.preview .email-preview { margin: 0 0 18px; padding: 0; white-space: normal; max-height: none; overflow: hidden; border-radius: 14px; background: #0b0b0d; }
+.mail-head { display: grid; gap: 8px; padding: 16px 18px; background: rgba(255, 255, 255, 0.04); border-bottom: 1px solid var(--line); }
+.mail-head div { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: baseline; font-size: 15.5px; line-height: 1.45; }
+.mail-head span { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); }
+.mail-head b { color: var(--fg); font-weight: 600; overflow-wrap: anywhere; }
+.mail-body { padding: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.65; color: var(--fg-2); max-height: 360px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #4a4a52 transparent; }
+.send-row .btn { transition: filter 0.15s, border-color 0.15s, color 0.15s; }
+.send-row .btn-gold { background: #e2bb5c; background-image: none; }
+.send-row .btn-gold:hover { background-position: 0 0; box-shadow: none; filter: brightness(1.08); }
+.send-row .btn:hover { transform: none; }
