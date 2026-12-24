@@ -389,6 +389,78 @@
       renderCalendar();
     }));
 
+    // Hovering a photo shows a small site map with a ping where the photo was taken
+    (function () {
+      // photo file → [zone box, ping x, ping y, label] on the 760 × 440 site plan
+      const SPOTS = {
+        gfloor_lasers: ["gfloor", 425, 266, "G-Floor · Bamboo Arch"],
+        gfloor_bamboo: ["gfloor", 425, 266, "G-Floor · Bamboo Garden"],
+        the_cave: ["cave", 425, 116, "The Cave"],
+        prime_canopy: ["prime", 632, 170, "Prime Stage · Star Canopy"],
+        prime_vip: ["prime", 632, 262, "Prime Stage · VIP A & B"],
+        night_aerial: ["forest", 380, 196, "Halfmoon Magic Forest"],
+        drone_wide: ["forest", 380, 196, "Halfmoon Magic Forest"],
+        drone_center: ["gfloor", 425, 186, "Central Stages & Bars"],
+        drone_parking: ["parking", 84, 116, "Parking & Entry"],
+        security: ["entry", 247, 116, "Entry & Security"],
+        beach_club: ["beach", 380, 388, "Harmony Beach Club"],
+        beach_pool_night: ["beach", 250, 388, "Harmony Beach Club · Pool"],
+        beach_day_party: ["beach", 380, 388, "Harmony Beach Club · Beachfront"],
+        beach_dj_live: ["beach", 470, 388, "Harmony Beach Club · DJ Booth"],
+        beach_fire_show: ["beach", 560, 388, "Harmony Beach Club · Beachfront"],
+        beach_drone_map: ["beach", 380, 388, "Harmony Beach Club · Ban Tai Bay"]
+      };
+      const box = (id, x, y, w, h, t, fs) => '<g data-box="' + id + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + fs * 0.36) + '" font-size="' + fs + '">' + t + "</text></g>";
+      const pop = document.createElement("div");
+      pop.className = "spot-pop";
+      pop.setAttribute("aria-hidden", "true");
+      pop.innerHTML = '<div class="spot-title"><i></i><b></b></div><svg viewBox="0 0 760 440" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect class="spot-forest" data-box="forest" x="10" y="42" width="740" height="304" rx="18"/>' +
+        '<text class="spot-cap" x="24" y="30">HALFMOON MAGIC FOREST</text>' +
+        box("parking", 24, 56, 120, 120, "PARKING", 22) + box("entry", 172, 56, 150, 120, "ENTRY", 24) +
+        box("cave", 350, 56, 150, 120, "THE CAVE", 24) + box("gfloor", 350, 196, 150, 140, "G-FLOOR", 25) +
+        box("prime", 528, 56, 208, 280, "PRIME STAGE", 26) + box("open", 24, 196, 298, 140, "JUNGLE GROUNDS", 22) +
+        box("beach", 24, 362, 712, 62, "HARMONY BEACH CLUB · BAN TAI BAY", 22) +
+        '<g class="spot-pin"><circle class="ring" r="26"/><circle class="ring r2" r="26"/><circle class="core" r="11"/></g></svg>';
+      document.body.appendChild(pop);
+      const pin = pop.querySelector(".spot-pin"), title = pop.querySelector(".spot-title b");
+      const canHover = window.matchMedia("(hover: hover)").matches;
+      let current = null;
+      const place = (x, y) => {
+        const w = pop.offsetWidth, h = pop.offsetHeight, pad = 12;
+        let left = x + 22, top = y + 22;
+        if (left + w + pad > innerWidth) left = x - w - 22;
+        if (top + h + pad > innerHeight) top = y - h - 22;
+        pop.style.left = Math.max(pad, left) + "px";
+        pop.style.top = Math.max(pad, top) + "px";
+      };
+      const show = (frame, x, y) => {
+        const img = frame.querySelector("img.photo");
+        const key = img && (img.getAttribute("src") || "").replace(/^.*\//, "").replace(/\.jpg.*$/, "");
+        const s = SPOTS[key];
+        if (!s) return hide();
+        if (current !== frame) {
+          current = frame;
+          pop.querySelectorAll("[data-box]").forEach((g) => g.classList.toggle("on", g.dataset.box === s[0]));
+          pin.setAttribute("transform", "translate(" + s[1] + " " + s[2] + ")");
+          title.textContent = s[3];
+          pop.classList.add("show");
+        }
+        place(x, y);
+      };
+      const hide = () => { current = null; pop.classList.remove("show"); };
+      document.querySelectorAll(".frame").forEach((frame) => {
+        if (canHover) {
+          frame.addEventListener("mousemove", (e) => show(frame, e.clientX, e.clientY));
+          frame.addEventListener("mouseleave", hide);
+        }
+        frame.addEventListener("focus", () => { if (frame.matches(":focus-visible")) { const r = frame.getBoundingClientRect(); show(frame, r.left + r.width / 2, r.top + r.height / 2); } });
+        frame.addEventListener("blur", hide);
+        frame.addEventListener("click", hide);
+      });
+      window.addEventListener("scroll", hide, { passive: true });
+    })();
+
     // Photos: blurred backdrop behind each framed photo, and click to view it full size
     const setBackdrop = (img) => { const f = img.closest(".frame"); if (f) f.style.setProperty("--bg", 'url("' + img.getAttribute("src") + '")');
       // the zone photo changes shape with the zone: fit the frame to it (no narrower than 3:4)

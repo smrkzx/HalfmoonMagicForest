@@ -586,3 +586,22 @@ details.more[open] summary::after { content: "–"; }
 .send-row .btn-gold { background: #e2bb5c; background-image: none; }
 .send-row .btn-gold:hover { background-position: 0 0; box-shadow: none; filter: brightness(1.08); }
 .send-row .btn:hover { transform: none; }
+
+/* ---------- Photo hover: where this is on the site ---------- */
+.spot-pop { position: fixed; z-index: 60; left: 0; top: 0; width: 330px; padding: 14px; border-radius: 16px; background: rgba(12, 13, 16, 0.94); border: 1px solid rgba(243, 217, 142, 0.35); box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.15s; direction: ltr; }
+.spot-pop.show { opacity: 1; visibility: visible; }
+.spot-title { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; font-size: 15.5px; line-height: 1.3; color: var(--fg); }
+.spot-title i { width: 10px; height: 10px; border-radius: 50%; background: #ffe14d; box-shadow: 0 0 10px 2px rgba(255, 225, 77, 0.8); flex-shrink: 0; }
+.spot-pop svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
+.spot-pop rect { fill: #16171b; stroke: #3a3a43; stroke-width: 2; }
+.spot-pop .spot-forest { fill: rgba(16, 73, 17, 0.22); stroke: rgba(134, 207, 143, 0.35); stroke-dasharray: 8 6; }
+.spot-pop text { fill: #8f8c85; font-weight: 700; text-anchor: middle; letter-spacing: 0.5px; }
+.spot-pop .spot-cap { text-anchor: start; font-size: 19px; letter-spacing: 3px; fill: #86cf8f; }
+.spot-pop .on rect, .spot-pop rect.on { stroke: #f3d98e; stroke-width: 3.5; fill: rgba(243, 217, 142, 0.14); }
+.spot-pop .on text { fill: #f3f0e8; }
+.spot-pin .core { fill: #ffe14d; stroke: #1a1405; stroke-width: 3; }
+.spot-pin .ring { fill: none; stroke: #ffe14d; stroke-width: 4; transform-box: fill-box; transform-origin: center; animation: spotPing 1.6s ease-out infinite; }
+.spot-pin .r2 { animation-delay: 0.8s; }
+@keyframes spotPing { from { transform: scale(0.4); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .spot-pin .ring { animation: none; opacity: 0.6; } }
+@media print { .spot-pop { display: none; } }
