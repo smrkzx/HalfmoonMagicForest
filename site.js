@@ -186,30 +186,117 @@
     if (ul) ul.innerHTML = data.specs.map((s) => `<li>${s}</li>`).join("");
   }
 
+  // ---- Booking status -------------------------------------------------------
+  // To mark a date as taken, add it here using the same text as in DATES_2027:
+  //   "Jan 15–16": "confirmed"   → red    (confirmed booking)
+  //   "Feb 13–14": "pending"     → yellow (booked, not yet confirmed)
+  // Dates not listed are shown green (available).
+  const BOOKINGS = {
+  };
+
+  const CAL_TEXT = {
+    en: { available: "Available", pending: "Booked · unconfirmed", confirmed: "Confirmed booking", day1: "Day 1 · Halfmoon on the Beach", day2: "Day 2 · Magic Forest" },
+    th: { available: "ว่าง", pending: "จองแล้ว · รอยืนยัน", confirmed: "ยืนยันการจองแล้ว", day1: "วันที่ 1 · Halfmoon on the Beach", day2: "วันที่ 2 · Magic Forest" }
+  };
+  const calText = (k) => (pack && pack.misc.cal && pack.misc.cal[k]) || CAL_TEXT[base()][k];
+  const EN_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];   // 2027
+  const HOURS = {
+    full: [["14:00–24:00", "day1", "d1"], ["21:30–Sunrise", "day2", "d2"]],
+    gfloor: [["21:30–Sunrise", "G-Floor + The Cave", "gfloor"]],
+    beach: [["08:00–24:00", "Harmony Beach Club", "beach"]],
+    custom: [["08:00–24:00", "Harmony Beach Club", "beach"], ["21:30–Sunrise", "Magic Forest", "d2"]]
+  };
+  const statusOf = (dt) => BOOKINGS[dt] || "available";
+  // every calendar day that belongs to an official date: "month-day" → { dt, type, part }
+  const DAYMAP = {};
+  const EVENTS = DATES_2027.filter(([, t]) => t !== "custom").map(([dt, type]) => {
+    const [l, r] = dt.split("–");
+    const lm = l.match(/^([A-Z][a-z]{2}) (\d+)$/);
+    const days = [[EN_MON.indexOf(lm[1]), +lm[2]]];
+    if (r) { const rm = r.match(/^([A-Z][a-z]{2}) (\d+)$/); days.push(rm ? [EN_MON.indexOf(rm[1]), +rm[2]] : [days[0][0], +r]); }
+    days.forEach(([m, d], i) => { DAYMAP[m + "-" + d] = { dt, type, part: type === "full" ? i + 1 : 0 }; });
+    return { dt, type, month: days[0][0] };
+  });
+  let selectedKey = "Jan 15–16";
+  let viewMonth = 0;
+  const dotClass = (type, part) => (type === "full" ? "d" + part : type);
+
+  function pickDate(dt, type) {
+    selectedKey = dt;
+    selectedDate = dt + ", 2027 (" + TYPE_LABELS[type][base()] + ")";
+    const dateInput = document.getElementById("inqDate");
+    if (dateInput) dateInput.value = selectedDate;
+    const badge = document.getElementById("calSelectedLabel");
+    if (badge) badge.textContent = selectedDate;
+    renderCalendar();
+    updateEmailPreview();
+  }
+
   function renderCalendar() {
     const grid = document.getElementById("calGrid");
-    if (!grid) return;
-    const items = DATES_2027.filter(([, type]) => calFilter === "all" || type === calFilter);
-    grid.innerHTML = items.map(([dt, type]) => {
-      const isSel = selectedDate.startsWith(dt);
-      return `<button type="button" class="cal-card ${isSel ? "selected" : ""}" data-date="${dt}" data-type="${type}">
-        <div class="cal-date">${showDate(dt)}</div>
-        <span class="cal-type ${type}">${typeLabel(type)}</span>
-      </button>`;
+    const side = document.getElementById("calSide");
+    if (!grid || !side) return;
+    const fmt = (opts) => new Intl.DateTimeFormat(lang, Object.assign({ timeZone: "UTC" }, opts));
+    let monLong, monShort, wk;
+    try { monLong = fmt({ month: "long" }); monShort = fmt({ month: "short" }); wk = fmt({ weekday: "short" }); }
+    catch (e) { const en = (o) => new Intl.DateTimeFormat("en", Object.assign({ timeZone: "UTC" }, o)); monLong = en({ month: "long" }); monShort = en({ month: "short" }); wk = en({ weekday: "short" }); }
+    const utc = (m, d) => new Date(Date.UTC(2027, m, d));
+    const shown = (type) => calFilter === "all" || calFilter === type;
+
+    // month strip: one button per month, with a dot for each official date in it
+    const strip = EN_MON.map((_, m) => {
+      const dots = EVENTS.filter((e) => e.month === m).map((e) => '<i class="st-' + statusOf(e.dt) + (shown(e.type) ? "" : " off") + '"></i>').join("");
+      return '<button type="button" class="cal-mon' + (m === viewMonth ? " active" : "") + '" data-month="' + m + '"><span>' + monShort.format(utc(m, 1)) + '</span><span class="cal-mon-dots">' + dots + "</span></button>";
     }).join("");
-    grid.querySelectorAll(".cal-card").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const dt = btn.dataset.date;
-        const type = btn.dataset.type;
-        selectedDate = `${dt}, 2027 (${TYPE_LABELS[type][base()]})`;
-        const dateInput = document.getElementById("inqDate");
-        if (dateInput) dateInput.value = selectedDate;
-        const badge = document.getElementById("calSelectedLabel");
-        if (badge) badge.textContent = selectedDate;
-        renderCalendar();
-        updateEmailPreview();
-      });
-    });
+
+    const heads = [4, 5, 6, 7, 8, 9, 10].map((d) => "<span>" + wk.format(utc(0, d)) + "</span>").join("");   // 4 Jan 2027 is a Monday
+    const lead = (utc(viewMonth, 1).getUTCDay() + 6) % 7;
+    let cells = "";
+    for (let i = 0; i < lead; i++) cells += '<span class="cal-day blank"></span>';
+    for (let d = 1; d <= MDAYS[viewMonth]; d++) {
+      const ev = DAYMAP[viewMonth + "-" + d];
+      if (ev) {
+        const st = statusOf(ev.dt);
+        const label = d + " " + monLong.format(utc(viewMonth, d)) + " — " + (ev.part ? calText("day" + ev.part) : typeLabel(ev.type)) + " — " + calText(st);
+        cells += '<button type="button" class="cal-day ev st-' + st + (ev.dt === selectedKey ? " selected" : "") + (shown(ev.type) ? "" : " dim") + '" data-date="' + ev.dt + '" data-type="' + ev.type + '" aria-label="' + label + '" title="' + label + '"><span class="n">' + d + '</span><i class="dot ' + dotClass(ev.type, ev.part) + '"></i></button>';
+      } else {
+        const dt = EN_MON[viewMonth] + " " + d;
+        cells += '<button type="button" class="cal-day open' + (dt === selectedKey ? " selected" : "") + '" data-date="' + dt + '" data-type="custom"><span class="n">' + d + "</span></button>";
+      }
+    }
+    grid.innerHTML =
+      '<div class="cal-months">' + strip + "</div>" +
+      '<div class="cal-head"><h3><b>' + monLong.format(utc(viewMonth, 1)) + '</b> 2027</h3><div class="cal-nav">' +
+      '<button type="button" id="calPrev" aria-label="Previous month"' + (viewMonth === 0 ? " disabled" : "") + '>&#8249;</button>' +
+      '<button type="button" id="calNext" aria-label="Next month"' + (viewMonth === 11 ? " disabled" : "") + ">&#8250;</button></div></div>" +
+      '<div class="cal-week">' + heads + "</div>" +
+      '<div class="cal-days">' + cells + "</div>";
+
+    // side panel: the selected date, then the key
+    const selEv = EVENTS.find((e) => e.dt === selectedKey);
+    const type = selEv ? selEv.type : "custom";
+    const st = selEv ? statusOf(selectedKey) : "";
+    const rows = HOURS[type].map(([h, what, dot]) => '<li><span class="h">' + h + '</span><i class="dot ' + dot + '"></i><span>' + (what === "day1" || what === "day2" ? calText(what) : what) + "</span></li>").join("");
+    const count = (s) => EVENTS.filter((e) => statusOf(e.dt) === s).length;
+    const segs = EVENTS.map((e) => '<i class="st-' + statusOf(e.dt) + '"></i>').join("");
+    side.innerHTML =
+      '<div class="cal-card-glass"><div class="cal-sel-top"><span class="cal-moon" aria-hidden="true"></span><div><div class="cal-sel-date">' + showDate(selectedKey) + (/\d/.test(selectedKey.slice(-1)) ? ", 2027" : "") + '</div><div class="cal-sel-type">' + typeLabel(type) + "</div></div></div>" +
+      (st ? '<div class="cal-status st-' + st + '"><i></i>' + calText(st) + "</div>" : "") +
+      '<ul class="cal-rows">' + rows + "</ul></div>" +
+      '<div class="cal-card-glass"><ul class="cal-key">' +
+      ["available", "pending", "confirmed"].map((s) => '<li><i class="sw st-' + s + '"></i><span>' + calText(s) + "</span><b>" + count(s) + "</b></li>").join("") +
+      '</ul><div class="cal-segs">' + segs + '</div><ul class="cal-key dots">' +
+      '<li><i class="dot d1"></i><span>' + calText("day1") + "</span></li>" +
+      '<li><i class="dot d2"></i><span>' + calText("day2") + "</span></li>" +
+      '<li><i class="dot gfloor"></i><span>' + typeLabel("gfloor") + "</span></li>" +
+      '<li><i class="dot beach"></i><span>' + typeLabel("beach") + "</span></li></ul></div>" +
+      '<div class="cal-extra">' + ["Custom 2027 Date", "Daily Beach Club"].map((dt) => '<button type="button" class="chip' + (dt === selectedKey ? " active" : "") + '" data-date="' + dt + '" data-type="custom">' + showDate(dt) + "</button>").join("") + "</div>";
+
+    document.querySelectorAll("#calGrid [data-date], #calSide [data-date]").forEach((btn) => btn.addEventListener("click", () => pickDate(btn.dataset.date, btn.dataset.type)));
+    grid.querySelectorAll(".cal-mon").forEach((btn) => btn.addEventListener("click", () => { viewMonth = +btn.dataset.month; renderCalendar(); }));
+    document.getElementById("calPrev").addEventListener("click", () => { viewMonth = Math.max(0, viewMonth - 1); renderCalendar(); });
+    document.getElementById("calNext").addEventListener("click", () => { viewMonth = Math.min(11, viewMonth + 1); renderCalendar(); });
   }
 
   function updateEmailPreview() {
@@ -276,6 +363,8 @@
     document.querySelectorAll(".cal-filter").forEach((btn) => btn.addEventListener("click", () => {
       calFilter = btn.dataset.filter;
       document.querySelectorAll(".cal-filter").forEach((b) => b.classList.toggle("active", b === btn));
+      const first = EVENTS.find((e) => e.type === calFilter);
+      if (first && !EVENTS.some((e) => e.type === calFilter && e.month === viewMonth)) viewMonth = first.month;
       renderCalendar();
     }));
 
