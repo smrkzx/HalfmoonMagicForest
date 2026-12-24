@@ -244,11 +244,17 @@
     try { monLong = fmt({ month: "long" }); monShort = fmt({ month: "short" }); wk = fmt({ weekday: "short" }); }
     catch (e) { const en = (o) => new Intl.DateTimeFormat("en", Object.assign({ timeZone: "UTC" }, o)); monLong = en({ month: "long" }); monShort = en({ month: "short" }); wk = en({ weekday: "short" }); }
     const utc = (m, d) => new Date(Date.UTC(2027, m, d));
-    const shown = (type) => calFilter === "all" || calFilter === type;
+    // does a Halfmoon date / one of its days pass the chosen filter?
+    const shown = (type, part, dt) => calFilter === "all" || calFilter === type ||
+      (calFilter === "d1" && part === 1) || (calFilter === "d2" && part === 2) ||
+      (calFilter === "avail" && statusOf(dt) === "available") ||
+      ((calFilter === "d1" || calFilter === "d2") && part === undefined && type === "full");
+    const openShown = (dt) => calFilter === "all" || calFilter === "custom" || (calFilter === "avail" && statusOf(dt) === "available");
+    document.querySelectorAll(".cal-filter[data-label]").forEach((b) => { b.textContent = calText(b.dataset.label); });
 
     // month strip: one button per month, with a dot for each official date in it
     const strip = EN_MON.map((_, m) => {
-      const dots = EVENTS.filter((e) => e.month === m).map((e) => '<i class="st-' + statusOf(e.dt) + (shown(e.type) ? "" : " off") + '"></i>').join("");
+      const dots = EVENTS.filter((e) => e.month === m).map((e) => '<i class="st-' + statusOf(e.dt) + (shown(e.type, undefined, e.dt) ? "" : " off") + '"></i>').join("");
       return '<button type="button" class="cal-mon' + (m === viewMonth ? " active" : "") + '" data-month="' + m + '"><span>' + monShort.format(utc(m, 1)) + '</span><span class="cal-mon-dots">' + dots + "</span></button>";
     }).join("");
 
@@ -261,11 +267,11 @@
       if (ev) {
         const st = statusOf(ev.dt);
         const label = d + " " + monLong.format(utc(viewMonth, d)) + " — " + (ev.part ? calText("day" + ev.part) : typeLabel(ev.type)) + " — " + calText(st);
-        cells += '<button type="button" class="cal-day ev st-' + st + (ev.dt === selectedKey ? " selected" : "") + (shown(ev.type) ? "" : " dim") + '" data-date="' + ev.dt + '" data-type="' + ev.type + '" aria-label="' + label + '" title="' + label + '"><span class="n">' + d + '</span><i class="moon ' + dotClass(ev.type, ev.part) + '"></i></button>';
+        cells += '<button type="button" class="cal-day ev st-' + st + (ev.dt === selectedKey ? " selected" : "") + (shown(ev.type, ev.part, ev.dt) ? "" : " dim") + '" data-date="' + ev.dt + '" data-type="' + ev.type + '" aria-label="' + label + '" title="' + label + '"><span class="n">' + d + '</span><i class="moon ' + dotClass(ev.type, ev.part) + '"></i></button>';
       } else {
         const dt = EN_MON[viewMonth] + " " + d;
         const ost = statusOf(dt), olabel = d + " " + monLong.format(utc(viewMonth, d)) + " — " + calText(ost);
-        cells += '<button type="button" title="' + olabel + '" aria-label="' + olabel + '" class="cal-day open st-' + ost + (dt === selectedKey ? " selected" : "") + '" data-date="' + dt + '" data-type="custom"><span class="n">' + d + "</span></button>";
+        cells += '<button type="button" title="' + olabel + '" aria-label="' + olabel + '" class="cal-day open st-' + ost + (openShown(dt) ? "" : " dim") + (dt === selectedKey ? " selected" : "") + '" data-date="' + dt + '" data-type="custom"><span class="n">' + d + "</span></button>";
       }
     }
     grid.innerHTML =
@@ -280,7 +286,7 @@
     const selEv = EVENTS.find((e) => e.dt === selectedKey);
     const type = selEv ? selEv.type : "custom";
     const st = /\d$/.test(selectedKey) ? statusOf(selectedKey) : "";
-    const rows = HOURS[type].map(([h, what, dot]) => '<li><span class="h">' + h + '</span><i class="moon ' + dot + '"></i><span>' + (what === "day1" || what === "day2" ? calText(what) : what) + "</span></li>").join("");
+    const rows = (selectedKey === "Daily Beach Club" ? HOURS.beach : HOURS[type]).map(([h, what, dot]) => '<li><span class="h">' + h + '</span><i class="moon ' + dot + '"></i><span>' + (what === "day1" || what === "day2" ? calText(what) : what) + "</span></li>").join("");
     const count = (s) => { let n = 0; MDAYS.forEach((len, m) => { for (let d = 1; d <= len; d++) { const ev = DAYMAP[m + "-" + d]; if (statusOf(ev ? ev.dt : EN_MON[m] + " " + d) === s) n++; } }); return n; };   // days of the year
     side.innerHTML =
       '<div class="cal-card-glass"><div class="cal-sel-top"><span class="cal-moon" aria-hidden="true"></span><div><div class="cal-sel-date">' + showDate(selectedKey) + (/\d/.test(selectedKey.slice(-1)) ? ", 2027" : "") + '</div><div class="cal-sel-type">' + typeLabel(type) + "</div></div></div>" +
@@ -384,8 +390,9 @@
     document.querySelectorAll(".cal-filter").forEach((btn) => btn.addEventListener("click", () => {
       calFilter = btn.dataset.filter;
       document.querySelectorAll(".cal-filter").forEach((b) => b.classList.toggle("active", b === btn));
-      const first = EVENTS.find((e) => e.type === calFilter);
-      if (first && !EVENTS.some((e) => e.type === calFilter && e.month === viewMonth)) viewMonth = first.month;
+      const want = calFilter === "d1" || calFilter === "d2" ? "full" : calFilter;
+      const first = EVENTS.find((e) => e.type === want);
+      if (first && !EVENTS.some((e) => e.type === want && e.month === viewMonth)) viewMonth = first.month;
       renderCalendar();
     }));
 
@@ -404,6 +411,10 @@
         drone_parking: ["parking", 84, 116, "Parking & Entry"],
         security: ["entry", 247, 116, "Entry & Security"],
         beach_club: ["beach", 380, 388, "Harmony Beach Club"],
+        past_main_blue: ["forest", 0, 0, "Halfmoon Festival"], past_canopy: ["forest", 0, 0, "Halfmoon Festival"],
+        past_stage_wide: ["forest", 0, 0, "Halfmoon Festival"], past_stage_night: ["forest", 0, 0, "Halfmoon Festival"],
+        past_lasers: ["forest", 0, 0, "Halfmoon Festival"], past_gfloor_red: ["forest", 0, 0, "Halfmoon Festival · G-Floor"],
+        past_beach_day: ["beach", 0, 0, "Harmony Beach Club"], past_beach_dj: ["beach", 0, 0, "Harmony Beach Club"], past_beach_crowd: ["beach", 0, 0, "Harmony Beach Club"],
         beach_pool_night: ["beach", 250, 388, "Harmony Beach Club · Pool"],
         beach_day_party: ["beach", 380, 388, "Harmony Beach Club · Beachfront"],
         beach_dj_live: ["beach", 470, 388, "Harmony Beach Club · DJ Booth"],
@@ -530,6 +541,16 @@
       document.querySelectorAll("main section:not(#top) .wrap > *").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
       window.addEventListener("beforeprint", () => document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in")));
     }
+
+    // Festival film: the YouTube player loads only when the visitor presses play
+    document.querySelectorAll(".video-lite").forEach((b) => b.addEventListener("click", () => {
+      const f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + b.dataset.video + "?autoplay=1&rel=0";
+      f.title = "Halfmoon Festival film";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      b.replaceWith(f);
+    }));
 
     // FAQ answers slide open and closed
     document.querySelectorAll(".faq details").forEach((d) => {
