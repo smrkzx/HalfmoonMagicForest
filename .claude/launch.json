@@ -1,6 +1,0 @@
-{
-  "version": "0.0.1",
-  "configurations": [
-    { "name": "site", "runtimeExecutable": "node", "runtimeArgs": ["C:/Users/pakk9/AppData/Local/Temp/claude/s/262473037270/scratchpad/serve-site.cjs"], "port": 4173 }
-  ]
-}
