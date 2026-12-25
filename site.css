@@ -668,3 +668,17 @@ details.more[open] summary::after { content: "–"; }
 .proof-film h3 { margin-bottom: 18px; text-align: center; }
 .proof-film iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line-2); border-radius: 16px; background: #000; }
 .proof-stats b { font-size: 27px; }
+
+/* master plan drawn on the real site map */
+.map-wrap svg { max-width: 1100px; }
+.map-node .hot { fill: rgba(212,168,69,0); stroke: rgba(243,217,142,0); stroke-width: 3; transition: fill .2s, stroke .2s; }
+.map-node:hover .hot { fill: rgba(212,168,69,.16); stroke: rgba(243,217,142,.8); }
+.map-node.active .hot { fill: rgba(212,168,69,.22); stroke: #f3d98e; stroke-width: 4; filter: drop-shadow(0 0 8px rgba(243,217,142,.9)); }
+.map-node .tag { fill: rgba(14,14,17,.94); stroke: #3a3a43; stroke-width: 1.5; transition: stroke .2s; }
+.map-node:hover .tag { stroke: #8a8a96; }
+.map-node.active .tag { stroke: #d4a845; stroke-width: 2.5; fill: #1d1a12; }
+.map-node .lead { stroke: #d4a845; stroke-width: 2; stroke-dasharray: 5 4; fill: none; opacity: .85; }
+.map-node .lead-dot { fill: #f3d98e; }
+.map-wrap .tag-t { fill: #f3f0e8; font-size: 19px; font-weight: 700; letter-spacing: .4px; }
+.map-wrap .tag-s { fill: #f3d98e; font-size: 16.5px; font-weight: 600; }
+@media (max-width: 760px) { .map-wrap svg { min-width: 820px; } }
