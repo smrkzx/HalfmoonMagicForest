@@ -415,6 +415,7 @@
         past_main_blue: ["forest", 0, 0, "Halfmoon Magic Forest"], past_canopy: ["forest", 0, 0, "Halfmoon Magic Forest"],
         past_stage_wide: ["forest", 0, 0, "Halfmoon Magic Forest"], past_stage_night: ["forest", 0, 0, "Halfmoon Magic Forest"],
         past_lasers: ["forest", 0, 0, "Halfmoon Magic Forest"],
+        beach_lounge_day: ["beach", 0, 0, "Harmony Beach Club · Lounge"], beach_night_guests: ["beach", 0, 0, "Harmony Beach Club · Night"],
         beach_pool_night: ["beach", 250, 388, "Harmony Beach Club · Pool"],
         beach_day_party: ["beach", 380, 388, "Harmony Beach Club · Beachfront"],
         beach_dj_live: ["beach", 470, 388, "Harmony Beach Club · DJ Booth"],
@@ -596,4 +597,9 @@
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  // track record: switch the photo set between the two venues
+  document.querySelectorAll(".proof-tab").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".proof-tab").forEach((x) => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on); });
+    document.querySelectorAll(".proof-gallery").forEach((g) => { g.hidden = g.dataset.site !== b.dataset.site; });
+  }));
 })();

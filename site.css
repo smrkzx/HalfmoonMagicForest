@@ -699,3 +699,8 @@ details.more[open] summary::after { content: "–"; }
 .map-node.whole.active .hot { fill: rgba(243,217,142,.08); stroke: #ffe9a8; stroke-width: 4.5; stroke-linejoin: round; filter: drop-shadow(0 0 6px #f3d98e) drop-shadow(0 0 16px rgba(243,217,142,.8)); }
 .is-full .map-node.area.active .hot, .is-full .map-node.shared.active .hot { fill: rgba(0,0,0,0); stroke: rgba(255,233,168,.6); stroke-width: 2; stroke-dasharray: 7 6; filter: none; }
 .map-node.shared .hot { stroke-linejoin: round; }
+
+.proof-tabs { margin: 0 0 16px; }
+.proof-gallery[hidden] { display: none; }
+.proof-gallery figure.wide { grid-column: span 2; }
+.proof-gallery figure.wide .frame { aspect-ratio: 3 / 1.5; }
