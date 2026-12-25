@@ -682,3 +682,14 @@ details.more[open] summary::after { content: "–"; }
 .map-wrap .tag-t { fill: #f3f0e8; font-size: 19px; font-weight: 700; letter-spacing: .4px; }
 .map-wrap .tag-s { fill: #f3d98e; font-size: 16.5px; font-weight: 600; }
 @media (max-width: 760px) { .map-wrap svg { min-width: 820px; } }
+
+/* zone areas follow the ground they cover */
+.map-node.area .hot { stroke-linejoin: round; stroke-dasharray: 10 7; }
+.map-node.area:hover .hot { fill: rgba(243,217,142,.14); stroke: rgba(243,217,142,.85); }
+.map-node.area.active .hot { fill: rgba(243,217,142,.2); stroke: #ffe9a8; stroke-width: 4; stroke-dasharray: none; filter: drop-shadow(0 0 5px #f3d98e) drop-shadow(0 0 14px rgba(243,217,142,.75)); }
+
+/* parking and entry come with every Magic Forest rental */
+.map-node.shared.active .hot { fill: rgba(243,217,142,.14); stroke: #f3d98e; stroke-width: 3; stroke-dasharray: 8 6; filter: drop-shadow(0 0 6px rgba(243,217,142,.7)); }
+.map-node.shared.active .tag { stroke: #d4a845; stroke-width: 2; fill: #1d1a12; }
+.map-node.area.active .hot { fill: rgba(243,217,142,.1); }
+.map-node.shared.active .hot { fill: rgba(243,217,142,.1); stroke: #ffe9a8; stroke-width: 3.5; stroke-dasharray: none; filter: drop-shadow(0 0 5px #f3d98e) drop-shadow(0 0 12px rgba(243,217,142,.7)); }

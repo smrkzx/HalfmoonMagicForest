@@ -174,7 +174,7 @@
     if (!z) return;
     const data = pack ? pack.zones[key] : z[lang];
     document.querySelectorAll(".zone-tab").forEach((t) => t.classList.toggle("active", t.dataset.zone === key));
-    document.querySelectorAll(".map-node").forEach((n) => n.classList.toggle("active", n.dataset.zone === key));
+    document.querySelectorAll(".map-node").forEach((n) => n.classList.toggle("active", n.dataset.zone === key || (key === "full" && n.classList.contains("area")) || (key !== "beach" && n.classList.contains("shared"))));
     const imgEl = document.getElementById("zoneImg");
     if (imgEl) imgEl.src = "img/" + z.img + ".jpg";
     const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
