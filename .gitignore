@@ -1,2 +1,4 @@
-.claude/
 cloudflare-dns.txt
+node_modules/
+.wrangler/
+.dev.vars

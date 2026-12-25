@@ -752,3 +752,16 @@ html::-webkit-scrollbar-corner { background: #070708; }
 .bring-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin-top: 12px; padding: 24px 28px; border: 1px solid rgba(212, 168, 69, 0.4); border-radius: 16px; background: rgba(212, 168, 69, 0.06); }
 .bring-cta p { flex: 1 1 340px; margin: 0; font-size: 17px; color: var(--fg-2); }
 .bring-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* booking request box */
+.book-box { display: grid; gap: 12px; margin-top: 18px; padding: 18px; border: 1px solid rgba(212, 168, 69, 0.45); border-radius: 16px; background: rgba(212, 168, 69, 0.06); }
+.book-box .btn { width: 100%; min-height: 62px; font-size: 18.5px; border-radius: 14px; }
+.book-box .btn[disabled] { opacity: 0.6; cursor: progress; }
+.book-box .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.book-msg { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.5; }
+.book-msg:empty { display: none; }
+.book-msg.ok { color: #6fe0a0; }
+.book-msg.err { color: #ff9a8a; }
+.book-note { margin: 0; font-size: 13.5px; color: var(--fg-3, #a19e96); }
+.or-send { margin: 18px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-3, #a19e96); text-align: center; }
+body.wide .or-send { letter-spacing: 0; text-transform: none; }

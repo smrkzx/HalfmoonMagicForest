@@ -561,8 +561,19 @@
         <h3><span class="t-en" data-i="155">Your message</span><span class="t-th">ข้อความของคุณ</span></h3>
         <p class="draft-note" id="draftNote"></p>
         <div class="email-preview" id="emailPreview"></div>
+        <div class="book-box">
+          <div class="field">
+            <label for="inqContact" data-book="contactLabel">Your email or WhatsApp number</label>
+            <input id="inqContact" type="text" autocomplete="email" placeholder="name@company.com  /  +66 81 234 5678">
+          </div>
+          <input id="inqWebsite" class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="button" class="btn btn-gold" id="bookBtn" data-book="btn">Request this date</button>
+          <p class="book-msg" id="bookMsg" role="status" aria-live="polite"></p>
+          <p class="book-note" data-book="note">No payment is taken on this website.</p>
+        </div>
+        <p class="or-send" data-book="orSend">Or send your message directly</p>
         <div class="send-row">
-          <a class="btn btn-gold" id="whatsappBtn" href="https://wa.me/66969897895" target="_blank" rel="noopener"><span class="t-en" data-i="156">Send via WhatsApp</span><span class="t-th">ส่งทาง WhatsApp</span></a>
+          <a class="btn btn-line" id="whatsappBtn" href="https://wa.me/66969897895" target="_blank" rel="noopener"><span class="t-en" data-i="156">Send via WhatsApp</span><span class="t-th">ส่งทาง WhatsApp</span></a>
           <a class="btn btn-line" id="mailtoBtn" href="mailto:tripical@halfmoonfestival.com"><span class="t-en" data-i="157">Open in email</span><span class="t-th">เปิดแอปอีเมล</span></a>
           <button class="btn btn-line" id="copyEmailBtn"><span class="t-en" data-i="158">Copy text</span><span class="t-th">คัดลอกข้อความ</span></button>
         </div>

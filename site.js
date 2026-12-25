@@ -147,6 +147,7 @@
     renderZone(selectedZone);
     renderCalendar();
     updateEmailPreview();
+    applyBookText();
   }
 
   const typeLabel = (type) => (pack ? pack.types[type] : TYPE_LABELS[type][lang]);
@@ -196,6 +197,46 @@
   // Days not listed are shown green (available).
   const BOOKINGS = {
   };
+  // Live bookings: the booking API fills BOOKINGS; the last answer is kept for offline visits.
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://127.0.0.1:8787" : "https://api.halfmoonmagicforest.app";
+  function setBookings(dates, keep) {
+    Object.keys(BOOKINGS).forEach((k) => { delete BOOKINGS[k]; });
+    Object.keys(dates || {}).forEach((k) => { if (dates[k] === "pending" || dates[k] === "confirmed") BOOKINGS[k] = dates[k]; });
+    if (keep) { try { localStorage.setItem("bookings", JSON.stringify(BOOKINGS)); } catch (e) {} }
+    renderCalendar();
+  }
+  async function loadBookings() {
+    try { const r = await fetch(API + "/bookings"); if (!r.ok) throw 0; setBookings((await r.json()).dates, true); } catch (e) {}
+  }
+  const BOOK_TEXT = { en: {"contactLabel":"Your email or WhatsApp number","btn":"Request this date","sending":"Sending…","ok":"Request received. The date now shows as booked, unconfirmed, until our team confirms it with you.","okNoDate":"Request received. Our team will contact you to confirm the date.","needName":"Please enter your name or company.","needContact":"Please enter an email or WhatsApp number so we can reply.","needDate":"Please choose a date first.","taken":"This date already has a confirmed booking. Please choose another date.","tooMany":"Too many requests just now. Please try again later, or send your message directly.","fail":"We could not save your request. Please send your message by WhatsApp or email instead.","note":"No payment is taken on this website.","orSend":"Or send your message directly"}, th: {"contactLabel":"อีเมลหรือเบอร์ WhatsApp ของคุณ","btn":"ขอจองวันนี้","sending":"กำลังส่ง…","ok":"ได้รับคำขอแล้ว วันที่นี้จะแสดงเป็น “จองแล้ว · รอยืนยัน” จนกว่าทีมงานจะยืนยันกับคุณ","okNoDate":"ได้รับคำขอแล้ว ทีมงานจะติดต่อคุณเพื่อยืนยันวันที่","needName":"กรุณากรอกชื่อหรือบริษัทของคุณ","needContact":"กรุณากรอกอีเมลหรือเบอร์ WhatsApp เพื่อให้เราติดต่อกลับได้","needDate":"กรุณาเลือกวันที่ก่อน","taken":"วันที่นี้มีการจองที่ยืนยันแล้ว กรุณาเลือกวันอื่น","tooMany":"มีคำขอมากเกินไปในขณะนี้ กรุณาลองใหม่ภายหลัง หรือส่งข้อความถึงเราโดยตรง","fail":"ไม่สามารถบันทึกคำขอได้ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลแทน","note":"เว็บไซต์นี้ไม่มีการเรียกเก็บเงิน","orSend":"หรือส่งข้อความถึงเราโดยตรง"} };
+  const bookText = (k) => (pack && pack.misc.book && pack.misc.book[k]) || BOOK_TEXT[base()][k];
+  function applyBookText() {
+    document.querySelectorAll("[data-book]").forEach((el) => { el.textContent = bookText(el.dataset.book); });
+    const msg = document.getElementById("bookMsg");
+    if (msg && msg.dataset.key) msg.textContent = bookText(msg.dataset.key);
+  }
+  async function sendBooking() {
+    const val = (id) => document.getElementById(id).value.trim();
+    const btn = document.getElementById("bookBtn"), msg = document.getElementById("bookMsg");
+    const say = (key, ok) => { msg.dataset.key = key; msg.textContent = bookText(key); msg.className = "book-msg " + (ok ? "ok" : "err"); };
+    const contact = val("inqContact"), dateText = val("inqDate");
+    if (!val("inqName")) { say("needName"); document.getElementById("inqName").focus(); return; }
+    if (contact.replace(/\D/g, "").length < 7 && !/^\S+@\S+\.\S+$/.test(contact)) { say("needContact"); document.getElementById("inqContact").focus(); return; }
+    if (!dateText) { say("needDate"); return; }
+    const picked = /\d$/.test(selectedKey) && dateText === selectedDate;   // a calendar date, not text typed by hand
+    if (picked && statusOf(selectedKey) === "confirmed") { say("taken"); return; }
+    btn.disabled = true; btn.textContent = bookText("sending");
+    try {
+      const r = await fetch(API + "/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        date_key: picked ? selectedKey : "", date_text: dateText, zone: val("inqZone"), name: val("inqName"), contact,
+        guests: val("inqGuests"), notes: val("inqNotes"), lang, website: val("inqWebsite") }) });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok) { if (data.dates) setBookings(data.dates, true); say(data.marked === false ? "okNoDate" : "ok", true); }
+      else say(data.error === "taken" ? "taken" : data.error === "too_many" ? "tooMany" : data.error === "need_contact" ? "needContact" : data.error === "need_name" ? "needName" : "fail");
+      if (data.error === "taken") loadBookings();
+    } catch (e) { say("fail"); }
+    btn.disabled = false; btn.textContent = bookText("btn");
+  }
 
   const CAL_TEXT = {
     en: { available: "Available", pending: "Booked · unconfirmed", confirmed: "Confirmed booking", day1: "Day 1 · Halfmoon on the Beach", day2: "Day 2 · Magic Forest" },
@@ -210,7 +251,11 @@
     beach: [["08:00–00:00", "Harmony Beach Club", "beach"]],
     custom: [["08:00–00:00", "Harmony Beach Club", "beach"], ["21:30–Sunrise", "Magic Forest", "d2"]]
   };
-  const statusOf = (dt) => BOOKINGS[dt] || "available";
+  const DAYKEYS = {};   // official date → its single days, e.g. "Jan 15–16" → ["Jan 15", "Jan 16"]
+  const statusOf = (dt) => {
+    const all = [BOOKINGS[dt]].concat((DAYKEYS[dt] || []).map((k) => BOOKINGS[k]));
+    return all.includes("confirmed") ? "confirmed" : all.includes("pending") ? "pending" : "available";
+  };
   // every calendar day that belongs to an official date: "month-day" → { dt, type, part }
   const DAYMAP = {};
   const EVENTS = DATES_2027.filter(([, t]) => t !== "custom").map(([dt, type]) => {
@@ -219,6 +264,7 @@
     const days = [[EN_MON.indexOf(lm[1]), +lm[2]]];
     if (r) { const rm = r.match(/^([A-Z][a-z]{2}) (\d+)$/); days.push(rm ? [EN_MON.indexOf(rm[1]), +rm[2]] : [days[0][0], +r]); }
     days.forEach(([m, d], i) => { DAYMAP[m + "-" + d] = { dt, type, part: type === "full" ? i + 1 : 0 }; });
+    DAYKEYS[dt] = days.map(([m, d]) => EN_MON[m] + " " + d);
     return { dt, type, month: days[0][0] };
   });
   let selectedKey = "Jan 15–16";
@@ -385,6 +431,12 @@
   }
 
   function init() {
+    try { setBookings(JSON.parse(localStorage.getItem("bookings") || "{}")); } catch (e) {}
+    loadBookings();
+    setInterval(() => { if (!document.hidden) loadBookings(); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadBookings(); });
+    document.getElementById("bookBtn").addEventListener("click", sendBooking);
+    applyBookText();
     document.getElementById("langSelect").addEventListener("change", (e) => setLang(e.target.value, true));
 
     // Small-screen menu

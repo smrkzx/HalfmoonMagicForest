@@ -1,0 +1,10 @@
+{
+  "name": "halfmoon-bookings",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "api.halfmoonmagicforest.app", "custom_domain": true }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "halfmoon-bookings", "database_id": "835ceab5-1c4f-4e3d-8bae-2218d1052a75" }
+  ]
+}

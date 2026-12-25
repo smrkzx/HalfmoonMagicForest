@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /worker/
 
 Sitemap: https://halfmoonmagicforest.app/sitemap.xml
