@@ -733,3 +733,9 @@ html::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #f3d98e, #d4
 html::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ffe9a8, #e2b955); }
 html::-webkit-scrollbar-corner { background: #070708; }
 @supports (-moz-appearance: none) { html { scrollbar-width: thin; scrollbar-color: #d4a845 #070708; } }
+
+/* Harmony Beach Club map: drawn for a light page, so it sits on a cream card */
+.beach-map { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; background: #f6f1e4; border-radius: 14px; padding: 10px; }
+.beach-map[hidden] { display: none; }
+.area-card #areaPhoto { aspect-ratio: 800 / 1030; object-fit: contain; background: #f6f1e4; max-width: 300px; margin: 0 auto; }
+.area-card #areaPhoto { object-fit: cover; object-position: right center; }
