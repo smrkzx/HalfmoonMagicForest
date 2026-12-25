@@ -739,3 +739,8 @@ html::-webkit-scrollbar-corner { background: #070708; }
 .beach-map[hidden] { display: none; }
 .area-card #areaPhoto { aspect-ratio: 800 / 1030; object-fit: contain; background: #f6f1e4; max-width: 300px; margin: 0 auto; }
 .area-card #areaPhoto { object-fit: cover; object-position: right center; }
+
+/* Harmony Beach Club map sits straight on the dark page */
+.beach-map { background: none; padding: 0; border-radius: 0; max-width: 900px; }
+.beach-map svg { display: block; width: 100%; height: auto; }
+.area-card #areaPhoto { background: none; }
