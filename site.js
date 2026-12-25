@@ -633,4 +633,42 @@
     document.querySelectorAll(".proof-tab").forEach((x) => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on); });
     document.querySelectorAll(".proof-gallery").forEach((g) => { g.hidden = g.dataset.site !== b.dataset.site; });
   }));
+  // hero: the photo changes every 5 seconds with a soft cross-fade
+  (function () {
+    const fig = document.getElementById("heroPhoto"); if (!fig) return;
+    const frame = fig.querySelector(".frame"), img = frame.querySelector("img"), cap = document.getElementById("heroCap"), dots = document.getElementById("heroDots");
+    const SLIDES = [
+      ["gfloor_lasers", "G-Floor bamboo arch stage with lasers and a full crowd", null],
+      ["past_stage_wide", "Main stage and crowd at Halfmoon Magic Forest", "Halfmoon Magic Forest"],
+      ["prime_canopy", "Prime Stage white Star Canopy from above", "Prime Stage"],
+      ["the_cave", "The Cave underground Magic Forest stage", "The Cave"],
+      ["past_canopy", "Full dance floor under the decorated canopy", "Halfmoon Magic Forest"],
+      ["beach_pool_night", "Harmony Beach Club pool deck and beachfront seating", "Harmony Beach Club"]
+    ];
+    const firstCap = cap.innerHTML;
+    let i = 0, timer = null, busy = false;
+    SLIDES.forEach((s, n) => { const d = document.createElement("i"); if (!n) d.className = "on"; dots.appendChild(d); });
+    const go = (n) => {
+      if (busy) return; busy = true;
+      const s = SLIDES[n], src = "img/" + s[0] + ".jpg", next = new Image();
+      next.className = "slide-next"; next.alt = "";
+      next.onload = () => {
+        frame.appendChild(next);
+        requestAnimationFrame(() => requestAnimationFrame(() => next.classList.add("in")));
+        setTimeout(() => {
+          img.src = src; img.alt = s[1];
+          if (s[2]) cap.textContent = s[2]; else cap.innerHTML = firstCap;
+          [...dots.children].forEach((d, x) => d.classList.toggle("on", x === n));
+          i = n;
+          setTimeout(() => { next.remove(); busy = false; }, 120);
+        }, 1000);
+      };
+      next.onerror = () => { busy = false; };
+      next.src = src;
+    };
+    const paused = () => document.hidden || frame.matches(":hover, :focus") || document.querySelector("#lightbox.open");
+    const start = () => { stop(); timer = setInterval(() => { if (!paused()) go((i + 1) % SLIDES.length); }, 5000); };
+    const stop = () => { if (timer) clearInterval(timer); timer = null; };
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) start();
+  })();
 })();
