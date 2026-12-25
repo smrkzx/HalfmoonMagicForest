@@ -704,3 +704,15 @@ details.more[open] summary::after { content: "–"; }
 .proof-gallery[hidden] { display: none; }
 .proof-gallery figure.wide { grid-column: span 2; }
 .proof-gallery figure.wide .frame { aspect-ratio: 3 / 1.5; }
+
+/* small area map under the message box */
+.preview-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.area-card { padding: 14px; border-radius: 20px; background: rgba(16, 18, 22, 0.72); border: 1px solid rgba(255, 255, 255, 0.1); }
+.area-card[hidden] { display: none; }
+.area-card svg, .area-card img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.area-card img[hidden] { display: none; }
+.area-card img { aspect-ratio: 1171 / 440; object-fit: cover; }
+.area-card p { margin: 10px 4px 2px; font-weight: 650; color: var(--gold-2); font-size: 16px; }
+.area-card .mini { fill: rgba(0,0,0,0); stroke: rgba(0,0,0,0); stroke-width: 7; stroke-linejoin: round; }
+.area-card .mini.on { fill: rgba(243,217,142,.24); stroke: #ffe9a8; filter: drop-shadow(0 0 8px #f3d98e); }
+.area-card .mini.with { fill: rgba(243,217,142,.1); stroke: rgba(255,233,168,.75); stroke-width: 4; stroke-dasharray: 16 10; }

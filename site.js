@@ -317,8 +317,39 @@
     });
   }
 
+  // small map under the message: the ground that comes with the chosen venue
+  function updateAreaMap() {
+    const card = document.getElementById("areaCard"), svg = document.getElementById("areaMap"), photo = document.getElementById("areaPhoto");
+    const main = document.querySelector(".map-wrap svg");
+    if (!card || !svg || !main) return;
+    if (!svg.childElementCount) {
+      svg.appendChild(main.querySelector("image").cloneNode(true));
+      main.querySelectorAll(".map-node").forEach((n) => {
+        const p = n.querySelector(".hot"); if (!p) return;
+        const c = p.cloneNode(true);
+        c.setAttribute("class", "mini");
+        c.dataset.k = n.classList.contains("whole") ? "whole" : n.classList.contains("shared") ? "shared" : n.dataset.zone;
+        svg.appendChild(c);
+      });
+    }
+    const v = document.getElementById("inqZone").value;
+    const key = /^Full|^2-Day/.test(v) ? "full" : /^Prime/.test(v) ? "prime" : /^G-Floor/.test(v) ? "gfloor" : /^The Cave/.test(v) ? "cave" : /^Harmony/.test(v) ? "beach" : "";
+    card.hidden = !key;
+    if (!key) return;
+    svg.style.display = key === "beach" ? "none" : "";
+    photo.hidden = key !== "beach";
+    svg.querySelectorAll(".mini").forEach((p) => {
+      const k = p.dataset.k;
+      p.classList.toggle("on", key === "full" ? k === "whole" : k === key);
+      p.classList.toggle("with", key !== "full" && k === "shared");
+    });
+    const b = document.querySelector(".pick.venue.active b");
+    document.getElementById("areaName").innerHTML = b ? b.innerHTML : "";
+  }
+
   function updateEmailPreview() {
     syncPicks();
+    updateAreaMap();
     const val = (id) => (document.getElementById(id) ? document.getElementById(id).value : "");
     const name = val("inqName") || (lang !== "th" ? "[Your Name / Company]" : "[ชื่อ / บริษัทของคุณ]");
     const dt = val("inqDate") || selectedDate;
