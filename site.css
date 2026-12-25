@@ -747,3 +747,8 @@ html::-webkit-scrollbar-corner { background: #070708; }
 .beach-map { max-width: 620px; }
 .area-card #areaPhoto { aspect-ratio: 830 / 1040; object-fit: contain; object-position: center; }
 .beach-map { max-width: 720px; }
+
+/* bring Halfmoon to your city */
+.bring-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin-top: 12px; padding: 24px 28px; border: 1px solid rgba(212, 168, 69, 0.4); border-radius: 16px; background: rgba(212, 168, 69, 0.06); }
+.bring-cta p { flex: 1 1 340px; margin: 0; font-size: 17px; color: var(--fg-2); }
+.bring-btns { display: flex; flex-wrap: wrap; gap: 12px; }
