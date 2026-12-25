@@ -78,7 +78,7 @@
       }
     },
     beach: {
-      img: "beach_pool_night",
+      img: "beach_day_party",
       en: {
         name: "Harmony Beach Club — Secondary Daily Beachfront",
         badge: "Open Daily • 3 Sub-Zones • Tropical Ban Tai Bay",
@@ -643,7 +643,7 @@
       ["prime_canopy", "Prime Stage white Star Canopy from above", "Prime Stage"],
       ["the_cave", "The Cave underground Magic Forest stage", "The Cave"],
       ["past_canopy", "Full dance floor under the decorated canopy", "Halfmoon Magic Forest"],
-      ["beach_pool_night", "Harmony Beach Club pool deck and beachfront seating", "Harmony Beach Club"]
+      ["beach_day_party", "Day party crowd at Harmony Beach Club", "Harmony Beach Club"]
     ];
     const firstCap = cap.innerHTML;
     let i = 0, timer = null, busy = false;
