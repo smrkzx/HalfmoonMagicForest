@@ -744,3 +744,6 @@ html::-webkit-scrollbar-corner { background: #070708; }
 .beach-map { background: none; padding: 0; border-radius: 0; max-width: 900px; }
 .beach-map svg { display: block; width: 100%; height: auto; }
 .area-card #areaPhoto { background: none; }
+.beach-map { max-width: 620px; }
+.area-card #areaPhoto { aspect-ratio: 830 / 1040; object-fit: contain; object-position: center; }
+.beach-map { max-width: 720px; }
