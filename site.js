@@ -61,7 +61,7 @@
       }
     },
     full: {
-      img: "night_aerial",
+      img: "forest_aerial_day",
       en: {
         name: "Full Magic Forest Takeover (All 3 Stages)",
         badge: "4,000–5,000 Capacity • Flagship Reference",
@@ -437,7 +437,7 @@
         the_cave: ["cave", 425, 116, "The Cave"],
         prime_canopy: ["prime", 632, 170, "Prime Stage · Star Canopy"],
         prime_vip: ["prime", 632, 262, "Prime Stage · VIP A & B"],
-        night_aerial: ["forest", 380, 196, "Halfmoon Magic Forest"],
+        forest_aerial_day: ["forest", 380, 196, "Halfmoon Magic Forest"],
         drone_wide: ["forest", 380, 196, "Halfmoon Magic Forest"],
         drone_center: ["gfloor", 425, 186, "Central Stages & Bars"],
         drone_parking: ["parking", 84, 116, "Parking & Entry"],
