@@ -13,6 +13,10 @@
       signTitle: "Staff sign-in", signLead: "This area is for the Halfmoon team.",
       signAdmin: "Admins: close this, sign in with Google at the top of the page, then open Staff panel from your account menu.",
       signOwner: "Owner: enter the staff password.",
+      optAdmin: "Team member", optAdminLead: "Sign in with the Google account that has the Admin role. The panel opens by itself.",
+      notStaff: "You are signed in as {email}. This account does not have the Admin role yet. Ask the owner to add it.",
+      optOwner: "Owner", optOwnerLead: "Enter the staff password.", or: "or",
+      year: "2027 at a glance", allMonths: "Show all months", monthHint: "Press a month to see only its requests.", noDate: "No calendar date",
       tabReq: "Booking requests", tabUsers: "Customers", tabAdd: "Add a booking",
       pending: "Unconfirmed", confirmed: "Confirmed", rejected: "Rejected", all: "All",
       sCust: "Customers", sDel: "Delete requests",
@@ -45,6 +49,10 @@
       signTitle: "เข้าสู่ระบบพนักงาน", signLead: "ส่วนนี้สำหรับทีมงาน Halfmoon เท่านั้น",
       signAdmin: "ผู้ดูแล: ปิดหน้าต่างนี้ เข้าสู่ระบบด้วย Google ที่ด้านบนของหน้า แล้วเปิด แผงควบคุมพนักงาน จากเมนูบัญชี",
       signOwner: "เจ้าของ: กรอกรหัสผ่านพนักงาน",
+      optAdmin: "ทีมงาน", optAdminLead: "เข้าสู่ระบบด้วยบัญชี Google ที่ได้รับสิทธิ์ผู้ดูแล แผงควบคุมจะเปิดเอง",
+      notStaff: "คุณเข้าสู่ระบบด้วย {email} บัญชีนี้ยังไม่ได้รับสิทธิ์ผู้ดูแล กรุณาแจ้งเจ้าของให้เพิ่มสิทธิ์",
+      optOwner: "เจ้าของ", optOwnerLead: "กรอกรหัสผ่านพนักงาน", or: "หรือ",
+      year: "ภาพรวมปี 2027", allMonths: "แสดงทุกเดือน", monthHint: "กดที่เดือนเพื่อดูเฉพาะคำขอของเดือนนั้น", noDate: "ไม่มีวันในปฏิทิน",
       tabReq: "คำขอจอง", tabUsers: "ลูกค้า", tabAdd: "เพิ่มการจอง",
       pending: "รอยืนยัน", confirmed: "ยืนยันแล้ว", rejected: "ปฏิเสธ", all: "ทั้งหมด",
       sCust: "ลูกค้า", sDel: "คำขอลบบัญชี",
@@ -79,7 +87,10 @@
   const pwGet = () => { try { return sessionStorage.getItem("hmf-admin") || ""; } catch (e) { return ""; } };
   const pwSet = (v) => { try { if (v) sessionStorage.setItem("hmf-admin", v); else sessionStorage.removeItem("hmf-admin"); } catch (e) {} };
 
-  let dlg = null, body = null, rows = [], users = [], owner = false, me = 0, tab = "requests", filter = "pending", query = "", userQuery = "", sort = "event", msg = "", msgOk = false, askPw = false, holdN = 0;
+  let dlg = null, body = null, rows = [], users = [], owner = false, me = 0, tab = "requests", filter = "pending", query = "", userQuery = "", sort = "event", msg = "", msgOk = false, askPw = false, holdN = 0, month = -1;
+  const ICON = {"pending":"<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.500\"/><path d=\"M12 7.500V12l3 2\"/></svg>","confirmed":"<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"5.500\" width=\"16\" height=\"14.500\" rx=\"2.500\"/><path d=\"M4 10h16M8.500 3.500v4M15.500 3.500v4M9.200 14.800l2 2 3.600-3.800\"/></svg>","people":"<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8.500\" r=\"3.500\"/><path d=\"M2.500 20c0-3.500 2.900-5.500 6.500-5.500s6.500 2 6.500 5.500M16 5.200a3.500 3.500 0 0 1 0 6.600M18.500 14.900c1.900.700 3 2.300 3 5.100\"/></svg>","remove":"<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"8.500\" r=\"3.500\"/><path d=\"M3.500 20c0-3.500 2.900-5.500 6.500-5.500 1.200 0 2.300.200 3.300.600M16 15.500l5 5M21 15.500l-5 5\"/></svg>"};
+  const monthOf = (r) => { const m = /^([A-Z][a-z]{2}) \d+/.exec(r.date_key || ""); return m ? MON.indexOf(m[1]) : -1; };
+  const monthName = (i, long) => new Date(2027, i, 1).toLocaleString(H.lang() === "th" ? "th-TH" : "en-GB", { month: long ? "long" : "short" });
 
   // The owner's password wins while it is set for this browser tab; otherwise the signed-in account is used.
   async function call(method, path, payload, withPw) {
@@ -96,6 +107,7 @@
   async function load(withPw) {
     const [b, u] = await Promise.all([call("GET", "/admin/bookings", null, withPw), call("GET", "/admin/users", null, withPw)]);
     rows = b.bookings; users = u.users; owner = !!u.owner; me = u.me || 0;
+    if (H.setStaffCount) H.setStaffCount(rows.filter((r) => r.status === "pending").length + users.filter((x) => x.delete_requested_at).length);
   }
   const say = (text, ok) => { msg = text || ""; msgOk = !!ok; const m = dlg && dlg.querySelector(".st-msg"); if (m) { m.textContent = msg; m.className = "st-msg book-msg " + (msgOk ? "ok" : "err"); } };
 
@@ -144,7 +156,9 @@
   function shell() {
     dlg = el("dialog", "staff"); dlg.id = "staffDlg"; dlg.setAttribute("aria-labelledby", "staffTitle");
     const head = el("header", "st-head");
-    const left = el("div", "st-head-l"); const h = el("h2", "", ""); h.id = "staffTitle"; left.append(h, el("span", "st-role"));
+    const left = el("div", "st-head-l"); const h = el("h2", "", ""); h.id = "staffTitle";
+    const mark = el("img", "st-mark"); mark.src = "img/halfmoon-mark-white.png"; mark.alt = ""; mark.width = 30; mark.height = 30;
+    left.append(mark, h, el("span", "st-role"));
     const right = el("div", "st-head-r");
     const x = el("button", "profile-x", "×"); x.type = "button"; x.addEventListener("click", () => dlg.close());
     right.append(x);
@@ -190,9 +204,15 @@
     drawHead(false);
     body.textContent = "";
     const box = el("div", "st-sign");
-    box.append(el("h3", "", t("signTitle")), el("p", "st-muted", t("signLead")), el("p", "st-muted", t("signOwner")), pwForm(() => draw(), lead), el("p", "st-muted", t("signAdmin")));
+    const seal = el("img", "st-sign-seal"); seal.src = "img/halfmoon-seal.png"; seal.alt = "";
+    const team = el("div", "st-opt"); team.append(el("h4", "", t("optAdmin")));
+    const acc = H.account();
+    if (acc) team.append(el("p", "st-muted", t("notStaff").replace("{email}", acc.email)));
+    else { team.append(el("p", "st-muted", t("optAdminLead")), el("div", "g-btn")); }
+    const own = el("div", "st-opt"); own.append(el("h4", "", t("optOwner")), el("p", "st-muted", t("optOwnerLead")), pwForm(() => draw(), lead));
+    box.append(seal, el("h3", "", t("signTitle")), el("p", "st-muted", t("signLead")), team, el("div", "st-or", t("or")), own);
     body.append(box);
-    const i = box.querySelector("input"); if (i) i.focus();
+    if (!acc && H.google) H.google();   // draws the Google button into the box above
   }
 
   function draw() {
@@ -204,12 +224,17 @@
 
     const count = (s) => rows.filter((r) => r.status === s).length, asking = users.filter((u) => u.delete_requested_at).length;
     const stats = el("div", "st-stats");
-    const stat = (n, label, cls, go) => { const b = el("button", "st-stat " + cls); b.type = "button"; b.append(el("b", "", String(n)), el("span", "", label)); b.addEventListener("click", go); stats.append(b); };
-    stat(count("pending"), t("pending"), "is-pending", () => { tab = "requests"; filter = "pending"; draw(); });
-    stat(count("confirmed"), t("confirmed"), "is-confirmed", () => { tab = "requests"; filter = "confirmed"; draw(); });
-    stat(users.length, t("sCust"), "", () => { tab = "users"; userQuery = ""; draw(); });
-    stat(asking, t("sDel"), asking ? "is-alert" : "", () => { tab = "users"; userQuery = ""; draw(); });
-    body.append(stats);
+    const stat = (n, label, cls, icon, go) => {
+      const b = el("button", "st-stat " + cls); b.type = "button";
+      const ico = el("i", "st-stat-ico"); ico.innerHTML = ICON[icon];
+      const txt = el("span", "st-stat-txt"); txt.append(el("b", "", String(n)), el("span", "", label));
+      b.append(ico, txt); b.addEventListener("click", go); stats.append(b);
+    };
+    stat(count("pending"), t("pending"), "is-pending", "pending", () => { tab = "requests"; filter = "pending"; month = -1; draw(); });
+    stat(count("confirmed"), t("confirmed"), "is-confirmed", "confirmed", () => { tab = "requests"; filter = "confirmed"; month = -1; draw(); });
+    stat(users.length, t("sCust"), "", "people", () => { tab = "users"; userQuery = ""; draw(); });
+    stat(asking, t("sDel"), asking ? "is-alert" : "", "remove", () => { tab = "users"; userQuery = ""; draw(); });
+    body.append(stats, yearStrip());
 
     const tabs = el("div", "profile-tabs st-tabs"); tabs.setAttribute("role", "tablist");
     [["requests", t("tabReq")], ["users", t("tabUsers")], ["add", t("tabAdd")]].forEach(([k, label]) => {
@@ -223,6 +248,29 @@
     body.scrollTop = keepScroll;
   }
 
+  // The year in twelve boxes, in the public calendar's colours: one dot per booking. Pressing a month shows only its requests.
+  function yearStrip() {
+    const box = el("section", "st-year");
+    const head = el("div", "st-year-head"); head.append(el("b", "", t("year")));
+    const key = (cls, label) => { const k = el("span", "st-key " + cls); k.append(el("i"), document.createTextNode(label)); return k; };
+    head.append(key("is-confirmed", t("confirmed")), key("is-pending", t("pending")));
+    if (month >= 0) { const all = el("button", "link-btn", t("allMonths")); all.type = "button"; all.addEventListener("click", () => { month = -1; draw(); }); head.append(all); }
+    const grid = el("div", "st-months");
+    for (let i = 0; i < 12; i++) {
+      const live = rows.filter((r) => monthOf(r) === i && r.status !== "rejected");
+      const b = el("button", "st-month" + (live.length ? " has" : "") + (i === month ? " active" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(i === month));
+      b.setAttribute("aria-label", monthName(i, true) + ": " + live.filter((r) => r.status === "confirmed").length + " " + t("confirmed") + ", " + live.filter((r) => r.status === "pending").length + " " + t("pending"));
+      const dots = el("span", "st-dots");
+      live.sort((a, c) => eventOrder(a) - eventOrder(c)).slice(0, 8).forEach((r) => dots.append(el("i", "is-" + r.status)));
+      if (live.length > 8) dots.append(el("em", "", "+" + (live.length - 8)));
+      b.append(el("span", "", monthName(i)), dots);
+      b.addEventListener("click", () => { month = month === i ? -1 : i; tab = "requests"; if (month >= 0) filter = "all"; say(""); draw(); });
+      grid.append(b);
+    }
+    box.append(head, grid, el("p", "st-muted", t("monthHint")));
+    return box;
+  }
+
   function searchBox(value, placeholder, onInput) {
     const i = el("input", "st-search"); i.type = "search"; i.value = value; i.placeholder = placeholder; i.setAttribute("aria-label", placeholder);
     i.addEventListener("input", () => onInput(i.value));
@@ -232,8 +280,9 @@
   function drawRequests() {
     const bar = el("div", "st-bar");
     const chips = el("div", "st-chips");
+    const inMonth = month < 0 ? rows : rows.filter((r) => monthOf(r) === month);
     ["pending", "confirmed", "rejected", "all"].forEach((f) => {
-      const n = f === "all" ? rows.length : rows.filter((r) => r.status === f).length;
+      const n = inMonth.filter((r) => f === "all" || r.status === f).length;
       const c = el("button", "chip" + (f === filter ? " active" : ""), t(f) + " (" + n + ")"); c.type = "button"; c.setAttribute("aria-pressed", String(f === filter));
       c.addEventListener("click", () => { filter = f; draw(); }); chips.append(c);
     });
@@ -241,10 +290,14 @@
     const fill = () => {
       list.textContent = "";
       const q = query.trim().toLowerCase();
-      const shown = rows.filter((r) => (filter === "all" || r.status === filter) && (!q || hay([r.name, r.contact, r.account, r.zone, r.date_key, r.date_text, r.notes, "#" + r.id]).includes(q)));
+      const shown = inMonth.filter((r) => (filter === "all" || r.status === filter) && (!q || hay([r.name, r.contact, r.account, r.zone, r.date_key, r.date_text, r.notes, "#" + r.id]).includes(q)));
       shown.sort((a, b) => sort === "event" ? eventOrder(a) - eventOrder(b) || b.id - a.id : b.id - a.id);
-      if (!shown.length) list.append(el("p", "st-muted", t("none")));
-      shown.forEach((r) => list.append(requestCard(r)));
+      if (!shown.length) list.append(el("p", "st-muted st-empty", t("none")));
+      let at = -2;
+      shown.forEach((r) => {
+        if (sort === "event" && monthOf(r) !== at) { at = monthOf(r); list.append(el("h3", "st-month-head", at < 0 ? t("noDate") : monthName(at, true) + " 2027")); }
+        list.append(requestCard(r));
+      });
     };
     const sel = el("select", "st-sort"); sel.setAttribute("aria-label", t("sortEvent"));
     [["event", t("sortEvent")], ["new", t("sortNew")]].forEach(([v, label]) => { const o = el("option", "", label); o.value = v; sel.append(o); });
@@ -285,7 +338,7 @@
       list.textContent = "";
       const q = userQuery.trim().toLowerCase();
       const shown = users.filter((u) => !q || hay([u.email, u.name, u.company, u.phone, u.country]).includes(q));
-      if (!shown.length) list.append(el("p", "st-muted", t("noUsers")));
+      if (!shown.length) list.append(el("p", "st-muted st-empty", t("noUsers")));
       shown.forEach((u) => list.append(userRow(u)));
     };
     bar.append(searchBox(userQuery, t("searchUsers"), (v) => { userQuery = v; fill(); }));
@@ -310,7 +363,7 @@
     const extra = [u.company, u.country].filter(Boolean).join(" · "); if (extra) info.append(el("div", "st-muted", extra));
     if (u.about) info.append(el("div", "st-muted st-about", u.about));
     const meta = el("div", "st-muted");
-    const req = el("button", "link-btn", u.requests + " " + t("requests")); req.type = "button"; req.addEventListener("click", () => { tab = "requests"; filter = "all"; query = u.email; draw(); });
+    const req = el("button", "link-btn", u.requests + " " + t("requests")); req.type = "button"; req.addEventListener("click", () => { tab = "requests"; filter = "all"; month = -1; query = u.email; draw(); });
     meta.append(req, document.createTextNode(" · " + t("joined") + " " + when(u.created_at)));
     if (u.delete_requested_at) meta.append(document.createTextNode(" · " + t("askedOn") + " " + when(u.delete_requested_at)));
     info.append(meta);
@@ -349,7 +402,7 @@
       // on a failure the form stays as typed
       try { await call("POST", "/admin/bookings", { date_key: key, date_text: key + ", 2027", name: name.value.trim(), contact: contact.value.trim(), zone: venue.value.trim(), guests: guests.value.trim(), notes: notes.value.trim(), status: status.value }); }
       catch (err) { say(explain(err)); go.disabled = false; return; }
-      filter = status.value; tab = "requests"; query = "";
+      filter = status.value; tab = "requests"; query = ""; month = -1;
       await act(async () => {}, t("added"));
     });
     body.append(f);
@@ -370,5 +423,5 @@
     }
   }
 
-  window.HMFStaff = { open, redraw: () => { if (dlg && dlg.open) { if (dlg.querySelector(".st-sign")) signInView(); else draw(); } } };
+  window.HMFStaff = { open, account: () => { if (dlg && dlg.open && dlg.querySelector(".st-sign")) open(); }, redraw: () => { if (dlg && dlg.open) { if (dlg.querySelector(".st-sign")) signInView(); else draw(); } } };
 })();

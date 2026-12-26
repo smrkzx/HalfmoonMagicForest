@@ -335,6 +335,8 @@
     const av = document.getElementById("acctAvatar");
     av.hidden = !account; btn.querySelector("svg").style.display = account ? "none" : "";
     document.querySelectorAll(".staff-link").forEach((a) => { a.hidden = !(account && account.admin); });
+    refreshStaffCount();
+    if (window.HMFStaff && window.HMFStaff.account) window.HMFStaff.account();   // a sign-in made inside the staff panel carries on by itself
     if (account) { drawAvatar(av, account.photo); prefillBooking(); }
     applyBookText();
     fitHeader();
@@ -1351,14 +1353,30 @@ void main() {
 
   // ---- staff panel: for Admin accounts and the owner. Its code is fetched only when someone opens it ----
   let accountKnown; const accountReady = new Promise((done) => { accountKnown = done; });   // settles once the saved sign-in has been checked
-  window.HMF = { API, token, holdButton, lang: () => lang, account: () => account, ready: accountReady, reloadBookings: loadBookings };
+  window.HMF = { API, token, holdButton, lang: () => lang, account: () => account, ready: accountReady, reloadBookings: loadBookings, google: loadGoogle, setStaffCount };
+  // The red number on the staff button: unconfirmed requests plus accounts asking to be deleted.
+  function setStaffCount(n) {
+    document.querySelectorAll(".staff-count").forEach((c) => { c.textContent = n > 99 ? "99+" : String(n); c.hidden = !n; });
+  }
+  async function refreshStaffCount() {
+    if (!(account && account.admin)) { setStaffCount(0); return; }
+    if (Date.now() - (refreshStaffCount.at || 0) < 60000) return;
+    refreshStaffCount.at = Date.now();
+    try {
+      const headers = { Authorization: "Bearer " + token() };
+      const [b, u] = await Promise.all([fetch(API + "/admin/bookings", { headers }), fetch(API + "/admin/users", { headers })]);
+      if (!b.ok || !u.ok) return;
+      const rows = (await b.json()).bookings || [], people = (await u.json()).users || [];
+      setStaffCount(rows.filter((r) => r.status === "pending").length + people.filter((p) => p.delete_requested_at).length);
+    } catch (e) {}
+  }
   let staffLoading = null;
   function openStaff(e) {
     if (e && e.preventDefault) e.preventDefault();
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=46";
+      const s = document.createElement("script"); s.src = "staff.js?v=47";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -2107,8 +2125,8 @@ void main() {
         const visible = x > -(g.inset + g.card + 2) && x < g.width + g.bleed * 2 - g.inset + 2;
         x -= Math.sign(offset) * near * g.card * 0.06;
         const st = slides[i].style;
-        st.transform = "translate3d(" + x + "px, 0, 0) scale(" + (1 - 0.12 * near) + ")";
-        st.opacity = String(1 - 0.5 * near);
+        st.transform = "translate3d(" + x + "px, 0, 0) scale(" + (1 - 0.14 * near) + ")";
+        st.opacity = String(1 - 0.6 * near);
         st.visibility = visible ? "visible" : "hidden";
         st.zIndex = String(10 - Math.min(9, Math.round(distance * 2)));
         st.setProperty("--carousel-focus", String(1 - near * near * (3 - 2 * near)));
