@@ -19,7 +19,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=56">
+<link rel="stylesheet" href="site.css?v=57">
 </head>
 <body data-lang="en">
 <canvas class="rays-bg" id="raysBg" aria-hidden="true"></canvas>
@@ -808,6 +808,16 @@
     </div>
   </div>
 </dialog>
+<dialog class="notice" id="understandDlg" aria-labelledby="understandTitle">
+  <div class="notice-in">
+    <img class="notice-mark" src="img/halfmoon-mark-white.png" alt="" width="52" height="52">
+    <h3 id="understandTitle" data-book="understandTitle">Thank you for your booking request</h3>
+    <p class="notice-body" data-book="understandBody">Please note: if you have not yet messaged Jao (Founder) by WhatsApp or email, your booking will most likely be rejected or deleted. Please make sure you have contacted him before making a booking.</p>
+    <button type="button" id="understandYes"></button>
+    <p class="hold-hint" id="understandHint" data-book="holdHint">Press and hold for 2 seconds to confirm</p>
+    <button type="button" class="btn btn-line" id="understandNo" data-book="understandBack">Go back and message Jao first</button>
+  </div>
+</dialog>
 
 <footer class="site-footer">
   <div class="wrap">
@@ -841,7 +851,7 @@
   </div>
 </div>
 
-<script src="rays.js?v=56" defer></script>
-<script src="site.js?v=56" defer></script>
+<script src="rays.js?v=57" defer></script>
+<script src="site.js?v=57" defer></script>
 </body>
 </html>

@@ -1752,3 +1752,18 @@ dialog.staff { background: radial-gradient(120% 55% at 50% -12%, rgba(46, 92, 40
 
 /* ---- calendar card: this date cannot be chosen ---- */
 .cal-taken { margin: 12px 0 0; font-size: 14.5px; line-height: 1.45; font-weight: 600; color: #ffb4a8; }
+
+/* ---- notice before a date request: read it, then hold to agree ---- */
+dialog.notice { margin: auto; inset: 0; width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border-radius: 20px; border: 1px solid rgba(212, 168, 69, 0.5); background: radial-gradient(120% 80% at 50% 0%, rgba(24, 70, 28, 0.55), transparent 70%), #0d0e10; color: var(--fg); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7); overflow: auto; }
+dialog.notice::backdrop { background: rgba(0, 0, 0, 0.76); backdrop-filter: blur(4px); }
+.notice-in { display: grid; gap: 14px; justify-items: center; padding: 30px 24px 24px; text-align: center; }
+.notice-mark { width: 52px; height: 52px; opacity: 0.95; }
+.notice-in h3 { margin: 4px 0 0; font-size: 22px; line-height: 1.25; color: var(--gold-2); }
+.notice-body { margin: 0; font-size: 17px; line-height: 1.55; color: var(--fg); }
+.notice-in > * { min-width: 0; max-width: 100%; }
+/* long wording wraps onto a second line instead of pushing the button off a phone screen */
+.notice-in .hold-button { width: 100%; height: auto; min-height: 58px; padding: 12px 18px; margin-top: 8px; --hb-bg: #2a2a2f; --hb-fill: #d4a845; --hb-fill-text: #15120a; }
+.notice-in .hold-button__fill, .notice-in .hold-button__crest { padding: 12px 18px; }
+.notice-in .hold-button__label > span { display: block; white-space: normal; text-align: center; line-height: 1.3; }
+.notice-in .hold-hint { font-size: 14px; }
+.notice-in .btn { width: 100%; height: auto; min-height: 54px; padding: 12px 16px; font-size: 16.5px; line-height: 1.3; border-radius: 14px; white-space: normal; text-align: center; }
