@@ -557,15 +557,15 @@
     applyBookText();
   }
   // ---- top navigation: the React Bits "GooeyNav" rebuilt without React ----
-  // The gold pill breaks into droplets that fly to the next link and melt together again. Same shader and
-  // motion as the original; here "no link selected" is also allowed (top of the page), and the effect is
-  // switched off while the links are folded into the menu button.
+  // Only the motion is kept: the gold underline of the current link breaks into droplets that fly to the next
+  // link and melt together again, with a soft glow. "No link selected" is allowed (top of the page), and the
+  // effect is off on phones and narrow windows, where the bottom bar is used instead.
   function gooeyNav(nav) {
     const links = Array.from(nav.querySelectorAll(":scope > a"));
     if (!links.length || !window.ResizeObserver) return null;
     const MAX_DROPS = 32, MAX_PILLS = 4, MARGIN = 72;
-    const S = { animationTime: 600, particleCount: 15, timeVariance: 300, spread: 28, gooeyness: 0.5, wobble: 0.5, shadow: 0.4,
-      pillRgb: [0.831, 0.659, 0.271], hoverRgb: [0.831, 0.659, 0.271, 0.16],
+    const S = { animationTime: 600, particleCount: 15, timeVariance: 300, spread: 20, gooeyness: 0.5, wobble: 0.5, shadow: 0.5, bar: 2.5, unit: 13,
+      pillRgb: [0.831, 0.659, 0.271], hoverRgb: [0.831, 0.659, 0.271, 0.4],
       tints: [[0.953, 0.851, 0.557], [0.831, 0.659, 0.271], [0.725, 0.541, 0.173]] };   // the site's golds
     const VERTEX = "#version 300 es\nin vec2 aPosition;\nvoid main() {\n  gl_Position = vec4(aPosition, 0.0, 1.0);\n}\n";
     const FRAGMENT = `#version 300 es
@@ -635,12 +635,11 @@ void main() {
   float rim = (1.0 - smoothstep(0.0, 1.6, -d)) * max(0.0, -n.y) * 0.3;
   vec3 fill = mix(shape.rgb, vec3(1.0), rim) * (1.0 - 0.06 * max(0.0, n.y) * (1.0 - smoothstep(0.0, 6.0, -d)));
 
-  float lifted = field(p - vec2(0.0, 3.0)).w;
-  float shadow = (1.0 - smoothstep(-3.0, 9.0, lifted)) * uShadow * (1.0 - body);
+  float glow = exp(-max(d, 0.0) / 5.5) * uShadow * (1.0 - body);
 
   float hover = clamp(0.5 - sdPill(p, uHover) / aa, 0.0, 1.0) * uHoverColor.a;
 
-  vec4 color = vec4(0.0, 0.0, 0.0, shadow);
+  vec4 color = vec4(uPill * glow, glow);
   color = vec4(uHoverColor.rgb * hover, hover) + color * (1.0 - hover);
   color = vec4(fill * body, body) + color * (1.0 - body);
   outColor = color;
@@ -649,18 +648,9 @@ void main() {
     const clamp01 = (v) => Math.min(1, Math.max(0, v));
     const travelEase = (t) => { const x = clamp01(t); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
     const bezier = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
-    const pillPath = (x, y, w, h) => {
-      if (w <= 0.5 || h <= 0.5) return "";
-      const r = Math.min(w, h) / 2;
-      return "M" + (x + r) + "," + y + "H" + (x + w - r) + "A" + r + "," + r + " 0 0 1 " + (x + w) + "," + (y + r) + "V" + (y + h - r) + "A" + r + "," + r + " 0 0 1 " + (x + w - r) + "," + (y + h) +
-        "H" + (x + r) + "A" + r + "," + r + " 0 0 1 " + x + "," + (y + h - r) + "V" + (y + r) + "A" + r + "," + r + " 0 0 1 " + (x + r) + "," + y + "Z";
-    };
-
     const canvas = document.createElement("canvas"); canvas.className = "gn-canvas"; canvas.setAttribute("aria-hidden", "true");
     const fallback = document.createElement("span"); fallback.className = "gn-fallback"; fallback.setAttribute("aria-hidden", "true");
-    const overlay = document.createElement("div"); overlay.className = "gn-ink"; overlay.setAttribute("aria-hidden", "true");   // the dark lettering shown on top of the pill
-    links.forEach((a) => { const s = document.createElement("span"); s.className = "gn-ink-item"; s.innerHTML = a.innerHTML; overlay.appendChild(s); });
-    nav.prepend(canvas, fallback); nav.appendChild(overlay);
+    nav.prepend(canvas, fallback);
     nav.classList.add("gooey");
 
     const reduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -690,49 +680,14 @@ void main() {
     const pillData = new Float32Array(MAX_PILLS * 4), dropData = new Float32Array(MAX_DROPS * 4), tailData = new Float32Array(MAX_DROPS * 2), tintData = new Float32Array(MAX_DROPS * 3);
 
     const measure = () => {
-      if (getComputedStyle(overlay).display === "none") { rects = []; view.width = view.height = 0; return; }   // links are in the menu: nothing to draw
+      if (getComputedStyle(canvas).display === "none" && getComputedStyle(fallback).display === "none") { rects = []; view.width = view.height = 0; return; }   // bottom bar in use: nothing to draw
       const box = nav.getBoundingClientRect(), ratio = Math.min(window.devicePixelRatio || 1, 2);
       view.width = box.width; view.height = box.height;
       const outerWidth = box.width + MARGIN * 2, outerHeight = box.height + MARGIN * 2;
       canvas.style.left = -MARGIN + "px"; canvas.style.top = -MARGIN + "px"; canvas.style.width = outerWidth + "px"; canvas.style.height = outerHeight + "px";
       const width = Math.max(1, Math.round(outerWidth * ratio)), height = Math.max(1, Math.round(outerHeight * ratio));
       if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
-      rects = links.map((a) => { const r = a.getBoundingClientRect(); return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }; });
-    };
-
-    const trace = (boxes, blobs, smooth) => {
-      const field = (x, y) => {
-        let d = 1e5;
-        const merge = (value) => { const h = clamp01(0.5 + (0.5 * (value - d)) / smooth); d = value + (d - value) * h - smooth * h * (1 - h); };
-        for (const box of boxes) {
-          const r = Math.min(box.hw, box.hh), qx = Math.abs(x - box.cx) - box.hw + r, qy = Math.abs(y - box.cy) - box.hh + r;
-          merge(Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r);
-        }
-        for (const blob of blobs) {
-          const px = x - blob.x, py = y - blob.y, bx = -blob.tx, by = -blob.ty, span = bx * bx + by * by;
-          const h = span > 0.0001 ? clamp01((px * bx + py * by) / span) : 0;
-          const value = Math.hypot(px - bx * h, py - by * h) - blob.r;
-          if (value > d + smooth) continue;
-          merge(value);
-        }
-        return d;
-      };
-      const step = 2, parts = [];
-      for (let y = 0; y < view.height; y += 1) {
-        const cy = y + 0.5;
-        let previous = field(0, cy), start = previous < 0 ? 0 : null;
-        for (let x = step; x <= view.width + step; x += step) {
-          const value = field(Math.min(x, view.width), cy);
-          if ((previous < 0) !== (value < 0)) {
-            const cross = x - step + (step * previous) / (previous - value);
-            if (value < 0) start = cross;
-            else if (start !== null) { parts.push("M" + start.toFixed(1) + "," + y + "H" + cross.toFixed(1) + "V" + (y + 1) + "H" + start.toFixed(1) + "Z"); start = null; }
-          }
-          previous = value;
-        }
-        if (start !== null) parts.push("M" + start.toFixed(1) + "," + y + "H" + view.width + "V" + (y + 1) + "H" + start.toFixed(1) + "Z");
-      }
-      return parts.join("");
+      rects = links.map((a) => { const r = a.getBoundingClientRect(); return { x: r.left - box.left, y: r.bottom - box.top - S.bar, w: r.width, h: S.bar }; });   // the underline of each link
     };
 
     const pill = (index) => { if (!pills.has(index)) pills.set(index, { mass: 0, scale: 0, velocity: 0, outgoing: 0 }); return pills.get(index); };
@@ -777,8 +732,8 @@ void main() {
     };
 
     const render = () => {
-      if (!rects.length) { overlay.style.clipPath = "inset(100%)"; return; }
-      const height = (rects[target] || rects[0]).h;
+      if (!rects.length) return;
+      const height = S.unit;
       const smooth = height * (0.18 + 0.5 * clamp01(S.gooeyness));
       const boxes = [], blobs = [];
       for (const [index, state] of pills) {
@@ -792,9 +747,6 @@ void main() {
         const speed = Math.hypot(drop.vx, drop.vy), length = Math.min(radius * 1.1, speed * 0.018);
         blobs.push({ x: drop.x, y: drop.y, r: radius, tx: speed > 0.01 ? (drop.vx / speed) * length : 0, ty: speed > 0.01 ? (drop.vy / speed) * length : 0, tint: drop.tint });
       }
-      if (boxes.length === 1 && !blobs.length) { const b = boxes[0]; overlay.style.clipPath = "path('" + pillPath(b.cx - b.hw, b.cy - b.hh, b.hw * 2, b.hh * 2) + "')"; }
-      else overlay.style.clipPath = "path('" + (trace(boxes, blobs, smooth) || "M0,0Z") + "')";
-      overlay.style.visibility = "visible";
 
       if (!pipeline) {
         const box = shape(target, 1);
@@ -929,6 +881,59 @@ void main() {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); if (!drops.length) settle(target); });
     return { go };
   }
+  // phones: filter chips are one sideways-sliding row; a tapped chip is brought fully into view
+  const centerChip = (chip, smooth) => {
+    const row = chip.parentElement;
+    if (row.scrollWidth <= row.clientWidth + 4) return;
+    const left = row.scrollLeft + chip.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - chip.offsetWidth) / 2;
+    row.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
+  };
+  document.addEventListener("click", (e) => { const chip = e.target.closest ? e.target.closest("main .chips > *") : null; if (chip) centerChip(chip, true); });
+  const centerActiveChips = () => document.querySelectorAll("main .chips > .active").forEach((c) => centerChip(c, false));
+  window.addEventListener("load", centerActiveChips);
+  window.addEventListener("resize", centerActiveChips);
+
+  // ---- phones and narrow windows: a thumb-reach bar at the bottom replaces the menu button; "+" opens every section ----
+  function mobileDock(nav, onPick) {
+    const ICON = {
+      venues: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+      beach: '<circle cx="12" cy="7.5" r="3.5"/><path d="M3 16.5c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/><path d="M3 20.5c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/>',
+      operations: '<path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15 10.4"/>',
+      pricing: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
+      dates: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+      enquire: '<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4 18-7z"/>',
+      faq: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.800"/><path d="M12 17.2v.1"/>',
+      contact: '<path d="M4 5h16v11H9l-5 4V5z"/>'
+    };
+    const svg = (inner) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + "</svg>";
+    const label = {};
+    nav.querySelectorAll(":scope > a").forEach((a) => { label[a.getAttribute("href").slice(1)] = a.innerHTML; });
+    const cta = document.querySelector('.site-header a.btn[href="#enquire"]');
+    label.enquire = cta ? cta.innerHTML : "Enquire";
+    const link = (key) => { const a = document.createElement("a"); a.href = "#" + key; a.dataset.key = key; a.innerHTML = svg(ICON[key]) + '<span class="dock-label">' + (label[key] || key) + "</span>"; return a; };
+    const dock = document.createElement("nav"); dock.className = "dock"; dock.id = "dock"; dock.setAttribute("aria-label", nav.getAttribute("aria-label") || "Sections");
+    const surface = document.createElement("span"); surface.className = "dock-surface"; surface.setAttribute("aria-hidden", "true");
+    const tabs = document.createElement("div"); tabs.className = "dock-tabs";
+    ["venues", "pricing", "dates", "enquire"].forEach((k) => tabs.appendChild(link(k)));
+    const grid = document.createElement("div"); grid.className = "dock-grid"; grid.id = "dockGrid";
+    ["venues", "beach", "operations", "pricing", "dates", "enquire", "faq", "contact"].forEach((k) => { if (ICON[k] && (label[k] || k === "enquire")) grid.appendChild(link(k)); });
+    const more = document.createElement("button"); more.type = "button"; more.className = "dock-more"; more.setAttribute("aria-label", "Menu"); more.setAttribute("aria-controls", "dockGrid");
+    more.innerHTML = svg('<path d="M12 5v14M5 12h14"/>');
+    dock.append(surface, tabs, grid, more);
+    document.body.appendChild(dock);
+    const set = (open) => { dock.classList.toggle("open", open); more.setAttribute("aria-expanded", String(open)); grid.inert = !open; tabs.inert = open; };
+    set(false);
+    more.addEventListener("click", () => set(!dock.classList.contains("open")));
+    dock.addEventListener("click", (e) => { const a = e.target.closest("a"); if (!a) return; set(false); if (onPick) onPick(a.dataset.key); });
+    document.addEventListener("pointerdown", (e) => { if (dock.classList.contains("open") && !dock.contains(e.target)) set(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dock.classList.contains("open")) { set(false); more.focus(); } });
+    // out of the way while typing, so it never covers a field or sits on the phone keyboard
+    const typing = (el) => !!(el && el.matches && el.matches("textarea, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])"));
+    document.addEventListener("focusin", (e) => dock.classList.toggle("away", typing(e.target)));
+    document.addEventListener("focusout", () => setTimeout(() => dock.classList.toggle("away", typing(document.activeElement)), 0));
+    return { paint: (key) => dock.querySelectorAll("a").forEach((a) => { const on = a.dataset.key === key; a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }) };
+  }
+
   // ---- staff panel: for Admin accounts and the owner. Its code is fetched only when someone opens it ----
   let accountKnown; const accountReady = new Promise((done) => { accountKnown = done; });   // settles once the saved sign-in has been checked
   window.HMF = { API, token, holdButton, lang: () => lang, account: () => account, ready: accountReady, reloadBookings: loadBookings };
@@ -938,7 +943,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=43";
+      const s = document.createElement("script"); s.src = "staff.js?v=44";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -1310,7 +1315,9 @@ void main() {
     fitHeader();
     nav.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
 
-    // Highlight the section being read: whichever one crosses the middle of the screen. The gold pill flies to it.
+    let pickSection = null;
+    const dock = mobileDock(nav, (key) => { if (pickSection) pickSection(key); });
+    // Highlight the section being read: whichever one crosses the middle of the screen. The gold underline flies to it.
     if ("IntersectionObserver" in window) {
       const links = Array.from(nav.querySelectorAll(":scope > a"));
       const goo = gooeyNav(nav);
@@ -1319,6 +1326,7 @@ void main() {
         let at = -1;
         links.forEach((a, n) => { const on = a.getAttribute("href") === "#" + key; a.classList.toggle("active", on); if (on) { a.setAttribute("aria-current", "true"); at = n; } else a.removeAttribute("aria-current"); });
         if (goo) goo.go(at);
+        dock.paint(key);
       };
       const obs = new IntersectionObserver((entries) => {
         entries.forEach((en) => { if (en.isIntersecting) reading = en.target.dataset.nav || ""; });
@@ -1327,12 +1335,8 @@ void main() {
       document.querySelectorAll("section").forEach((s) => obs.observe(s));
       // a pressed link is selected at once and stays selected while the page scrolls to it, instead of the pill hopping through every section on the way
       const release = () => { locked = false; paint(reading); };
-      nav.addEventListener("click", (e) => {
-        const a = e.target.closest("a"); if (!a || !links.includes(a)) return;
-        locked = true; paint(a.getAttribute("href").slice(1));
-        reading = a.getAttribute("href").slice(1);
-        clearTimeout(unlock); unlock = setTimeout(release, 1400);
-      });
+      pickSection = (key) => { locked = true; paint(key); reading = key; clearTimeout(unlock); unlock = setTimeout(release, 1400); };
+      nav.addEventListener("click", (e) => { const a = e.target.closest("a"); if (a && links.includes(a)) pickSection(a.getAttribute("href").slice(1)); });
       window.addEventListener("scroll", () => { if (locked) { clearTimeout(unlock); unlock = setTimeout(release, 180); } }, { passive: true });
     }
 

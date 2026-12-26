@@ -1335,18 +1335,123 @@ dialog.staff::backdrop { background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(
 .hero-photo > [hidden] { display: none; }
 @media print { .hero-carousel { display: none; } .hero-photo > .frame[hidden] { display: block; } .hero-photo > figcaption[hidden] { display: block; } }
 
-/* ---- top navigation: gooey gold pill (React Bits "GooeyNav"). Off while the links are folded into the menu button ---- */
-.gn-canvas, .gn-fallback, .gn-ink { display: none; }
+/* ---- top navigation: the gold underline flows to the section in view as gooey droplets (motion from React Bits "GooeyNav") ---- */
+.gn-canvas, .gn-fallback { display: none; }
 @media (min-width: 1061px) {
-  html:not(.nav-compact) .nav.gooey { position: relative; isolation: isolate; gap: 2px; }
-  html:not(.nav-compact) .nav.gooey > a { position: relative; z-index: 1; padding: 8px 13px; border: 0; border-radius: 999px; color: var(--fg-2); transition: color 0.2s ease; }
-  html:not(.nav-compact) .nav.gooey > a:hover, html:not(.nav-compact) .nav.gooey > a.active { color: var(--fg); }
-  html:not(.nav-compact) .nav.gooey > a:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+  html:not(.nav-compact) .nav.gooey { position: relative; isolation: isolate; }
+  html:not(.nav-compact) .nav.gooey > a { position: relative; z-index: 1; border-bottom-color: transparent; transition: color 0.25s ease, text-shadow 0.25s ease; }
+  html:not(.nav-compact) .nav.gooey > a.active { color: var(--gold-2); border-bottom-color: transparent; text-shadow: 0 0 16px rgba(243, 217, 142, 0.38); }
   html:not(.nav-compact) .nav.gooey > .gn-canvas { display: block; position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; }
-  html:not(.nav-compact) .nav.gooey > .gn-ink { display: flex; gap: 2px; position: absolute; inset: 0; z-index: 2; color: #17130a; visibility: hidden; clip-path: inset(100%); pointer-events: none; }
-  .gn-ink-item { padding: 8px 13px; font-size: 15px; font-weight: 600; line-height: inherit; white-space: nowrap; }
-  body.long .gn-ink-item { font-size: 14.5px; }
   html:not(.nav-compact) .nav.gooey.gn-nogl > .gn-canvas { display: none; }
-  html:not(.nav-compact) .nav.gooey.gn-nogl > .gn-fallback { display: block; position: absolute; top: 0; left: 0; z-index: 0; border-radius: 999px; background: var(--gold); pointer-events: none; transition: transform 0.35s cubic-bezier(.2,.8,.2,1), width 0.35s cubic-bezier(.2,.8,.2,1), opacity 0.2s; }
+  html:not(.nav-compact) .nav.gooey.gn-nogl > .gn-fallback { display: block; position: absolute; top: 0; left: 0; z-index: 0; border-radius: 2px; background: var(--gold); box-shadow: 0 0 10px rgba(212, 168, 69, 0.6); pointer-events: none; transition: transform 0.35s cubic-bezier(.2,.8,.2,1), width 0.35s cubic-bezier(.2,.8,.2,1), opacity 0.2s; }
 }
-@media print { .gn-canvas, .gn-fallback, .gn-ink { display: none !important; } }
+@media print { .gn-canvas, .gn-fallback { display: none !important; } }
+
+/* ---- layout polish: softer section joins, balanced columns ---- */
+/* sections meet with a short fading gold hairline instead of a hard full-width rule; shaded sections fade in and out */
+section { border-top: 0; position: relative; }
+section + section::before { content: ""; position: absolute; top: 0; left: 50%; width: min(var(--wrap), 100% - 48px); height: 1px; transform: translateX(-50%); pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(212, 168, 69, 0.34) 22%, rgba(255, 255, 255, 0.12) 50%, rgba(212, 168, 69, 0.34) 78%, transparent); }
+section.band { background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.024) 120px, rgba(255, 255, 255, 0.024) calc(100% - 120px), transparent); }
+.site-footer { border-top: 0; }
+.stat-num { font-size: clamp(22px, 2vw, 27px); }
+/* Why: the photo runs the full height on one side; the quote and the four reasons share the other */
+.why-grid { grid-template-areas: "photo quote" "photo reasons"; grid-template-rows: auto 1fr; gap: 48px 64px; }
+.why-grid > figure { grid-area: photo; }
+.why-grid > .pullquote { grid-area: quote; max-width: none; margin-bottom: 0; }
+.why-grid > .reasons { grid-area: reasons; align-self: end; }
+@media (max-width: 900px) { .why-grid { grid-template-areas: "quote" "photo" "reasons"; grid-template-rows: auto; gap: 40px; } }
+@media (min-width: 901px) {
+  /* G-Floor and The Cave: photos end level, so the two titles and lists start on the same line */
+  .venue-duo { grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto auto; row-gap: 0; }
+  @supports (grid-template-rows: subgrid) {
+    .venue-duo > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+    .venue-duo > div > .pair { align-self: end; }
+  }
+}
+@media (min-width: 1061px) {
+  /* FAQ: the heading stays in view on one side while the questions scroll on the other */
+  #faq > .wrap { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.6fr); gap: 72px; align-items: start; }
+  #faq .section-head { position: sticky; top: calc(var(--header) + 40px); margin-bottom: 0; }
+  #faq .faq { max-width: none; }
+}
+@media print { section + section::before { display: none; } }
+
+/* ---- phones and narrow windows: thumb-reach bar at the bottom instead of the menu button ---- */
+.dock { display: none; }
+.dock {
+  --dock-w: min(420px, 100vw - 28px);
+  position: fixed; z-index: 45; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: var(--dock-w); height: 62px; direction: ltr;
+  transform: translateX(-50%); transition: transform 0.35s cubic-bezier(.2,.8,.2,1), opacity 0.25s; -webkit-tap-highlight-color: transparent;
+}
+.dock.away { transform: translate(-50%, 150%); opacity: 0; pointer-events: none; }
+.dock-surface, .dock-more { background: rgba(15, 15, 17, 0.8); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+.dock-surface { position: absolute; left: 0; bottom: 0; right: 72px; height: 62px; border-radius: 31px; border: 1px solid rgba(255, 255, 255, 0.11);
+  transition: right 0.42s cubic-bezier(.3,1.25,.4,1), height 0.42s cubic-bezier(.3,1.25,.4,1), border-radius 0.42s ease; }
+.dock.open .dock-surface { right: 0; height: 238px; border-radius: 28px; }
+.dock-tabs { position: absolute; left: 0; right: 72px; bottom: 0; height: 62px; padding: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; transition: opacity 0.25s 0.12s, transform 0.3s; }
+.dock.open .dock-tabs { opacity: 0; visibility: hidden; transform: scale(0.94); transition: opacity 0.12s, transform 0.3s, visibility 0s 0.12s; }
+.dock a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; border-radius: 25px; color: var(--fg-2); text-decoration: none; transition: color 0.2s, background-color 0.2s, transform 0.15s; }
+.dock a:active { transform: scale(0.94); }
+.dock a svg { width: 21px; height: 21px; flex: none; }
+.dock a.active { color: var(--gold-2); background: rgba(212, 168, 69, 0.15); }
+.dock a:focus-visible, .dock-more:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 1px; }
+.dock-label { max-width: 100%; padding-inline: 3px; font-size: 10.5px; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock-grid { position: absolute; left: 0; right: 0; bottom: 0; height: 238px; padding: 9px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 6px;
+  opacity: 0; visibility: hidden; transform: translateY(10px) scale(0.96); transform-origin: bottom center; transition: opacity 0.12s, transform 0.25s, visibility 0s 0.12s; }
+.dock.open .dock-grid { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s 0.1s, transform 0.42s cubic-bezier(.3,1.25,.4,1) 0.04s; }
+.dock-grid a { gap: 6px; border-radius: 20px; background: rgba(255, 255, 255, 0.05); }
+.dock-grid .dock-label { font-size: 12px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.dock-more { position: absolute; right: 0; bottom: 0; width: 62px; height: 62px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(212, 168, 69, 0.55); color: var(--gold-2); cursor: pointer;
+  transition: transform 0.42s cubic-bezier(.3,1.25,.4,1), background-color 0.2s, box-shadow 0.2s; }
+.dock-more svg { width: 24px; height: 24px; transition: transform 0.42s cubic-bezier(.3,1.25,.4,1); }
+.dock.open .dock-more { transform: translate(calc(22px - (var(--dock-w) - 30px) / 6), -12.5px) scale(0.9); background: rgba(255, 255, 255, 0.08); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dock.open .dock-more svg { transform: rotate(135deg); }
+@media (max-width: 1060px) {
+  .dock { display: block; }
+  .menu-btn, .nav, .nav.open { display: none !important; }
+  .site-footer { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+}
+html.nav-compact .dock { display: block; }
+html.nav-compact .menu-btn, html.nav-compact .nav, html.nav-compact .nav.open { display: none !important; }
+html.nav-compact .site-footer { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+@media (prefers-reduced-motion: reduce) { .dock, .dock * { transition: none !important; } }
+@media print { .dock { display: none !important; } }
+
+/* ---- phones and tablets: tighter rhythm, clearer small print, easier taps ---- */
+.site-footer .banner { height: auto; }
+p:has(> .badge) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+@media (max-width: 900px) {
+  section { padding: 72px 0; }
+  figure figcaption { font-size: 14.5px; color: var(--fg-2); }
+  .contact-list .k { color: var(--fg-2); }
+  .chip, .zone-tab { min-height: 44px; }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  /* tablets: the tall aerial photo sits beside text instead of leaving half the row empty */
+  .why-grid { grid-template-columns: 240px minmax(0, 1fr); grid-template-areas: "quote quote" "photo reasons"; gap: 40px 36px; }
+  .why-grid figure { max-width: none; }
+  .why-grid > .reasons { grid-template-columns: 1fr; align-self: start; }
+  .zone-detail { grid-template-columns: 250px minmax(0, 1fr); gap: 32px; }
+  .zone-detail figure { max-width: none; }
+}
+@media (max-width: 600px) {
+  section { padding: 56px 0; }
+  .section-head { margin-bottom: 30px; }
+  .hero { padding-top: 40px; }
+  .stats { margin-top: 44px; }
+  .why-grid { gap: 32px; }
+  .why-grid figure { max-width: none; }
+  .why-grid .frame { aspect-ratio: 1 / 1.05; }
+  .pullquote { padding-inline-start: 18px; }
+  .pullquote p { font-size: 19px; line-height: 1.55; }
+  .copromo, .clauses { margin-top: 48px; }
+  .callout { margin-top: 36px; padding: 20px; }
+  .gallery, .strip { margin-bottom: 40px; }
+  /* filter chips: one row that slides sideways instead of a tall stack */
+  main .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -18px; padding-inline: 18px 44px; scroll-padding-inline: 18px; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+  html[dir="rtl"] main .chips { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 44px), transparent); }
+  main .chips::-webkit-scrollbar { display: none; }
+  main .chips > * { flex: none; scroll-snap-align: start; }
+}
