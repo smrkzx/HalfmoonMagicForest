@@ -1780,3 +1780,46 @@ dialog.notice::backdrop { background: rgba(0, 0, 0, 0.76); backdrop-filter: blur
 .notice-in .hold-button__label > span { display: block; white-space: normal; text-align: center; line-height: 1.3; }
 .notice-in .hold-hint { font-size: 14px; }
 .notice-in .btn { width: 100%; height: auto; min-height: 54px; padding: 12px 16px; font-size: 16.5px; line-height: 1.3; border-radius: 14px; white-space: normal; text-align: center; }
+
+/* ---- photo carousel: a spot that holds several photos. Arrows and bars as on the first-screen carousel.
+   It moves only when the visitor presses, drags or swipes. Built by site.js from [data-carousel]. ---- */
+[data-carousel] > img ~ img { display: none; }   /* before the script runs, and without scripts: the first photo only */
+.pc-view { display: block; overflow: hidden; }
+.frame > .pc-view { position: absolute; inset: 0; }
+.pc-track { display: flex; height: 100%; direction: ltr; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); will-change: transform; }
+.pc-track > img { flex: 0 0 100%; min-width: 0; width: 100%; height: 100%; -webkit-user-drag: none; -webkit-user-select: none; user-select: none; }
+.frame[data-carousel] { touch-action: pan-y; container-type: inline-size; }
+.frame[data-carousel]::after { top: 12px; bottom: auto; }   /* the "open" mark moves up, out of the way of the arrows */
+.pc-ui { display: flex; align-items: center; gap: 10px; direction: ltr; pointer-events: none; }
+.pc-ui > * { pointer-events: auto; }
+.frame > .pc-ui { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 30px 12px 10px; background: linear-gradient(to top, rgba(0, 0, 0, 0.66), rgba(0, 0, 0, 0)); }
+.pc-arrow { display: grid; place-items: center; flex: none; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff;
+  background: rgba(12, 12, 14, 0.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  transition: background-color 0.2s, box-shadow 0.2s, color 0.2s, transform 0.15s; }
+.pc-arrow:active { transform: scale(0.92); }
+.pc-bars { display: flex; flex: 1; gap: 6px; min-width: 0; }
+.pc-bar { display: flex; align-items: center; flex: 1; height: 42px; padding: 0; border: 0; background: none; cursor: pointer; }
+.pc-bar i { display: block; width: 100%; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.36); transition: background-color 0.2s; }
+.pc-bar[aria-current="true"] i { background: linear-gradient(90deg, var(--gold), var(--gold-2)); box-shadow: 0 0 8px rgba(243, 217, 142, 0.7); }
+.pc-arrow:focus-visible, .pc-bar:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+@media (hover: hover) {
+  .pc-arrow:hover { background: rgba(212, 168, 69, 0.26); box-shadow: inset 0 0 0 1px var(--gold-2); color: var(--gold-2); }
+  .pc-bar:hover i { background: rgba(255, 255, 255, 0.6); }
+}
+@media (max-width: 600px) { .frame > .pc-ui { padding: 24px 8px 6px; gap: 6px; } }
+/* small tiles (two-across grids on a phone): smaller arrows, so more of the photo shows */
+@container (max-width: 240px) {
+  .frame > .pc-ui { padding: 18px 6px 4px; gap: 5px; }
+  .pc-arrow { width: 34px; height: 34px; }
+  .pc-arrow svg { width: 16px; height: 16px; }
+  .pc-bar { height: 34px; }
+  .pc-bars { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .pc-track, .poster-set > .pc-view, .modal-box.poster-box { transition: none !important; } }
+@media print { .pc-ui { display: none; } }
+/* the 2027 poster comes in two shapes, tall and wide: the box follows the one on show, and the arrows sit under it so no date is covered */
+.modal-box.poster-box { max-width: max(560px, calc(74vh * var(--ar, 0.5625) + 42px)); transition: max-width 0.45s ease; }
+.poster-set > .pc-view { width: min(100%, calc(74vh * var(--ar, 0.5625))); aspect-ratio: var(--ar, 0.5625); margin: 0 auto; border-radius: 10px; transition: width 0.45s ease; }
+.poster-set .pc-track > img { max-height: none; margin: 0; border-radius: 0; object-fit: contain; }
+.poster-set > .pc-ui { max-width: 420px; margin: 10px auto 0; }
+.poster-set .pc-arrow { background: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }

@@ -1,6 +1,6 @@
 // Venue deck service worker: saves the whole deck on the first visit so it opens without internet.
 // Its scope is this folder only. Bump CACHE whenever a file listed in ASSETS changes.
-const CACHE = "venue-deck-v59";
+const CACHE = "venue-deck-v60";
 const ASSETS = [
   "./",
   "site.css",
@@ -24,8 +24,9 @@ const ASSETS = [
   "lang/it.json",
   "lang/id.json",
   "lang/he.json",
-  "img/beach_day_party.jpg",
-  "img/beach_dj_live.jpg",
+  "img/beach_performers.jpg",
+  "img/beach_guests_cheer.jpg",
+  "img/beach_dj_crowd.jpg",
   "img/beach_drone_map.jpg",
   "img/beach_fire_show.jpg",
   "img/beach_pool_moon.jpg",
@@ -42,10 +43,13 @@ const ASSETS = [
   "img/icon-512.png",
   "img/forest_aerial_day.jpg",
   "img/poster_2027.jpg",
+  "img/poster_2027_wide.jpg",
   "img/prime_canopy.jpg",
+  "img/prime_canopy_crowd.jpg",
   "img/prime_vip.jpg",
   "img/security.jpg",
-  "img/the_cave.jpg"
+  "img/the_cave.jpg",
+  "img/cave_guests.jpg"
 ];
 
 self.addEventListener("install", (event) => {

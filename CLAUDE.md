@@ -41,6 +41,7 @@ Everything published so far is in this repository, and the live backend matches 
 - Every text shown to visitors needs all 15 languages. New translations have not been checked by native speakers.
 - Keep it easy for older and non-technical visitors: large buttons, plain words, one step at a time.
 - Photos show whole, with no cropping and no blurred bands; only the equal-size tile grids trim edges.
+- A spot that shows several photos is a carousel: put `data-carousel` on its `.frame` and list every photo as an `img.photo` inside it, in the order to show. `site.js` adds the arrows, bars and swipe; it moves only when the visitor asks. A carousel keeps one shape (3:2) and trims photo edges to fit, so the page does not jump as photos change (owner's request, 26 December 2026); pressing a photo opens it whole. All photos of one spot share the caption under it. The 2027 poster popup uses the same carousel (`.poster-set`).
 - Components the owner pastes from React Bits are rebuilt in plain JavaScript; the site has no React.
 - The separate staff website (`thep-prakad`) is not part of this project and must not be changed from here.
 - Commit messages say what changed for a visitor, in plain words.
@@ -72,4 +73,5 @@ The Cloudflare login for `wrangler`, `worker/.dev.vars`, the local test database
 - The owner's Google account has the Admin role on the live site (shield button in the header opens the staff panel). To make another account Admin: staff panel → hold "Hold to make admin" on that account.
 - Test requests made on the live site stay on the public calendar until deleted in the staff panel. Check the calendar for leftover test dates.
 - The tick box and request flow were seen working on the owner's phone; the hold-to-confirm notice (version 57) and the booked-date message have not been tried on a real phone. Translations not reviewed by native speakers.
+- Photos still on the site that halfmoonfestival.com added before 2025: `past_lasers` (2024, kept by the owner as first photo of its carousel), `beach_lounge_day` (2023, same), `beach_night_guests` (2023), `gfloor_bamboo` (2024, no newer G-Floor photo found). Not on the festival site, so undated: `the_cave`, `gfloor_lasers`, `prime_canopy`, `prime_vip`, `beach_fire_show`, the drone and aerial photos, `security`.
 - Wanted from the owner when available: Beach Club capacity and prices, technical rider PDFs, a sharper drone photo, a better beach map.

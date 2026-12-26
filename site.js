@@ -78,7 +78,7 @@
       }
     },
     beach: {
-      img: "beach_day_party",
+      img: "beach_performers",
       en: {
         name: "Harmony Beach Club — Secondary Daily Beachfront",
         badge: "Open Daily • 3 Sub-Zones • Tropical Ban Tai Bay",
@@ -911,14 +911,86 @@ void main() {
   }
   // ---- photo frames: each frame takes the shape of its photo, so the whole photo shows with no bands and no cropping ----
   (function () {
-    const AR = {"beach_day_party":1.517,"beach_dj_live":1.501,"beach_drone_map":1.333,"beach_fire_show":1.499,"beach_lounge_day":1.501,"beach_night_guests":1.501,"beach_pool_moon":0.8,"drone_center":1.778,"drone_parking":1.773,"drone_wide":1.773,"forest_aerial_day":0.563,"gfloor_bamboo":1.501,"gfloor_lasers":1.5,"halfmoon-festival-logo":6.897,"halfmoon-seal":1,"icon-512":1,"og":1.905,"past_canopy":1.181,"past_lasers":1.662,"past_main_blue":1.501,"past_stage_night":1.501,"past_stage_wide":1.501,"poster_2027":0.563,"prime_canopy":1.778,"prime_vip":1.772,"security":1.6,"site_map":2.661,"the_cave":1.341};
+    const AR = {"beach_dj_crowd":1.5,"beach_guests_cheer":1.5,"beach_jenga_duo":1.5,"beach_jenga_group":1.5,"beach_jenga_table":1.5,"beach_performers":1.5,"cave_guests":1.5,"beach_drone_map":1.333,"beach_fire_show":1.499,"beach_lounge_day":1.501,"beach_night_guests":1.501,"beach_pool_moon":0.8,"drone_center":1.778,"drone_parking":1.773,"drone_wide":1.773,"forest_aerial_day":0.563,"gfloor_bamboo":1.501,"gfloor_lasers":1.5,"halfmoon-festival-logo":6.897,"halfmoon-seal":1,"icon-512":1,"og":1.905,"past_arena_night":1.5,"past_canopy_lasers":1.5,"past_guests_canopy":1.5,"past_guests_floor":1.5,"past_lasers":1.662,"past_lasers_floor":1.5,"past_stage_back":1.5,"past_stage_gold":1.5,"past_main_blue":1.501,"poster_2027":0.563,"poster_2027_wide":1.911,"prime_canopy":1.778,"prime_canopy_crowd":1.5,"prime_vip":1.772,"security":1.6,"site_map":2.661,"the_cave":1.341};
     const fit = (img) => {
+      const inCarousel = img.parentElement.classList.contains("pc-track");
+      if (inCarousel && !img.hasAttribute("data-on")) return;
       const frame = img.closest(".frame"); if (!frame || (!frame.classList.contains("fit") && getComputedStyle(img).objectFit === "cover")) return;   // tile grids fill their tiles instead
       const key = (img.getAttribute("src") || "").replace(/^.*\//, "").replace(/\.\w+(\?.*)?$/, "");
-      const ar = img.naturalWidth && img.complete ? img.naturalWidth / img.naturalHeight : AR[key] || (+img.getAttribute("width") / +img.getAttribute("height"));
+      // a carousel keeps one shape (3:2) for all its photos, so the page does not grow and shrink as they change; edges are trimmed, pressing opens the whole photo
+      const ar = inCarousel ? 1.5 : img.naturalWidth && img.complete ? img.naturalWidth / img.naturalHeight : AR[key] || (+img.getAttribute("width") / +img.getAttribute("height"));
       if (!ar || !isFinite(ar)) return;
       frame.style.setProperty("--ar", ar.toFixed(4)); frame.classList.add("fit");
     };
+    // ---- a spot with several photos: arrows and bars like the first-screen carousel, plus drag and swipe.
+    // It moves only when the visitor asks, so nothing shifts while they read. Pressing the photo still opens it whole.
+    // Markup: data-carousel on a .frame (or any box) that holds two or more <img>.
+    document.querySelectorAll("[data-carousel]").forEach((box) => {
+      const imgs = Array.from(box.children).filter((n) => n.tagName === "IMG"); if (imgs.length < 2) return;
+      const make = (tag, cls) => { const n = document.createElement(tag); n.className = cls; return n; };
+      const isFrame = box.classList.contains("frame"), host = box.closest(".modal-box") || box;
+      const view = make("span", "pc-view"), track = make("span", "pc-track"), ui = make("span", "pc-ui"), bars = make("span", "pc-bars");
+      imgs.forEach((im) => { im.draggable = false; track.appendChild(im); });
+      view.appendChild(track);
+      let at = 0, dx = 0, drag = null, moved = false;
+      const ratio = (im) => (im.naturalWidth ? im.naturalWidth / im.naturalHeight : +im.getAttribute("width") / +im.getAttribute("height")) || 1.5;
+      const place = (smooth) => { track.style.transition = smooth ? "" : "none"; track.style.transform = "translate3d(calc(" + (-at * 100) + "% + " + dx.toFixed(1) + "px), 0, 0)"; };
+      const dots = imgs.map((im, n) => {
+        const b = make("button", "pc-bar"); b.type = "button"; b.setAttribute("aria-label", "Photo " + (n + 1) + " of " + imgs.length);
+        b.appendChild(document.createElement("i"));
+        b.addEventListener("click", (e) => { e.stopPropagation(); show(n, true); });
+        bars.appendChild(b); return b;
+      });
+      const show = (n, smooth) => {
+        at = (n + imgs.length) % imgs.length; dx = 0;
+        imgs.forEach((im, k) => im.toggleAttribute("data-on", k === at));
+        dots.forEach((d, k) => { if (k === at) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+        if (isFrame) fit(imgs[at]); else host.style.setProperty("--ar", ratio(imgs[at]).toFixed(4));   // photo frames keep one shape; the poster box follows the poster on show
+        place(smooth);
+      };
+      const arrow = (label, path, dir) => {
+        const b = make("button", "pc-arrow"); b.type = "button"; b.setAttribute("aria-label", label);
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
+        b.addEventListener("click", (e) => { e.stopPropagation(); show(at + dir, true); });
+        return b;
+      };
+      ui.append(arrow("Previous photo", "M15 6l-6 6 6 6", -1), bars, arrow("Next photo", "M9 6l6 6-6 6", 1));
+      ui.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); });   // these keys press the arrow, they do not open the photo
+      box.append(view, ui);
+      box.setAttribute("aria-roledescription", "carousel");
+      box.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault(); e.stopPropagation(); show(at + (e.key === "ArrowRight" ? 1 : -1), true);
+      });
+      // drag with the mouse, swipe with a finger; up-and-down movement still scrolls the page
+      box.addEventListener("pointerdown", (e) => { moved = false; if (e.button || e.target.closest(".pc-ui")) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, t: performance.now() }; });
+      box.addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const mx = e.clientX - drag.x, my = e.clientY - drag.y;
+        if (!drag.on) {
+          if (Math.abs(mx) < 8 || Math.abs(mx) < Math.abs(my)) return;
+          drag.on = true; moved = true; try { box.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        dx = (at === 0 && mx > 0) || (at === imgs.length - 1 && mx < 0) ? mx * 0.3 : mx;   // the ends resist
+        place(false);
+      });
+      const end = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = drag, mx = e.clientX - d.x; drag = null; if (!d.on) return;
+        const quick = Math.abs(mx) / Math.max(1, performance.now() - d.t) > 0.5 && Math.abs(mx) > 24;
+        const go = e.type === "pointerup" && (quick || Math.abs(mx) > (view.clientWidth || 1) * 0.2) ? (mx < 0 ? 1 : -1) : 0;
+        show(Math.min(imgs.length - 1, Math.max(0, at + go)), true);
+      };
+      box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+      box.addEventListener("click", (e) => { if (moved) { moved = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);   // a drag is not a press
+      // the other photos load once the spot is near the screen
+      const wake = () => imgs.forEach((im) => { im.loading = "eager"; });
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) { wake(); io.disconnect(); } }, { rootMargin: "400px" });
+        io.observe(box);
+      } else wake();
+      show(0, false);
+    });
     document.querySelectorAll(".frame img.photo").forEach((img) => {
       fit(img);
       new MutationObserver(() => fit(img)).observe(img, { attributes: true, attributeFilter: ["src"] });   // the zone photo changes with the chosen zone
@@ -1584,7 +1656,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=59";
+      const s = document.createElement("script"); s.src = "staff.js?v=60";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -2054,8 +2126,8 @@ void main() {
       const SPOTS = {
         gfloor_lasers: ["gfloor", 425, 266, "G-Floor · Bamboo Arch"],
         gfloor_bamboo: ["gfloor", 425, 266, "G-Floor · Bamboo Garden"],
-        the_cave: ["cave", 425, 116, "The Cave"],
-        prime_canopy: ["prime", 632, 170, "Prime Stage · Star Canopy"],
+        the_cave: ["cave", 425, 116, "The Cave"], cave_guests: ["cave", 425, 116, "The Cave"],
+        prime_canopy: ["prime", 632, 170, "Prime Stage · Star Canopy"], prime_canopy_crowd: ["prime", 632, 170, "Prime Stage · Star Canopy"],
         prime_vip: ["prime", 632, 262, "Prime Stage · VIP A & B"],
         forest_aerial_day: ["forest", 380, 196, "Halfmoon Magic Forest"],
         drone_wide: ["forest", 380, 196, "Halfmoon Magic Forest"],
@@ -2063,13 +2135,16 @@ void main() {
         drone_parking: ["parking", 84, 116, "Parking & Entry"],
         security: ["entry", 247, 116, "Entry & Security"],
         beach_club: ["beach", 380, 388, "Harmony Beach Club"],
-        past_main_blue: ["forest", 0, 0, "Halfmoon Magic Forest"], past_canopy: ["forest", 0, 0, "Halfmoon Magic Forest"],
-        past_stage_wide: ["forest", 0, 0, "Halfmoon Magic Forest"], past_stage_night: ["forest", 0, 0, "Halfmoon Magic Forest"],
-        past_lasers: ["forest", 0, 0, "Halfmoon Magic Forest"],
+        past_main_blue: ["forest", 0, 0, "Halfmoon Magic Forest"], past_canopy_lasers: ["forest", 0, 0, "Halfmoon Magic Forest"],
+        past_arena_night: ["forest", 0, 0, "Halfmoon Magic Forest"], past_guests_floor: ["forest", 0, 0, "Halfmoon Magic Forest"], past_guests_canopy: ["forest", 0, 0, "Halfmoon Magic Forest"],
+        past_lasers: ["forest", 0, 0, "Halfmoon Magic Forest"], past_lasers_floor: ["forest", 0, 0, "Halfmoon Magic Forest"],
+        past_stage_back: ["forest", 0, 0, "Halfmoon Magic Forest"], past_stage_gold: ["forest", 0, 0, "Halfmoon Magic Forest"],
         beach_lounge_day: ["beach", 0, 0, "Harmony Beach Club · Lounge"], beach_night_guests: ["beach", 0, 0, "Harmony Beach Club · Night"],
         beach_pool_moon: ["beach", 250, 388, "Harmony Beach Club · Pool"],
-        beach_day_party: ["beach", 380, 388, "Harmony Beach Club · Beachfront"],
-        beach_dj_live: ["beach", 470, 388, "Harmony Beach Club · DJ Booth"],
+        beach_performers: ["beach", 380, 388, "Harmony Beach Club · Beachfront"], beach_guests_cheer: ["beach", 380, 388, "Harmony Beach Club · Beachfront"],
+        beach_jenga_group: ["beach", 0, 0, "Harmony Beach Club · Beach Games"], beach_jenga_table: ["beach", 0, 0, "Harmony Beach Club · Beach Games"],
+        beach_jenga_duo: ["beach", 0, 0, "Harmony Beach Club · Beach Games"],
+        beach_dj_crowd: ["beach", 470, 388, "Harmony Beach Club · DJ Booth"],
         beach_fire_show: ["beach", 560, 388, "Harmony Beach Club · Beachfront"],
         beach_drone_map: ["beach", 380, 388, "Harmony Beach Club · Ban Tai Bay"]
       };
@@ -2093,12 +2168,12 @@ void main() {
         pop.style.top = Math.max(pad, top) + "px";
       };
       const show = (frame, x, y) => {
-        const img = frame.querySelector("img.photo");
+        const img = frame.querySelector("img.photo[data-on]") || frame.querySelector("img.photo");   // a carousel names the photo on show
         const key = img && (img.getAttribute("src") || "").replace(/^.*\//, "").replace(/\.jpg.*$/, "");
         const s = SPOTS[key];
         if (!s) return hide();
-        if (current !== frame) {
-          current = frame;
+        if (current !== img) {
+          current = img;
           const site = s[0] === "beach" ? "beach" : "forest";
           pop.querySelectorAll(".spot-pin").forEach((g) => g.classList.toggle("on", g.dataset.site === site));
           title.textContent = s[3];
@@ -2127,18 +2202,23 @@ void main() {
 
     const lb = document.getElementById("lightbox");
     const frames = [...document.querySelectorAll(".frame")];
+    const shots = () => frames.flatMap((f) => [...f.querySelectorAll("img")].map((img) => ({ f, img })));   // a carousel frame gives one entry per photo
     let lbIndex = 0, lbFrom = null;
     const lbShow = (i) => {
-      lbIndex = (i + frames.length) % frames.length;
-      const f = frames[lbIndex], img = f.querySelector("img"), cap = f.parentElement.querySelector("figcaption");
+      const all = shots();
+      lbIndex = (i + all.length) % all.length;
+      const f = all[lbIndex].f, img = all[lbIndex].img, cap = f.parentElement.querySelector("figcaption");
       document.getElementById("lbImg").src = img.getAttribute("src");
       document.getElementById("lbImg").alt = img.alt;
       document.getElementById("lbCap").textContent = cap ? cap.innerText.trim() : img.alt;
-      document.getElementById("lbCount").textContent = (lbIndex + 1) + " / " + frames.length;
+      document.getElementById("lbCount").textContent = (lbIndex + 1) + " / " + all.length;
     };
     const lbClose = () => { lb.classList.remove("open"); if (lbFrom) lbFrom.focus({ preventScroll: true }); lbFrom = null; };
     frames.forEach((f, i) => {
-      const open = () => { lbFrom = f; lbShow(i); lb.classList.add("open"); document.getElementById("lbClose").focus(); };
+      const open = () => {
+        const on = f.querySelector("img[data-on]") || f.querySelector("img");   // the photo on show
+        lbFrom = f; lbShow(Math.max(0, shots().findIndex((s) => s.img === on))); lb.classList.add("open"); document.getElementById("lbClose").focus();
+      };
       f.addEventListener("click", open);
       f.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     });
@@ -2290,11 +2370,11 @@ void main() {
     const fig = document.getElementById("heroPhoto"); if (!fig) return;
     const SLIDES = [   // [photo, what it shows, name on the card, number of the translated line under it]
       ["gfloor_lasers", "G-Floor bamboo arch stage with lasers and a full crowd", "G-Floor", 13],
-      ["past_stage_wide", "Main stage and crowd at Halfmoon Magic Forest", "Halfmoon Magic Forest", 0],
+      ["past_arena_night", "The whole Magic Forest arena at night, seen from the back", "Halfmoon Magic Forest", 0],
       ["prime_canopy", "Prime Stage white Star Canopy from above", "Prime Stage", 36],
       ["the_cave", "The Cave underground Magic Forest stage", "The Cave", 0],
-      ["past_canopy", "Full dance floor under the decorated canopy", "Halfmoon Magic Forest", 0],
-      ["beach_day_party", "Day party crowd at Harmony Beach Club", "Harmony Beach Club", 64]
+      ["past_canopy_lasers", "Lasers over a full dance floor under the star canopy", "Halfmoon Magic Forest", 0],
+      ["beach_performers", "Two performers in costume on the beach at Harmony Beach Club", "Harmony Beach Club", 64]
     ];
     const COUNT = SLIDES.length, DELAY = 5000, GAP = 16, RATIO = 1.5, PEEK = 20, STIFFNESS = 150, DAMPING = 24;
     const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
