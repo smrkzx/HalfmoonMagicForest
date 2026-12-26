@@ -778,9 +778,25 @@ body.wide .or-send { letter-spacing: 0; text-transform: none; }
 .signed { margin: 0; font-size: 14.5px; color: var(--fg-2); overflow-wrap: anywhere; }
 .signed b { color: var(--fg); }
 .link-btn { background: none; border: 0; padding: 0 0 0 6px; color: var(--gold-2, #f3d98e); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
-#myReq h4 { margin: 4px 0 8px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-3); }
-#myList { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; }
-#myList li { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; }
-#myList .sw { width: 12px; height: 12px; border-radius: 4px; }
-#myList b { font-weight: 600; color: var(--fg-2); }
-#myList .sw { background: color-mix(in srgb, var(--c) 30%, transparent); border: 1px solid var(--c); }
+.my-req h4 { margin: 4px 0 8px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-3); }
+.my-req ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; }
+.my-req ul li { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; }
+.my-req ul .sw { width: 12px; height: 12px; border-radius: 4px; }
+.my-req ul b { font-weight: 600; color: var(--fg-2); }
+.my-req ul .sw { background: color-mix(in srgb, var(--c) 30%, transparent); border: 1px solid var(--c); }
+
+/* account button and panel in the top bar */
+.header-tools { position: relative; }
+.acct-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--fg); font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: border-color 0.2s, color 0.2s; }
+.acct-btn:hover, .acct-btn[aria-expanded="true"] { border-color: var(--gold); color: var(--gold-2); }
+.acct-btn.in { border-color: var(--gold); }
+.acct-btn.in svg { color: var(--gold-2); }
+.acct-btn span { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+.acct-panel { position: absolute; top: calc(100% + 14px); inset-inline-end: 0; z-index: 60; width: 340px; max-width: calc(100vw - 24px); padding: 18px; border-radius: 16px; border: 1px solid rgba(212, 168, 69, 0.45); background: #101012; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.9); }
+.acct-panel > div { display: grid; gap: 12px; }
+.acct-panel > div[hidden] { display: none; }
+.acct-panel .btn { width: 100%; }
+.acct-panel .link-btn { justify-self: start; padding: 0; }
+.g-btn { min-height: 44px; display: flex; justify-content: center; color-scheme: light; }
+@media (max-width: 760px) { .acct-btn { width: 40px; padding: 0; justify-content: center; } .acct-btn span { display: none; } }
+.header-tools .acct-panel .btn { display: inline-flex; }

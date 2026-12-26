@@ -86,7 +86,7 @@
     <div id="list"></div>
     <section class="card" style="margin-top:28px">
       <h2>Customer accounts · บัญชีลูกค้า (<span id="userCount">0</span>)</h2>
-      <p class="muted">If a customer forgets their password, set a new one here and send it to them. · หากลูกค้าลืมรหัสผ่าน ตั้งรหัสใหม่ที่นี่แล้วส่งให้ลูกค้า</p>
+      <p class="muted">Customers sign in with Google. Block an account to stop it from making requests. · ลูกค้าเข้าสู่ระบบด้วย Google กดบล็อกเพื่อไม่ให้บัญชีนั้นส่งคำขอ</p>
       <div id="users"></div>
     </section>
     <p style="margin-top:24px"><button id="refreshBtn">Refresh · โหลดใหม่</button> <button id="logoutBtn">Sign out · ออกจากระบบ</button></p>
@@ -182,7 +182,6 @@
       row.appendChild(info);
       const acts = el("div", "acts");
       const act = (label, cls, fn) => { const b = el("button", cls, label); b.addEventListener("click", async () => { try { if ((await fn()) !== false) { await load(); $("appMsg").textContent = ""; } } catch (e) { $("appMsg").textContent = e.message === "short_password" ? "The password needs at least 8 characters." : explain(e); } }); acts.appendChild(b); };
-      act("Set new password · ตั้งรหัสใหม่", "", async () => { const p = prompt("New password for " + u.email + " (at least 8 characters):"); if (!p) return false; await call("POST", "/admin/users/" + u.id, { password: p }); alert("Password changed. Send it to the customer. · เปลี่ยนรหัสผ่านแล้ว"); });
       act(u.disabled ? "Unblock · ปลดบล็อก" : "Block · บล็อก", u.disabled ? "" : "del", () => call("POST", "/admin/users/" + u.id, { disabled: !u.disabled }));
       row.appendChild(acts); box.appendChild(row);
     });

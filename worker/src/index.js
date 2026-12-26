@@ -1,7 +1,6 @@
 // Booking API for halfmoonmagicforest.app
 //   GET    /bookings              public: which dates are pending or confirmed (no customer details)
-//   POST   /auth/register         public: create a customer account and sign in
-//   POST   /auth/login            public: sign in
+//   POST   /auth/google           public: sign in with Google (the account is created on first sign-in)
 //   GET    /auth/me               customer: who am I
 //   POST   /auth/logout           customer: sign out
 //   POST   /bookings              customer: ask for a date; it is stored as "pending"
@@ -11,7 +10,7 @@
 //   POST   /admin/bookings/:id    staff: set status to pending | confirmed | rejected
 //   DELETE /admin/bookings/:id    staff: remove a request for good
 //   GET    /admin/users           staff: customer accounts
-//   POST   /admin/users/:id       staff: set a new password and/or block or unblock an account
+//   POST   /admin/users/:id       staff: block or unblock an account
 // Customers send "Authorization: Bearer <session token>"; staff send "Authorization: Bearer <ADMIN_PASSWORD>".
 
 const ORIGINS = ["https://halfmoonmagicforest.app", "https://www.halfmoonmagicforest.app", "http://localhost:4173"];
@@ -20,10 +19,9 @@ const DAY = "([1-9]|[12]\\d|3[01])";
 const DATE_KEY = new RegExp(`^${MON} ${DAY}(–(${MON} )?${DAY})?$`);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STATUSES = ["pending", "confirmed", "rejected"];
-const LIMITS = { book: [5, 3600], login: [10, 900], signup: [5, 3600], admin: [10, 900] };   // per visitor: [how many, within seconds]
+const LIMITS = { book: [5, 3600], login: [20, 900], admin: [10, 900] };   // per visitor: [how many, within seconds]
 const MAX_WEB_PER_DAY = 60;                              // booking requests from all customers together
 const SESSION_DAYS = 30;
-const PBKDF2_ROUNDS = 100000;
 
 const clean = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, max) : "");
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -32,9 +30,34 @@ const random = (bytes) => hex(crypto.getRandomValues(new Uint8Array(bytes)));
 const sha = async (text) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
 const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
-async function hashPassword(password, saltHex) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: unhex(saltHex), iterations: PBKDF2_ROUNDS }, key, 256));
+// ---- Google sign-in: check the ID token Google gave the browser ----
+let googleKeys = null, googleKeysAt = 0;
+async function googleKey(env, kid) {
+  if (env.TEST_GOOGLE_JWKS) return JSON.parse(env.TEST_GOOGLE_JWKS).keys.find((k) => k.kid === kid);   // local tests only
+  if (!googleKeys || Date.now() - googleKeysAt > 3600000 || !googleKeys.find((k) => k.kid === kid)) {
+    const r = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+    if (!r.ok) throw new Error("google certs " + r.status);
+    googleKeys = (await r.json()).keys; googleKeysAt = Date.now();
+  }
+  return googleKeys.find((k) => k.kid === kid);
+}
+const b64url = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function verifyGoogle(env, credential) {
+  const parts = typeof credential === "string" ? credential.split(".") : [];
+  if (parts.length !== 3) return null;
+  let head, claims;
+  try { head = JSON.parse(new TextDecoder().decode(b64url(parts[0]))); claims = JSON.parse(new TextDecoder().decode(b64url(parts[1]))); } catch (e) { return null; }
+  if (head.alg !== "RS256" || !head.kid) return null;
+  const jwk = await googleKey(env, head.kid);
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey("jwk", { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true }, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const good = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64url(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+  const now = Date.now() / 1000;
+  if (!good || claims.aud !== env.GOOGLE_CLIENT_ID || !["accounts.google.com", "https://accounts.google.com"].includes(claims.iss)) return null;
+  if (!(claims.exp > now - 30) || !(claims.iat < now + 300)) return null;
+  if (claims.email_verified !== true && claims.email_verified !== "true") return null;
+  if (!EMAIL.test(claims.email || "")) return null;
+  return { email: String(claims.email).toLowerCase().slice(0, 160), name: clean(claims.name || "", 120) };
 }
 
 function cors(req) {
@@ -136,24 +159,17 @@ export default {
         return json(req, { dates: await publicDates(env) }, 200, { "Cache-Control": "public, max-age=20" });
 
       // ---- customer accounts ----
-      if (path === "/auth/register" && req.method === "POST") {
-        const email = clean(body.email, 160).toLowerCase(), password = typeof body.password === "string" ? body.password : "";
-        if (!EMAIL.test(email)) return json(req, { error: "bad_email" }, 400);
-        if (password.length < 8 || password.length > 200) return json(req, { error: "short_password" }, 400);
-        if (await limited(env, "signup", ip)) return json(req, { error: "too_many" }, 429);
-        if (await env.DB.prepare("SELECT 1 FROM users WHERE email = ?").bind(email).first()) return json(req, { error: "email_taken" }, 409);
-        await hit(env, "signup", ip);
-        const salt = random(16);
-        const r = await env.DB.prepare("INSERT INTO users (email, name, pass_hash, salt, created_at) VALUES (?, ?, ?, ?, ?)")
-          .bind(email, clean(body.name, 120), await hashPassword(password, salt), salt, new Date().toISOString()).run();
-        return json(req, { token: await openSession(env, r.meta.last_row_id), user: { email, name: clean(body.name, 120) } }, 201);
-      }
-      if (path === "/auth/login" && req.method === "POST") {
-        const email = clean(body.email, 160).toLowerCase(), password = typeof body.password === "string" ? body.password.slice(0, 200) : "";
+      if (path === "/auth/google" && req.method === "POST") {
+        if (!env.GOOGLE_CLIENT_ID) return json(req, { error: "not_configured" }, 503);
         if (await limited(env, "login", ip)) return json(req, { error: "too_many" }, 429);
-        const u = await env.DB.prepare("SELECT id, email, name, pass_hash, salt, disabled FROM users WHERE email = ?").bind(email).first();
-        const good = same(await hashPassword(password, u ? u.salt : "00000000000000000000000000000000"), u ? u.pass_hash : "x".repeat(64));
-        if (!u || !good) { await hit(env, "login", ip); return json(req, { error: "bad_login" }, 401); }
+        await hit(env, "login", ip);
+        const g = await verifyGoogle(env, body.credential);
+        if (!g) return json(req, { error: "bad_login" }, 401);
+        let u = await env.DB.prepare("SELECT id, email, name, disabled FROM users WHERE email = ?").bind(g.email).first();
+        if (!u) {
+          const r = await env.DB.prepare("INSERT INTO users (email, name, pass_hash, salt, created_at) VALUES (?, ?, '', '', ?)").bind(g.email, g.name, new Date().toISOString()).run();
+          u = { id: r.meta.last_row_id, email: g.email, name: g.name, disabled: 0 };
+        }
         if (u.disabled) return json(req, { error: "blocked" }, 403);
         return json(req, { token: await openSession(env, u.id), user: { email: u.email, name: u.name } });
       }
@@ -227,14 +243,6 @@ export default {
         if (um && req.method === "POST") {
           const id = +um[1];
           if (!(await env.DB.prepare("SELECT 1 FROM users WHERE id = ?").bind(id).first())) return json(req, { error: "not_found" }, 404);
-          if (typeof body.password === "string") {
-            if (body.password.length < 8 || body.password.length > 200) return json(req, { error: "short_password" }, 400);
-            const salt = random(16);
-            await env.DB.batch([
-              env.DB.prepare("UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?").bind(await hashPassword(body.password, salt), salt, id),
-              env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id)
-            ]);
-          }
           if (typeof body.disabled === "boolean") {
             await env.DB.batch([
               env.DB.prepare("UPDATE users SET disabled = ? WHERE id = ?").bind(body.disabled ? 1 : 0, id),

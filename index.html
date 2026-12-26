@@ -56,6 +56,23 @@
           <option value="he" lang="he">עברית</option>
         </select>
       </label>
+      <button type="button" class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false" aria-controls="acctPanel">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.500 8 6.500"/></svg>
+        <span id="acctLabel" data-book="signIn">Sign in</span>
+      </button>
+      <div class="acct-panel" id="acctPanel" hidden>
+        <div id="acctOut">
+          <p class="book-lead" data-book="needAccount">Sign in with Google to request a date. Enquiries by WhatsApp or email need no account.</p>
+          <div class="g-btn"></div>
+          <p class="book-msg err auth-msg" role="status" aria-live="polite"></p>
+        </div>
+        <div id="acctIn" hidden>
+          <p class="signed"><span data-book="signedInAs">Signed in as</span> <b class="auth-who"></b></p>
+          <div class="my-req" hidden><h4 data-book="yourRequests">Your requests</h4><ul></ul></div>
+          <a class="btn btn-gold" href="#enquire" data-book="btn">Request this date</a>
+          <button type="button" class="link-btn sign-out" data-book="signOut">Sign out</button>
+        </div>
+      </div>
       <a class="btn btn-gold btn-sm" href="#enquire"><span class="t-en" data-i="7">Enquire</span><span class="t-th">สอบถาม</span></a>
       <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span></button>
     </div>
@@ -563,24 +580,17 @@
         <div class="email-preview" id="emailPreview"></div>
         <div class="book-box">
           <div id="authBox">
-            <p class="book-lead" data-book="needAccount">Sign in or create a free account to request a date. Enquiries by WhatsApp or email need no account.</p>
-            <div class="auth-tabs" role="tablist">
-              <button type="button" class="auth-tab active" role="tab" data-mode="login" data-book="signIn">Sign in</button>
-              <button type="button" class="auth-tab" role="tab" data-mode="register" data-book="createAccount">Create account</button>
-            </div>
-            <div class="field"><label for="authEmail" data-book="email">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@company.com"></div>
-            <div class="field"><label for="authPw" data-book="password">Password</label><input id="authPw" type="password" autocomplete="current-password"><small id="authHint" data-book="passwordHint" hidden>At least 8 characters</small></div>
-            <button type="button" class="btn btn-gold" id="authBtn" data-book="signIn">Sign in</button>
-            <p class="book-msg" id="authMsg" role="status" aria-live="polite"></p>
-            <p class="book-note" data-book="forgot">Forgot your password? Message us on WhatsApp and we will reset it.</p>
+            <p class="book-lead" data-book="needAccount">Sign in with Google to request a date. Enquiries by WhatsApp or email need no account.</p>
+            <div class="g-btn"></div>
+            <p class="book-msg err auth-msg" role="status" aria-live="polite"></p>
           </div>
           <div id="bookForm" hidden>
-            <p class="signed"><span data-book="signedInAs">Signed in as</span> <b id="authWho"></b> <button type="button" class="link-btn" id="signOutBtn" data-book="signOut">Sign out</button></p>
+            <p class="signed"><span data-book="signedInAs">Signed in as</span> <b class="auth-who"></b> <button type="button" class="link-btn sign-out" data-book="signOut">Sign out</button></p>
             <div class="field"><label for="inqContact" data-book="waOptional">WhatsApp number (optional)</label><input id="inqContact" type="text" autocomplete="tel" placeholder="+66 81 234 5678"></div>
             <input id="inqWebsite" class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
             <button type="button" class="btn btn-gold" id="bookBtn" data-book="btn">Request this date</button>
             <p class="book-msg" id="bookMsg" role="status" aria-live="polite"></p>
-            <div id="myReq" hidden><h4 data-book="yourRequests">Your requests</h4><ul id="myList"></ul></div>
+            <div class="my-req" hidden><h4 data-book="yourRequests">Your requests</h4><ul></ul></div>
             <p class="book-note" data-book="note">No payment is taken on this website.</p>
           </div>
         </div>
@@ -690,6 +700,7 @@
       <div class="foot-links">
         <span class="offline-chip" id="offlineChip"><span class="t-en" data-i="182">Saved for offline reading</span><span class="t-th">บันทึกไว้อ่านออฟไลน์แล้ว</span></span>
         <button id="printBtn"><span class="t-en" data-i="183">Print / save as PDF</span><span class="t-th">พิมพ์ / บันทึกเป็น PDF</span></button>
+        <a href="privacy.html"><span class="t-en">Privacy</span><span class="t-th">ความเป็นส่วนตัว</span></a>
         <a href="#top"><span class="t-en" data-i="184">Back to top</span><span class="t-th">กลับขึ้นด้านบน</span></a>
       </div>
     </div>

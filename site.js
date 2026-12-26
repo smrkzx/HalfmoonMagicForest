@@ -149,6 +149,7 @@
     updateEmailPreview();
     applyBookText();
     loadMine();
+    drawGoogle();
   }
 
   const typeLabel = (type) => (pack ? pack.types[type] : TYPE_LABELS[type][lang]);
@@ -209,14 +210,15 @@
   async function loadBookings() {
     try { const r = await fetch(API + "/bookings"); if (!r.ok) throw 0; setBookings((await r.json()).dates, true); } catch (e) {}
   }
-  const BOOK_TEXT = { en: {"contactLabel":"Your email or WhatsApp number","btn":"Request this date","sending":"Sending…","ok":"Request received. The date now shows as booked, unconfirmed, until our team confirms it with you.","okNoDate":"Request received. Our team will contact you to confirm the date.","needName":"Please enter your name or company.","needContact":"Please enter an email or WhatsApp number so we can reply.","needDate":"Please choose a date first.","taken":"This date already has a confirmed booking. Please choose another date.","tooMany":"Too many requests just now. Please try again later, or send your message directly.","fail":"We could not save your request. Please send your message by WhatsApp or email instead.","note":"No payment is taken on this website.","orSend":"Or send your message directly","needAccount":"Sign in or create a free account to request a date. Enquiries by WhatsApp or email need no account.","signIn":"Sign in","createAccount":"Create account","email":"Email","password":"Password","passwordHint":"At least 8 characters","signedInAs":"Signed in as","signOut":"Sign out","badLogin":"Wrong email or password.","emailTaken":"This email already has an account. Please sign in.","badEmail":"Please enter a valid email address.","shortPw":"The password needs at least 8 characters.","waOptional":"WhatsApp number (optional)","yourRequests":"Your requests","forgot":"Forgot your password? Message us on WhatsApp and we will reset it.","blocked":"This account has been blocked. Please contact us."}, th: {"contactLabel":"อีเมลหรือเบอร์ WhatsApp ของคุณ","btn":"ขอจองวันนี้","sending":"กำลังส่ง…","ok":"ได้รับคำขอแล้ว วันที่นี้จะแสดงเป็น “จองแล้ว · รอยืนยัน” จนกว่าทีมงานจะยืนยันกับคุณ","okNoDate":"ได้รับคำขอแล้ว ทีมงานจะติดต่อคุณเพื่อยืนยันวันที่","needName":"กรุณากรอกชื่อหรือบริษัทของคุณ","needContact":"กรุณากรอกอีเมลหรือเบอร์ WhatsApp เพื่อให้เราติดต่อกลับได้","needDate":"กรุณาเลือกวันที่ก่อน","taken":"วันที่นี้มีการจองที่ยืนยันแล้ว กรุณาเลือกวันอื่น","tooMany":"มีคำขอมากเกินไปในขณะนี้ กรุณาลองใหม่ภายหลัง หรือส่งข้อความถึงเราโดยตรง","fail":"ไม่สามารถบันทึกคำขอได้ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลแทน","note":"เว็บไซต์นี้ไม่มีการเรียกเก็บเงิน","orSend":"หรือส่งข้อความถึงเราโดยตรง","needAccount":"เข้าสู่ระบบหรือสร้างบัญชีฟรีเพื่อขอจองวันที่ การสอบถามทาง WhatsApp หรืออีเมลไม่ต้องมีบัญชี","signIn":"เข้าสู่ระบบ","createAccount":"สร้างบัญชี","email":"อีเมล","password":"รหัสผ่าน","passwordHint":"อย่างน้อย 8 ตัวอักษร","signedInAs":"เข้าสู่ระบบในชื่อ","signOut":"ออกจากระบบ","badLogin":"อีเมลหรือรหัสผ่านไม่ถูกต้อง","emailTaken":"อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบ","badEmail":"กรุณากรอกอีเมลที่ถูกต้อง","shortPw":"รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร","waOptional":"เบอร์ WhatsApp (ไม่บังคับ)","yourRequests":"คำขอของคุณ","forgot":"ลืมรหัสผ่าน? ส่งข้อความหาเราทาง WhatsApp แล้วเราจะรีเซ็ตให้","blocked":"บัญชีนี้ถูกระงับ กรุณาติดต่อเรา"} };
+  const BOOK_TEXT = { en: {"btn":"Request this date","sending":"Sending…","ok":"Request received. The date now shows as booked, unconfirmed, until our team confirms it with you.","okNoDate":"Request received. Our team will contact you to confirm the date.","needName":"Please enter your name or company.","needDate":"Please choose a date first.","taken":"This date already has a confirmed booking. Please choose another date.","tooMany":"Too many requests just now. Please try again later, or send your message directly.","fail":"We could not save your request. Please send your message by WhatsApp or email instead.","note":"No payment is taken on this website.","orSend":"Or send your message directly","needAccount":"Sign in with Google to request a date. Enquiries by WhatsApp or email need no account.","signIn":"Sign in","signedInAs":"Signed in as","signOut":"Sign out","waOptional":"WhatsApp number (optional)","yourRequests":"Your requests","blocked":"This account has been blocked. Please contact us.","signInFail":"Sign-in did not work. Please try again."}, th: {"btn":"ขอจองวันนี้","sending":"กำลังส่ง…","ok":"ได้รับคำขอแล้ว วันที่นี้จะแสดงเป็น “จองแล้ว · รอยืนยัน” จนกว่าทีมงานจะยืนยันกับคุณ","okNoDate":"ได้รับคำขอแล้ว ทีมงานจะติดต่อคุณเพื่อยืนยันวันที่","needName":"กรุณากรอกชื่อหรือบริษัทของคุณ","needDate":"กรุณาเลือกวันที่ก่อน","taken":"วันที่นี้มีการจองที่ยืนยันแล้ว กรุณาเลือกวันอื่น","tooMany":"มีคำขอมากเกินไปในขณะนี้ กรุณาลองใหม่ภายหลัง หรือส่งข้อความถึงเราโดยตรง","fail":"ไม่สามารถบันทึกคำขอได้ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลแทน","note":"เว็บไซต์นี้ไม่มีการเรียกเก็บเงิน","orSend":"หรือส่งข้อความถึงเราโดยตรง","needAccount":"เข้าสู่ระบบด้วย Google เพื่อขอจองวันที่ การสอบถามทาง WhatsApp หรืออีเมลไม่ต้องมีบัญชี","signIn":"เข้าสู่ระบบ","signedInAs":"เข้าสู่ระบบในชื่อ","signOut":"ออกจากระบบ","waOptional":"เบอร์ WhatsApp (ไม่บังคับ)","yourRequests":"คำขอของคุณ","blocked":"บัญชีนี้ถูกระงับ กรุณาติดต่อเรา","signInFail":"เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"} };
   const bookText = (k) => (pack && pack.misc.book && pack.misc.book[k]) || BOOK_TEXT[base()][k];
   function applyBookText() {
     document.querySelectorAll("[data-book]").forEach((el) => { el.textContent = bookText(el.dataset.book); });
-    ["bookMsg", "authMsg"].forEach((id) => { const msg = document.getElementById(id); if (msg && msg.dataset.key) msg.textContent = bookText(msg.dataset.key); });
+    document.querySelectorAll(".book-msg").forEach((msg) => { if (msg.dataset.key) msg.textContent = bookText(msg.dataset.key); });
   }
-  // ---- customer account: only signed-in customers can request a date ----
-  let account = null, authMode = "login";
+  // ---- customer account: sign in with Google; only signed-in customers can request a date ----
+  const GOOGLE_CLIENT_ID = "76748494467-ense490tb8ropp4s1c20s1ckf0fqisul.apps.googleusercontent.com";   // the public "Client ID" of the Google sign-in set up for this site
+  let account = null, googleState = "";   // "", "loading", "ready"
   const token = () => { try { return localStorage.getItem("hmf-token") || ""; } catch (e) { return ""; } };
   const setToken = (t) => { try { if (t) localStorage.setItem("hmf-token", t); else localStorage.removeItem("hmf-token"); } catch (e) {} };
   async function api(method, path, body) {
@@ -227,53 +229,85 @@
     return { ok: r.ok, status: r.status, data };
   }
   const say = (id, key, ok) => { const msg = document.getElementById(id); msg.dataset.key = key || ""; msg.textContent = key ? bookText(key) : ""; msg.className = "book-msg " + (ok ? "ok" : "err"); };
-  const ERR = { taken: "taken", too_many: "tooMany", need_name: "needName", need_date: "needDate", bad_login: "badLogin", email_taken: "emailTaken", bad_email: "badEmail", short_password: "shortPw", blocked: "blocked" };
+  const sayAuth = (key) => document.querySelectorAll(".auth-msg").forEach((msg) => { msg.dataset.key = key || ""; msg.textContent = key ? bookText(key) : ""; });
+  const ERR = { taken: "taken", too_many: "tooMany", need_name: "needName", need_date: "needDate", blocked: "blocked" };
+  function drawGoogle() {
+    if (googleState !== "ready" || account) return;
+    document.querySelectorAll(".g-btn").forEach((box) => {
+      if (!box.offsetParent) return;   // not on screen yet (closed panel)
+      box.textContent = "";
+      window.google.accounts.id.renderButton(box, { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", locale: lang, width: Math.max(200, Math.min(320, box.clientWidth)) });
+    });
+  }
+  function loadGoogle() {
+    if (googleState || !GOOGLE_CLIENT_ID) { drawGoogle(); return; }
+    googleState = "loading";
+    const s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onload = () => { window.google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle }); googleState = "ready"; drawGoogle(); };
+    s.onerror = () => { googleState = ""; sayAuth("signInFail"); };
+    document.head.appendChild(s);
+  }
+  async function onGoogle(resp) {
+    try {
+      const r = await api("POST", "/auth/google", { credential: resp.credential });
+      if (r.ok) { setToken(r.data.token); account = r.data.user; sayAuth(""); say("bookMsg", ""); renderAccount(); loadMine(); }
+      else sayAuth(ERR[r.data.error] || "signInFail");
+    } catch (e) { sayAuth("signInFail"); }
+  }
   function renderAccount() {
     document.getElementById("authBox").hidden = !!account;
     document.getElementById("bookForm").hidden = !account;
-    document.getElementById("authWho").textContent = account ? account.email : "";
-    document.querySelectorAll(".auth-tab").forEach((b) => { b.classList.toggle("active", b.dataset.mode === authMode); b.setAttribute("aria-selected", b.dataset.mode === authMode); });
-    document.getElementById("authBtn").dataset.book = authMode === "login" ? "signIn" : "createAccount";
-    document.getElementById("authHint").hidden = authMode === "login";
-    document.getElementById("authPw").autocomplete = authMode === "login" ? "current-password" : "new-password";
+    document.getElementById("acctOut").hidden = !!account;
+    document.getElementById("acctIn").hidden = !account;
+    document.querySelectorAll(".auth-who").forEach((el) => { el.textContent = account ? account.email : ""; });
+    const btn = document.getElementById("acctBtn"), label = document.getElementById("acctLabel");
+    btn.classList.toggle("in", !!account);
+    if (account) { delete label.dataset.book; label.textContent = account.name || account.email.split("@")[0]; } else label.dataset.book = "signIn";
     applyBookText();
+    drawGoogle();
   }
   async function loadMine() {
-    const box = document.getElementById("myReq"), list = document.getElementById("myList");
-    if (!account) { box.hidden = true; return; }
+    const boxes = document.querySelectorAll(".my-req");
+    if (!account) { boxes.forEach((b) => { b.hidden = true; }); return; }
     try {
       const r = await api("GET", "/my/bookings");
       if (!r.ok) return;
-      list.textContent = "";
-      r.data.bookings.forEach((b) => {
-        const li = document.createElement("li"), i = document.createElement("i"), s = document.createElement("span"), st = document.createElement("b");
-        i.className = "sw st-" + (b.status === "rejected" ? "available" : b.status);
-        s.textContent = (b.date_key ? b.date_key + ", 2027" : b.date_text) + " · " + b.zone;
-        st.textContent = b.status === "rejected" ? "—" : calText(b.status);
-        li.append(i, s, st); list.appendChild(li);
+      boxes.forEach((box) => {
+        const list = box.querySelector("ul"); list.textContent = "";
+        r.data.bookings.forEach((b) => {
+          const li = document.createElement("li"), i = document.createElement("i"), s = document.createElement("span"), st = document.createElement("b");
+          i.className = "sw st-" + (b.status === "rejected" ? "available" : b.status);
+          s.textContent = (b.date_key ? b.date_key + ", 2027" : b.date_text) + " · " + b.zone;
+          st.textContent = b.status === "rejected" ? "—" : calText(b.status);
+          li.append(i, s, st); list.appendChild(li);
+        });
+        box.hidden = !r.data.bookings.length;
       });
-      box.hidden = !r.data.bookings.length;
     } catch (e) {}
   }
   async function restoreAccount() {
     if (token()) { try { const r = await api("GET", "/auth/me"); if (r.ok) account = r.data.user; else if (r.status === 401 || r.status === 403) setToken(""); } catch (e) {} }
     renderAccount(); loadMine();
   }
-  async function submitAuth() {
-    const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPw").value, btn = document.getElementById("authBtn");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("authMsg", "badEmail"); document.getElementById("authEmail").focus(); return; }
-    if (authMode === "register" && password.length < 8) { say("authMsg", "shortPw"); document.getElementById("authPw").focus(); return; }
-    btn.disabled = true;
-    try {
-      const r = await api("POST", authMode === "login" ? "/auth/login" : "/auth/register", { email, password, name: document.getElementById("inqName").value.trim() });
-      if (r.ok) { setToken(r.data.token); account = r.data.user; document.getElementById("authPw").value = ""; say("authMsg", ""); say("bookMsg", ""); renderAccount(); loadMine(); }
-      else say("authMsg", ERR[r.data.error] || "fail");
-    } catch (e) { say("authMsg", "fail"); }
-    btn.disabled = false;
-  }
   async function signOut() {
     try { await api("POST", "/auth/logout", {}); } catch (e) {}
+    if (googleState === "ready") window.google.accounts.id.disableAutoSelect();
     setToken(""); account = null; say("bookMsg", ""); renderAccount(); loadMine();
+  }
+  function setupAccountUi() {
+    const btn = document.getElementById("acctBtn"), panel = document.getElementById("acctPanel");
+    const open = (on) => { panel.hidden = !on; btn.setAttribute("aria-expanded", on); if (on) loadGoogle(); };
+    btn.addEventListener("click", () => open(panel.hidden));
+    document.addEventListener("click", (e) => { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) open(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { open(false); btn.focus(); } });
+    panel.querySelector("a").addEventListener("click", () => open(false));
+    document.querySelectorAll(".sign-out").forEach((b) => b.addEventListener("click", signOut));
+    // the Google script is fetched only when a visitor gets near the booking box or opens the account panel
+    const enquire = document.getElementById("enquire");
+    if ("IntersectionObserver" in window) new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); loadGoogle(); } }, { rootMargin: "600px" }).observe(enquire);
+    else loadGoogle();
+    restoreAccount();
   }
   async function sendBooking() {
     const val = (id) => document.getElementById(id).value.trim();
@@ -492,11 +526,7 @@
     setInterval(() => { if (!document.hidden) loadBookings(); }, 60000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) loadBookings(); });
     document.getElementById("bookBtn").addEventListener("click", sendBooking);
-    document.getElementById("authBtn").addEventListener("click", submitAuth);
-    document.getElementById("authPw").addEventListener("keydown", (e) => { if (e.key === "Enter") submitAuth(); });
-    document.getElementById("signOutBtn").addEventListener("click", signOut);
-    document.querySelectorAll(".auth-tab").forEach((b) => b.addEventListener("click", () => { authMode = b.dataset.mode; say("authMsg", ""); renderAccount(); }));
-    restoreAccount();
+    setupAccountUi();
     document.getElementById("langSelect").addEventListener("change", (e) => setLang(e.target.value, true));
 
     // Small-screen menu
