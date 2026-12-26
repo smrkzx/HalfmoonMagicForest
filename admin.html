@@ -60,6 +60,7 @@
       <button class="gold" type="submit">Sign in · เข้าสู่ระบบ</button>
     </form>
     <p class="msg" id="loginMsg"></p>
+    <p class="muted">Admins without the password: sign in with Google on <a href="./">the website</a> first, then open this page again. · ผู้ดูแลที่ไม่มีรหัสผ่าน: เข้าสู่ระบบด้วย Google ที่<a href="./">หน้าเว็บไซต์</a>ก่อน แล้วเปิดหน้านี้อีกครั้ง</p>
   </section>
 
   <div id="app" hidden>
@@ -101,8 +102,10 @@
   const LABEL = { pending: "Unconfirmed · รอยืนยัน", confirmed: "Confirmed · ยืนยันแล้ว", rejected: "Rejected · ปฏิเสธ", all: "All · ทั้งหมด" };
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // staff are the owner (staff password) or a customer account the owner made an admin (its Google sign-in on the main site)
+  const siteToken = () => { try { return localStorage.getItem("hmf-token") || ""; } catch (e) { return ""; } };
   let pw = sessionStorage.getItem("hmf-admin") || "";
-  let rows = [], users = [], tab = "pending";
+  let rows = [], users = [], tab = "pending", owner = false;
 
   async function call(method, path, body) {
     const r = await fetch(API + path, { method, headers: { "Content-Type": "application/json", Authorization: "Bearer " + pw }, body: body ? JSON.stringify(body) : undefined });
@@ -115,7 +118,7 @@
   async function load() {
     const data = await call("GET", "/admin/bookings");
     rows = data.bookings;
-    users = (await call("GET", "/admin/users")).users;
+    const ud = await call("GET", "/admin/users"); users = ud.users; owner = !!ud.owner;
     $("loginBox").hidden = true; $("app").hidden = false;
     render();
   }
@@ -178,10 +181,12 @@
       const row = el("div", "user" + (u.disabled ? " off" : ""));
       const info = el("div");
       info.appendChild(el("b", "", u.email));
-      info.appendChild(el("span", "muted", " " + [u.name, u.requests + " request(s)", "joined " + new Date(u.created_at).toLocaleDateString(), u.disabled ? "BLOCKED" : ""].filter(Boolean).join(" · ")));
+      info.appendChild(el("span", "muted", " " + [u.name, u.company, u.phone, u.country, u.requests + " request(s)", "joined " + new Date(u.created_at).toLocaleDateString(), u.role === "admin" ? "ADMIN · ผู้ดูแล" : "", u.disabled ? "BLOCKED" : ""].filter(Boolean).join(" · ")));
+      if (u.about) info.appendChild(el("div", "muted", u.about));
       row.appendChild(info);
       const acts = el("div", "acts");
       const act = (label, cls, fn) => { const b = el("button", cls, label); b.addEventListener("click", async () => { try { if ((await fn()) !== false) { await load(); $("appMsg").textContent = ""; } } catch (e) { $("appMsg").textContent = e.message === "short_password" ? "The password needs at least 8 characters." : explain(e); } }); acts.appendChild(b); };
+      if (owner) act(u.role === "admin" ? "Remove admin · ถอดผู้ดูแล" : "Make admin · ตั้งเป็นผู้ดูแล", u.role === "admin" ? "del" : "", () => (u.role === "admin" || confirm("Make " + u.email + " an admin? They will be able to see and manage every booking and customer.\n\nตั้ง " + u.email + " เป็นผู้ดูแลหรือไม่? ผู้ดูแลจะเห็นและจัดการการจองและลูกค้าทั้งหมดได้")) ? call("POST", "/admin/users/" + u.id, { role: u.role === "admin" ? "" : "admin" }) : false);
       act(u.disabled ? "Unblock · ปลดบล็อก" : "Block · บล็อก", u.disabled ? "" : "del", () => call("POST", "/admin/users/" + u.id, { disabled: !u.disabled }));
       row.appendChild(acts); box.appendChild(row);
     });
@@ -193,7 +198,7 @@
     try { await load(); sessionStorage.setItem("hmf-admin", pw); $("pw").value = ""; }
     catch (err) { pw = ""; $("loginMsg").textContent = explain(err); }
   });
-  $("logoutBtn").addEventListener("click", () => { sessionStorage.removeItem("hmf-admin"); location.reload(); });
+  $("logoutBtn").addEventListener("click", () => { sessionStorage.removeItem("hmf-admin"); if (viaAccount) location.href = "./"; else location.reload(); });
   $("refreshBtn").addEventListener("click", () => load().catch((e) => { $("appMsg").textContent = explain(e); }));
 
   MON.forEach((m, i) => { const o = el("option", "", m); o.value = i; $("aMon").appendChild(o); });
@@ -209,7 +214,11 @@
     } catch (err) { $("appMsg").textContent = explain(err); }
   });
 
-  if (pw) load().catch(() => { pw = ""; sessionStorage.removeItem("hmf-admin"); });
+  let viaAccount = false;
+  (async () => {
+    if (pw) { try { await load(); return; } catch (e) { pw = ""; sessionStorage.removeItem("hmf-admin"); } }
+    if (siteToken()) { pw = siteToken(); try { await load(); viaAccount = true; } catch (e) { pw = ""; } }   // an admin account signed in on the main site
+  })();
 })();
 </script>
 </body>

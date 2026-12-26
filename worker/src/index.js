@@ -1,17 +1,23 @@
 // Booking API for halfmoonmagicforest.app
 //   GET    /bookings              public: which dates are pending or confirmed (no customer details)
 //   POST   /auth/google           public: sign in with Google (the account is created on first sign-in)
-//   GET    /auth/me               customer: who am I
+//   GET    /auth/me               customer: who am I, with my profile
+//   POST   /auth/me               customer: save my profile (name, company, phone, country, about, photo)
+//   DELETE /auth/me               customer: delete my account
 //   POST   /auth/logout           customer: sign out
+//   POST   /auth/logout-all       customer: sign out on every device
 //   POST   /bookings              customer: ask for a date; it is stored as "pending"
 //   GET    /my/bookings           customer: my own requests and their status
+//   DELETE /my/bookings/:id       customer: cancel a request of mine that is still unconfirmed
 //   GET    /admin/bookings        staff: every request with its details
 //   POST   /admin/bookings        staff: add a booking by hand (phone, WhatsApp, walk-in)
 //   POST   /admin/bookings/:id    staff: set status to pending | confirmed | rejected
 //   DELETE /admin/bookings/:id    staff: remove a request for good
 //   GET    /admin/users           staff: customer accounts
-//   POST   /admin/users/:id       staff: block or unblock an account
-// Customers send "Authorization: Bearer <session token>"; staff send "Authorization: Bearer <ADMIN_PASSWORD>".
+//   POST   /admin/users/:id       staff: block or unblock an account; owner only: make it an admin or take that away
+// Customers send "Authorization: Bearer <session token>".
+// Staff are either the owner, who sends "Authorization: Bearer <ADMIN_PASSWORD>", or a signed-in customer account
+// that the owner has made an admin (role = 'admin'). Only the owner can hand out or remove the admin role.
 
 const ORIGINS = ["https://halfmoonmagicforest.app", "https://www.halfmoonmagicforest.app", "http://localhost:4173"];
 const MON = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)";
@@ -19,9 +25,14 @@ const DAY = "([1-9]|[12]\\d|3[01])";
 const DATE_KEY = new RegExp(`^${MON} ${DAY}(–(${MON} )?${DAY})?$`);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STATUSES = ["pending", "confirmed", "rejected"];
-const LIMITS = { book: [5, 3600], login: [20, 900], admin: [10, 900] };   // per visitor: [how many, within seconds]
+const LIMITS = { book: [5, 3600], login: [20, 900], admin: [10, 900], profile: [30, 3600] };   // per visitor: [how many, within seconds]
 const MAX_WEB_PER_DAY = 60;                              // booking requests from all customers together
 const SESSION_DAYS = 30;
+const PHOTO = /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/;   // a small picture the browser has already shrunk
+const PHOTO_MAX = 90000;
+const GOOGLE_PHOTO = /^https:\/\/lh\d\.googleusercontent\.com\/[\w\-\/=.]+$/;
+const USER_COLS = "u.id, u.email, u.name, u.disabled, u.role, u.phone, u.company, u.country, u.about, u.photo, u.created_at";
+const profileOf = (u) => ({ email: u.email, name: u.name, phone: u.phone || "", company: u.company || "", country: u.country || "", about: u.about || "", photo: u.photo || "", since: u.created_at || "", admin: u.role === "admin" });
 
 const clean = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, max) : "");
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -57,7 +68,8 @@ async function verifyGoogle(env, credential) {
   if (!(claims.exp > now - 30) || !(claims.iat < now + 300)) return null;
   if (claims.email_verified !== true && claims.email_verified !== "true") return null;
   if (!EMAIL.test(claims.email || "")) return null;
-  return { email: String(claims.email).toLowerCase().slice(0, 160), name: clean(claims.name || "", 120) };
+  const picture = typeof claims.picture === "string" && claims.picture.length < 400 && GOOGLE_PHOTO.test(claims.picture) ? claims.picture : "";
+  return { email: String(claims.email).toLowerCase().slice(0, 160), name: clean(claims.name || "", 120), picture };
 }
 
 function cors(req) {
@@ -89,16 +101,19 @@ async function hit(env, kind, who) {
 
 const bearer = (req) => (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
 
-async function isStaff(req, env) {
-  if (!env.ADMIN_PASSWORD) return false;
+// "owner" for the staff password, "admin" for an account the owner made an admin, otherwise ""
+async function staffOf(req, env) {
+  if (!env.ADMIN_PASSWORD) return "";
   const [a, b] = await Promise.all([sha("pw:" + bearer(req)), sha("pw:" + env.ADMIN_PASSWORD)]);
-  return same(a, b);
+  if (same(a, b)) return "owner";
+  const me = await customerOf(req, env);
+  return me && !me.disabled && me.role === "admin" ? "admin" : "";
 }
 
 async function customerOf(req, env) {
   const token = bearer(req);
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
-  return await env.DB.prepare("SELECT u.id, u.email, u.name, u.disabled FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?")
+  return await env.DB.prepare("SELECT " + USER_COLS + " FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?")
     .bind(await sha("s:" + token), Date.now()).first();
 }
 async function openSession(env, userId) {
@@ -165,33 +180,66 @@ export default {
         await hit(env, "login", ip);
         const g = await verifyGoogle(env, body.credential);
         if (!g) return json(req, { error: "bad_login" }, 401);
-        let u = await env.DB.prepare("SELECT id, email, name, disabled FROM users WHERE email = ?").bind(g.email).first();
+        let u = await env.DB.prepare("SELECT " + USER_COLS + " FROM users u WHERE u.email = ?").bind(g.email).first();
         if (!u) {
-          const r = await env.DB.prepare("INSERT INTO users (email, name, pass_hash, salt, created_at) VALUES (?, ?, '', '', ?)").bind(g.email, g.name, new Date().toISOString()).run();
-          u = { id: r.meta.last_row_id, email: g.email, name: g.name, disabled: 0 };
+          const at = new Date().toISOString();
+          const r = await env.DB.prepare("INSERT INTO users (email, name, pass_hash, salt, created_at, photo) VALUES (?, ?, '', '', ?, ?)").bind(g.email, g.name, at, g.picture).run();
+          u = { id: r.meta.last_row_id, email: g.email, name: g.name, disabled: 0, photo: g.picture, created_at: at };
         }
         if (u.disabled) return json(req, { error: "blocked" }, 403);
-        return json(req, { token: await openSession(env, u.id), user: { email: u.email, name: u.name } });
+        return json(req, { token: await openSession(env, u.id), user: profileOf(u) });
       }
-      if (path === "/auth/me" || path === "/auth/logout" || path === "/my/bookings" || (path === "/bookings" && req.method === "POST")) {
+      if (path === "/auth/me" || path === "/auth/logout" || path === "/auth/logout-all" || path.startsWith("/my/bookings") || (path === "/bookings" && req.method === "POST")) {
         const me = await customerOf(req, env);
         if (!me) return json(req, { error: "need_login" }, 401);
         if (me.disabled) return json(req, { error: "blocked" }, 403);
 
-        if (path === "/auth/me" && req.method === "GET") return json(req, { user: { email: me.email, name: me.name } });
+        if (path === "/auth/me" && req.method === "GET") return json(req, { user: profileOf(me) });
+        if (path === "/auth/me" && req.method === "POST") {
+          if (await limited(env, "profile", "u" + me.id)) return json(req, { error: "too_many" }, 429);
+          await hit(env, "profile", "u" + me.id);
+          let photo = me.photo || "";
+          if (body.photo === "") photo = "";
+          else if (typeof body.photo === "string" && body.photo !== me.photo) {
+            if (body.photo.length > PHOTO_MAX || !PHOTO.test(body.photo)) return json(req, { error: "bad_photo" }, 400);
+            photo = body.photo;
+          }
+          const p = { name: clean(body.name, 120), phone: clean(body.phone, 40), company: clean(body.company, 120), country: clean(body.country, 80), about: clean(body.about, 1000) };
+          await env.DB.prepare("UPDATE users SET name = ?, phone = ?, company = ?, country = ?, about = ?, photo = ? WHERE id = ?").bind(p.name, p.phone, p.company, p.country, p.about, photo, me.id).run();
+          return json(req, { user: profileOf({ ...me, ...p, photo }) });
+        }
+        if (path === "/auth/me" && req.method === "DELETE") {
+          // confirmed bookings stay with the team (without the account); everything else of this customer goes
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM bookings WHERE user_id = ? AND status != 'confirmed'").bind(me.id),
+            env.DB.prepare("UPDATE bookings SET user_id = NULL WHERE user_id = ?").bind(me.id),
+            env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id),
+            env.DB.prepare("DELETE FROM users WHERE id = ?").bind(me.id)
+          ]);
+          return json(req, { ok: true, dates: await publicDates(env) });
+        }
+        if (path === "/auth/logout-all" && req.method === "POST") {
+          await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id).run();
+          return json(req, { ok: true });
+        }
         if (path === "/auth/logout" && req.method === "POST") {
           await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha("s:" + bearer(req))).run();
           return json(req, { ok: true });
         }
         if (path === "/my/bookings" && req.method === "GET") {
-          const { results } = await env.DB.prepare("SELECT date_key, date_text, zone, status, created_at FROM bookings WHERE user_id = ? ORDER BY id DESC LIMIT 50").bind(me.id).all();
+          const { results } = await env.DB.prepare("SELECT id, date_key, date_text, zone, guests, notes, status, created_at FROM bookings WHERE user_id = ? ORDER BY id DESC LIMIT 100").bind(me.id).all();
           return json(req, { bookings: results });
+        }
+        const mine = path.match(/^\/my\/bookings\/(\d+)$/);
+        if (mine && req.method === "DELETE") {
+          const r = await env.DB.prepare("DELETE FROM bookings WHERE id = ? AND user_id = ? AND status = 'pending'").bind(+mine[1], me.id).run();
+          return json(req, { ok: r.meta.changes === 1, dates: await publicDates(env) }, r.meta.changes === 1 ? 200 : 404);
         }
         if (path === "/bookings" && req.method === "POST") {
           if (clean(body.website, 50)) return json(req, { ok: true });   // hidden field only robots fill in: pretend it worked
           const b = readBooking(body);
-          b.name = b.name || me.name || me.email;
-          b.contact = me.email + (b.contact ? " · " + b.contact : "");
+          b.name = b.name || me.company || me.name || me.email;
+          b.contact = me.email + (b.contact || me.phone ? " · " + (b.contact || me.phone) : "");
           if (!b.date_text || !b.zone) return json(req, { error: "need_date" }, 400);
           if (b.date_key) {
             const taken = await env.DB.prepare("SELECT 1 FROM bookings WHERE date_key = ? AND status = 'confirmed' LIMIT 1").bind(b.date_key).first();
@@ -211,7 +259,8 @@ export default {
       if (path.startsWith("/admin/")) {
         if (!env.ADMIN_PASSWORD) return json(req, { error: "no_password_set" }, 503);
         if (await limited(env, "admin", ip)) return json(req, { error: "too_many" }, 429);
-        if (!(await isStaff(req, env))) { await hit(env, "admin", ip); return json(req, { error: "unauthorized" }, 401); }
+        const staff = await staffOf(req, env);
+        if (!staff) { await hit(env, "admin", ip); return json(req, { error: "unauthorized" }, 401); }
 
         if (path === "/admin/bookings" && req.method === "GET") {
           const { results } = await env.DB.prepare("SELECT b.id, b.created_at, b.date_key, b.date_text, b.zone, b.name, b.contact, b.guests, b.notes, b.lang, b.status, b.source, u.email AS account FROM bookings b LEFT JOIN users u ON u.id = b.user_id ORDER BY b.id DESC LIMIT 1000").all();
@@ -236,13 +285,18 @@ export default {
           return json(req, { ok: r.meta.changes === 1 }, r.meta.changes === 1 ? 200 : 404);
         }
         if (path === "/admin/users" && req.method === "GET") {
-          const { results } = await env.DB.prepare("SELECT u.id, u.email, u.name, u.created_at, u.disabled, (SELECT COUNT(*) FROM bookings b WHERE b.user_id = u.id) AS requests FROM users u ORDER BY u.id DESC LIMIT 1000").all();
-          return json(req, { users: results });
+          const { results } = await env.DB.prepare("SELECT u.id, u.email, u.name, u.phone, u.company, u.country, u.about, u.created_at, u.disabled, u.role, (SELECT COUNT(*) FROM bookings b WHERE b.user_id = u.id) AS requests FROM users u ORDER BY u.id DESC LIMIT 1000").all();
+          return json(req, { users: results, owner: staff === "owner" });
         }
         const um = path.match(/^\/admin\/users\/(\d+)$/);
         if (um && req.method === "POST") {
           const id = +um[1];
           if (!(await env.DB.prepare("SELECT 1 FROM users WHERE id = ?").bind(id).first())) return json(req, { error: "not_found" }, 404);
+          if (body.role !== undefined) {
+            if (staff !== "owner") return json(req, { error: "owner_only" }, 403);
+            if (body.role !== "admin" && body.role !== "") return json(req, { error: "bad_role" }, 400);
+            await env.DB.prepare("UPDATE users SET role = ? WHERE id = ?").bind(body.role, id).run();
+          }
           if (typeof body.disabled === "boolean") {
             await env.DB.batch([
               env.DB.prepare("UPDATE users SET disabled = ? WHERE id = ?").bind(body.disabled ? 1 : 0, id),

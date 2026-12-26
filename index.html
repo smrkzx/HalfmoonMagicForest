@@ -57,6 +57,7 @@
         </select>
       </label>
       <button type="button" class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false" aria-controls="acctPanel">
+        <i class="avatar" id="acctAvatar" hidden></i>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.500 8 6.500"/></svg>
         <span id="acctLabel" data-book="signIn">Sign in</span>
       </button>
@@ -70,6 +71,9 @@
           <p class="signed"><span data-book="signedInAs">Signed in as</span> <b class="auth-who"></b></p>
           <div class="my-req" hidden><h4 data-book="yourRequests">Your requests</h4><ul></ul></div>
           <a class="btn btn-gold" href="#enquire" data-book="btn">Request this date</a>
+          <button type="button" class="btn btn-line open-profile" data-tab="bookings" data-book="myBookings">My bookings</button>
+          <button type="button" class="btn btn-line open-profile" data-book="profile">My profile</button>
+          <a class="btn btn-line staff-link" href="admin.html" data-book="staffPage" hidden>Staff page</a>
           <button type="button" class="link-btn sign-out" data-book="signOut">Sign out</button>
         </div>
       </div>
@@ -585,7 +589,7 @@
             <p class="book-msg err auth-msg" role="status" aria-live="polite"></p>
           </div>
           <div id="bookForm" hidden>
-            <p class="signed"><span data-book="signedInAs">Signed in as</span> <b class="auth-who"></b> <button type="button" class="link-btn sign-out" data-book="signOut">Sign out</button></p>
+            <p class="signed"><span data-book="signedInAs">Signed in as</span> <b class="auth-who"></b> <button type="button" class="link-btn open-profile" data-book="profile">My profile</button> <button type="button" class="link-btn open-profile" data-tab="bookings" data-book="myBookings">My bookings</button> <button type="button" class="link-btn sign-out" data-book="signOut">Sign out</button></p>
             <div class="field"><label for="inqContact" data-book="waOptional">WhatsApp number (optional)</label><input id="inqContact" type="text" autocomplete="tel" placeholder="+66 81 234 5678"></div>
             <input id="inqWebsite" class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
             <button type="button" class="btn btn-gold" id="bookBtn" data-book="btn">Request this date</button>
@@ -691,6 +695,56 @@
 </section>
 
 </main>
+
+<dialog class="profile" id="profileDlg" aria-labelledby="profileTitle">
+  <div class="profile-in">
+    <div class="profile-top"><h3 id="profileTitle" data-book="profile">My profile</h3><button type="button" class="profile-x" id="profileClose" aria-label="Close">&times;</button></div>
+    <div class="profile-tabs" role="tablist">
+      <button type="button" role="tab" id="tabProfile" aria-controls="profileForm" aria-selected="true" data-tab="profile" data-book="profile">My profile</button>
+      <button type="button" role="tab" id="tabBookings" aria-controls="bookPane" aria-selected="false" data-tab="bookings"><span data-book="myBookings">My bookings</span> <b id="bookCount"></b></button>
+    </div>
+    <form class="profile-pane" id="profileForm" role="tabpanel" aria-labelledby="tabProfile" novalidate>
+    <div class="profile-photo">
+      <i class="avatar big" id="profileAvatar"></i>
+      <div>
+        <label class="btn btn-line btn-sm" for="profilePhoto" data-book="photoChange">Change photo</label>
+        <input id="profilePhoto" class="file-hide" type="file" accept="image/*">
+        <button type="button" class="link-btn" id="profilePhotoRemove" data-book="photoRemove">Remove photo</button>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <div class="field"><label for="pName" data-book="pName">Your name</label><input id="pName" type="text" autocomplete="name" maxlength="120"></div>
+      <div class="field"><label for="pCompany" data-book="pCompany">Company or brand</label><input id="pCompany" type="text" autocomplete="organization" maxlength="120"></div>
+      <div class="field"><label for="pPhone" data-book="pPhone">Phone / WhatsApp</label><input id="pPhone" type="text" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="+66 81 234 5678"></div>
+      <div class="field"><label for="pCountry" data-book="pCountry">Country</label><input id="pCountry" type="text" autocomplete="country-name" maxlength="80"></div>
+      <div class="field wide"><label for="pAbout" data-book="pAbout">About your events (optional)</label><textarea id="pAbout" maxlength="1000" rows="3"></textarea></div>
+      <div class="field wide"><label for="pEmail" data-book="pEmail">Email</label><input id="pEmail" type="email" readonly></div>
+    </div>
+    <p class="book-note"><span data-book="noPassword">You sign in with Google, so there is no password to set here. To change your password, use your Google account.</span> <a href="https://myaccount.google.com/security" target="_blank" rel="noopener" data-book="googleSecurity">Open Google account security</a></p>
+    <button type="submit" class="btn btn-gold" id="profileSave" data-book="save">Save</button>
+    <p class="book-msg" id="profileMsg" role="status" aria-live="polite"></p>
+    <div class="profile-acct">
+      <h4 data-book="account">Account</h4>
+      <div class="profile-links">
+        <button type="button" class="link-btn sign-out" data-book="signOut">Sign out</button>
+        <button type="button" class="link-btn" id="signOutAll" data-book="signOutAll">Sign out on all devices</button>
+        <button type="button" class="link-btn danger" id="deleteAcct" data-book="deleteAcct">Delete my account</button>
+      </div>
+      <div class="delete-box" id="deleteBox" hidden>
+        <p data-book="deleteAsk">Delete your account? Your profile and unconfirmed requests are removed for good. Confirmed bookings stay with our team.</p>
+        <div><button type="button" class="btn btn-danger" id="deleteYes" data-book="deleteYes">Yes, delete</button> <button type="button" class="btn btn-line" id="deleteNo" data-book="cancel">Cancel</button></div>
+      </div>
+    </div>
+    </form>
+    <div class="profile-pane" id="bookPane" role="tabpanel" aria-labelledby="tabBookings" hidden>
+      <p class="muted-line" id="bookEmpty" data-book="noBookings" hidden>No bookings yet.</p>
+      <div id="bookUpcoming" hidden><h4 data-book="upcoming">Upcoming</h4><ul class="bk-list"></ul></div>
+      <div id="bookPast" hidden><h4 data-book="past">Past</h4><ul class="bk-list"></ul></div>
+      <p class="book-msg err" id="bookPaneMsg" role="status" aria-live="polite"></p>
+      <a class="btn btn-gold" id="bookPaneNew" href="#enquire" data-book="btn">Request this date</a>
+    </div>
+  </div>
+</dialog>
 
 <footer class="site-footer">
   <div class="wrap">

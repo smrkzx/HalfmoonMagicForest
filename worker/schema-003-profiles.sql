@@ -1,0 +1,6 @@
+-- Customer profiles (run once, after schema-002-accounts.sql)
+ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN company TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN country TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN about TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN photo TEXT NOT NULL DEFAULT '';
