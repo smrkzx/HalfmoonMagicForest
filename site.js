@@ -148,6 +148,7 @@
     renderCalendar();
     updateEmailPreview();
     applyBookText();
+    if (window.HMFStaff) window.HMFStaff.redraw();
     fitHeader();
     fillCountries();
     loadMine();
@@ -212,7 +213,7 @@
   async function loadBookings() {
     try { const r = await fetch(API + "/bookings"); if (!r.ok) throw 0; setBookings((await r.json()).dates, true); } catch (e) {}
   }
-  const BOOK_TEXT = { en: {"btn":"Request this date","sending":"Sending…","ok":"Request received. The date now shows as booked, unconfirmed, until our team confirms it with you.","okNoDate":"Request received. Our team will contact you to confirm the date.","needName":"Please enter your name or company.","needDate":"Please choose a date first.","taken":"This date already has a confirmed booking. Please choose another date.","tooMany":"Too many requests just now. Please try again later, or send your message directly.","fail":"We could not save your request. Please send your message by WhatsApp or email instead.","note":"No payment is taken on this website.","orSend":"Or send your message directly","needAccount":"Sign in with Google to request a date. Enquiries by WhatsApp or email need no account.","signIn":"Sign in","signedInAs":"Signed in as","signOut":"Sign out","waOptional":"WhatsApp number (optional)","yourRequests":"Your requests","blocked":"This account has been blocked. Please contact us.","signInFail":"Sign-in did not work. Please try again.","profile":"My profile","save":"Save","saved":"Saved.","saveFail":"Could not save. Please try again.","pName":"Your name","pCompany":"Company or brand","pPhone":"Phone / WhatsApp","pCountry":"Country","pAbout":"About your events (optional)","pEmail":"Email","photoChange":"Change photo","photoRemove":"Remove photo","photoFail":"This picture could not be used. Please try another one.","noPassword":"You sign in with Google, so there is no password to set here. To change your password, use your Google account.","googleSecurity":"Open Google account security","account":"Account","signOutAll":"Sign out on all devices","deleteAcct":"Delete my account","deleteAsk":"Ask us to delete your account? Our team reviews every request. Once approved, your profile and unconfirmed requests are removed for good. Confirmed bookings stay with our team.","deleteYes":"Send request","cancel":"Cancel","myBookings":"My bookings","upcoming":"Upcoming","past":"Past","noBookings":"No bookings yet.","requestedOn":"Requested on","cancelReq":"Cancel request","cancelYes":"Yes, cancel it","declined":"Declined","guestsLabel":"Guests","keepIt":"Keep it","staffPage":"Staff page","deletePending":"You asked us to delete this account. Our team will review your request.","deleteWithdraw":"Withdraw request","badName":"Please enter at least 2 characters.","badPhone":"Please enter a valid phone number, for example +66 81 234 5678.","badCountry":"Please enter a country name.","holdToSend":"Hold to send request","requestSent":"Request sent","holdHint":"Press and hold for 2 seconds to confirm","holdToCancel":"Hold to cancel","cancelled":"Cancelled"}, th: {"btn":"ขอจองวันนี้","sending":"กำลังส่ง…","ok":"ได้รับคำขอแล้ว วันที่นี้จะแสดงเป็น “จองแล้ว · รอยืนยัน” จนกว่าทีมงานจะยืนยันกับคุณ","okNoDate":"ได้รับคำขอแล้ว ทีมงานจะติดต่อคุณเพื่อยืนยันวันที่","needName":"กรุณากรอกชื่อหรือบริษัทของคุณ","needDate":"กรุณาเลือกวันที่ก่อน","taken":"วันที่นี้มีการจองที่ยืนยันแล้ว กรุณาเลือกวันอื่น","tooMany":"มีคำขอมากเกินไปในขณะนี้ กรุณาลองใหม่ภายหลัง หรือส่งข้อความถึงเราโดยตรง","fail":"ไม่สามารถบันทึกคำขอได้ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลแทน","note":"เว็บไซต์นี้ไม่มีการเรียกเก็บเงิน","orSend":"หรือส่งข้อความถึงเราโดยตรง","needAccount":"เข้าสู่ระบบด้วย Google เพื่อขอจองวันที่ การสอบถามทาง WhatsApp หรืออีเมลไม่ต้องมีบัญชี","signIn":"เข้าสู่ระบบ","signedInAs":"เข้าสู่ระบบในชื่อ","signOut":"ออกจากระบบ","waOptional":"เบอร์ WhatsApp (ไม่บังคับ)","yourRequests":"คำขอของคุณ","blocked":"บัญชีนี้ถูกระงับ กรุณาติดต่อเรา","signInFail":"เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","profile":"โปรไฟล์ของฉัน","save":"บันทึก","saved":"บันทึกแล้ว","saveFail":"บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","pName":"ชื่อของคุณ","pCompany":"บริษัทหรือแบรนด์","pPhone":"โทรศัพท์ / WhatsApp","pCountry":"ประเทศ","pAbout":"เกี่ยวกับงานของคุณ (ไม่บังคับ)","pEmail":"อีเมล","photoChange":"เปลี่ยนรูป","photoRemove":"ลบรูป","photoFail":"ไม่สามารถใช้รูปนี้ได้ กรุณาลองรูปอื่น","noPassword":"คุณเข้าสู่ระบบด้วย Google จึงไม่มีรหัสผ่านให้ตั้งที่นี่ หากต้องการเปลี่ยนรหัสผ่าน กรุณาใช้บัญชี Google ของคุณ","googleSecurity":"เปิดหน้าความปลอดภัยของบัญชี Google","account":"บัญชี","signOutAll":"ออกจากระบบทุกอุปกรณ์","deleteAcct":"ลบบัญชีของฉัน","deleteAsk":"ต้องการขอให้เราลบบัญชีของคุณหรือไม่? ทีมงานจะตรวจสอบทุกคำขอ เมื่ออนุมัติแล้ว โปรไฟล์และคำขอที่ยังไม่ยืนยันจะถูกลบถาวร การจองที่ยืนยันแล้วจะยังอยู่กับทีมงาน","deleteYes":"ส่งคำขอ","cancel":"ยกเลิก","myBookings":"การจองของฉัน","upcoming":"ที่กำลังจะมาถึง","past":"ที่ผ่านมา","noBookings":"ยังไม่มีการจอง","requestedOn":"ขอเมื่อ","cancelReq":"ยกเลิกคำขอ","cancelYes":"ใช่ ยกเลิก","declined":"ถูกปฏิเสธ","guestsLabel":"จำนวนผู้เข้าร่วม","keepIt":"เก็บไว้","staffPage":"หน้าพนักงาน","deletePending":"คุณได้ขอให้เราลบบัญชีนี้แล้ว ทีมงานจะตรวจสอบคำขอของคุณ","deleteWithdraw":"ถอนคำขอ","badName":"กรุณากรอกอย่างน้อย 2 ตัวอักษร","badPhone":"กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง เช่น +66 81 234 5678","badCountry":"กรุณากรอกชื่อประเทศ","holdToSend":"กดค้างเพื่อส่งคำขอ","requestSent":"ส่งคำขอแล้ว","holdHint":"กดค้างไว้ 2 วินาทีเพื่อยืนยัน","holdToCancel":"กดค้างเพื่อยกเลิก","cancelled":"ยกเลิกแล้ว"} };
+  const BOOK_TEXT = { en: {"btn":"Request this date","sending":"Sending…","ok":"Request received. The date now shows as booked, unconfirmed, until our team confirms it with you.","okNoDate":"Request received. Our team will contact you to confirm the date.","needName":"Please enter your name or company.","needDate":"Please choose a date first.","taken":"This date already has a confirmed booking. Please choose another date.","tooMany":"Too many requests just now. Please try again later, or send your message directly.","fail":"We could not save your request. Please send your message by WhatsApp or email instead.","note":"No payment is taken on this website.","orSend":"Or send your message directly","needAccount":"Sign in with Google to request a date. Enquiries by WhatsApp or email need no account.","signIn":"Sign in","signedInAs":"Signed in as","signOut":"Sign out","waOptional":"WhatsApp number (optional)","yourRequests":"Your requests","blocked":"This account has been blocked. Please contact us.","signInFail":"Sign-in did not work. Please try again.","profile":"My profile","save":"Save","saved":"Saved.","saveFail":"Could not save. Please try again.","pName":"Your name","pCompany":"Company or brand","pPhone":"Phone / WhatsApp","pCountry":"Country","pAbout":"About your events (optional)","pEmail":"Email","photoChange":"Change photo","photoRemove":"Remove photo","photoFail":"This picture could not be used. Please try another one.","noPassword":"You sign in with Google, so there is no password to set here. To change your password, use your Google account.","googleSecurity":"Open Google account security","account":"Account","signOutAll":"Sign out on all devices","deleteAcct":"Delete my account","deleteAsk":"Ask us to delete your account? Our team reviews every request. Once approved, your profile and unconfirmed requests are removed for good. Confirmed bookings stay with our team.","deleteYes":"Send request","cancel":"Cancel","myBookings":"My bookings","upcoming":"Upcoming","past":"Past","noBookings":"No bookings yet.","requestedOn":"Requested on","cancelReq":"Cancel request","cancelYes":"Yes, cancel it","declined":"Declined","guestsLabel":"Guests","keepIt":"Keep it","staffPage":"Staff panel","deletePending":"You asked us to delete this account. Our team will review your request.","deleteWithdraw":"Withdraw request","badName":"Please enter at least 2 characters.","badPhone":"Please enter a valid phone number, for example +66 81 234 5678.","badCountry":"Please enter a country name.","holdToSend":"Hold to send request","requestSent":"Request sent","holdHint":"Press and hold for 2 seconds to confirm","holdToCancel":"Hold to cancel","cancelled":"Cancelled"}, th: {"btn":"ขอจองวันนี้","sending":"กำลังส่ง…","ok":"ได้รับคำขอแล้ว วันที่นี้จะแสดงเป็น “จองแล้ว · รอยืนยัน” จนกว่าทีมงานจะยืนยันกับคุณ","okNoDate":"ได้รับคำขอแล้ว ทีมงานจะติดต่อคุณเพื่อยืนยันวันที่","needName":"กรุณากรอกชื่อหรือบริษัทของคุณ","needDate":"กรุณาเลือกวันที่ก่อน","taken":"วันที่นี้มีการจองที่ยืนยันแล้ว กรุณาเลือกวันอื่น","tooMany":"มีคำขอมากเกินไปในขณะนี้ กรุณาลองใหม่ภายหลัง หรือส่งข้อความถึงเราโดยตรง","fail":"ไม่สามารถบันทึกคำขอได้ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลแทน","note":"เว็บไซต์นี้ไม่มีการเรียกเก็บเงิน","orSend":"หรือส่งข้อความถึงเราโดยตรง","needAccount":"เข้าสู่ระบบด้วย Google เพื่อขอจองวันที่ การสอบถามทาง WhatsApp หรืออีเมลไม่ต้องมีบัญชี","signIn":"เข้าสู่ระบบ","signedInAs":"เข้าสู่ระบบในชื่อ","signOut":"ออกจากระบบ","waOptional":"เบอร์ WhatsApp (ไม่บังคับ)","yourRequests":"คำขอของคุณ","blocked":"บัญชีนี้ถูกระงับ กรุณาติดต่อเรา","signInFail":"เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","profile":"โปรไฟล์ของฉัน","save":"บันทึก","saved":"บันทึกแล้ว","saveFail":"บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","pName":"ชื่อของคุณ","pCompany":"บริษัทหรือแบรนด์","pPhone":"โทรศัพท์ / WhatsApp","pCountry":"ประเทศ","pAbout":"เกี่ยวกับงานของคุณ (ไม่บังคับ)","pEmail":"อีเมล","photoChange":"เปลี่ยนรูป","photoRemove":"ลบรูป","photoFail":"ไม่สามารถใช้รูปนี้ได้ กรุณาลองรูปอื่น","noPassword":"คุณเข้าสู่ระบบด้วย Google จึงไม่มีรหัสผ่านให้ตั้งที่นี่ หากต้องการเปลี่ยนรหัสผ่าน กรุณาใช้บัญชี Google ของคุณ","googleSecurity":"เปิดหน้าความปลอดภัยของบัญชี Google","account":"บัญชี","signOutAll":"ออกจากระบบทุกอุปกรณ์","deleteAcct":"ลบบัญชีของฉัน","deleteAsk":"ต้องการขอให้เราลบบัญชีของคุณหรือไม่? ทีมงานจะตรวจสอบทุกคำขอ เมื่ออนุมัติแล้ว โปรไฟล์และคำขอที่ยังไม่ยืนยันจะถูกลบถาวร การจองที่ยืนยันแล้วจะยังอยู่กับทีมงาน","deleteYes":"ส่งคำขอ","cancel":"ยกเลิก","myBookings":"การจองของฉัน","upcoming":"ที่กำลังจะมาถึง","past":"ที่ผ่านมา","noBookings":"ยังไม่มีการจอง","requestedOn":"ขอเมื่อ","cancelReq":"ยกเลิกคำขอ","cancelYes":"ใช่ ยกเลิก","declined":"ถูกปฏิเสธ","guestsLabel":"จำนวนผู้เข้าร่วม","keepIt":"เก็บไว้","staffPage":"แผงควบคุมพนักงาน","deletePending":"คุณได้ขอให้เราลบบัญชีนี้แล้ว ทีมงานจะตรวจสอบคำขอของคุณ","deleteWithdraw":"ถอนคำขอ","badName":"กรุณากรอกอย่างน้อย 2 ตัวอักษร","badPhone":"กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง เช่น +66 81 234 5678","badCountry":"กรุณากรอกชื่อประเทศ","holdToSend":"กดค้างเพื่อส่งคำขอ","requestSent":"ส่งคำขอแล้ว","holdHint":"กดค้างไว้ 2 วินาทีเพื่อยืนยัน","holdToCancel":"กดค้างเพื่อยกเลิก","cancelled":"ยกเลิกแล้ว"} };
   const bookText = (k) => (pack && pack.misc.book && pack.misc.book[k]) || BOOK_TEXT[base()][k];
   function applyBookText() {
     document.querySelectorAll("[data-book]").forEach((el) => { el.textContent = bookText(el.dataset.book); });
@@ -470,16 +471,19 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) dropHolds(); });
   function holdButton(button, opt) {
     const holdTime = opt.holdTime || 2000, releaseTime = 200, resetAfter = 1200, TAP_PAD = 10;
-    const labels = '<span class="hold-button__idle" data-book="' + opt.idle + '"></span><span class="hold-button__done" data-book="' + opt.done + '"></span>';
+    // labels come from the site's translated text (a key) or, for the staff panel, are given as plain words (opt.text)
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const word = (k) => opt.text ? ">" + esc(opt.text[k]) : ' data-book="' + opt[k] + '">';
+    const labels = '<span class="hold-button__idle"' + word("idle") + '</span><span class="hold-button__done"' + word("done") + '</span>';
     button.type = "button";
-    button.className = "hold-button hold-button--md";
+    button.className = "hold-button hold-button--" + (opt.size || "md");
     button.dataset.phase = "idle"; button.dataset.direction = "right"; button.dataset.glow = "true";
     button.style.setProperty("--hb-hold", holdTime + "ms");
     button.style.setProperty("--hb-cycles", holdTime / 1100);
     button.innerHTML = '<span class="hold-button__pulse" aria-hidden="true"></span><span class="hold-button__label">' + labels + '</span>' +
       '<span class="hold-button__clip" aria-hidden="true"><span class="hold-button__fill"><span class="hold-button__label hold-button__label--fill">' + labels + '</span></span>' +
       '<span class="hold-button__crest"><span class="hold-button__label hold-button__label--fill">' + labels + '</span></span></span>' +
-      '<span class="hold-button__sr" id="' + button.id + 'Hint" data-book="' + opt.hint + '"></span>';
+      '<span class="hold-button__sr" id="' + button.id + 'Hint"' + word("hint") + '</span>';
     button.setAttribute("aria-describedby", button.id + "Hint");
     button.setAttribute("aria-live", "polite");
     let phase = "idle", input = null, pointerId = null, start = 0, rect = null, tComplete = 0, tReset = 0;
@@ -552,6 +556,21 @@
     if ("ResizeObserver" in window) new ResizeObserver(measure).observe(button); else measure();
     applyBookText();
   }
+  // ---- staff panel: for Admin accounts and the owner. Its code is fetched only when someone opens it ----
+  let accountKnown; const accountReady = new Promise((done) => { accountKnown = done; });   // settles once the saved sign-in has been checked
+  window.HMF = { API, token, holdButton, lang: () => lang, account: () => account, ready: accountReady, reloadBookings: loadBookings };
+  let staffLoading = null;
+  function openStaff(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    document.getElementById("acctPanel").hidden = true;
+    document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
+    if (!staffLoading) staffLoading = new Promise((ok, fail) => {
+      const s = document.createElement("script"); s.src = "staff.js?v=41";
+      s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
+      document.head.appendChild(s);
+    });
+    staffLoading.then(() => window.HMFStaff.open()).catch(() => {});
+  }
   // The React Bits "SpecularButton" draws its edge light with one WebGL canvas per button; a browser only allows a
   // handful of those per page and this page has dozens of buttons, so the same light is drawn here with CSS and
   // steered by one shared pointer listener: brightest on the part of the edge nearest the cursor, a faint glint at rest.
@@ -615,6 +634,9 @@
   function setupProfile() {
     const dlg = document.getElementById("profileDlg");
     document.querySelectorAll(".open-profile").forEach((b) => b.addEventListener("click", openProfile));
+    document.querySelectorAll(".open-staff").forEach((b) => b.addEventListener("click", openStaff));
+    if (location.hash === "#staff") openStaff();   // the staff address: halfmoonmagicforest.app/#staff
+    window.addEventListener("hashchange", () => { if (location.hash === "#staff") openStaff(); });
     document.getElementById("profileClose").addEventListener("click", closeProfile);
     document.getElementById("bookPaneNew").addEventListener("click", closeProfile);
     document.querySelectorAll(".profile-tabs [data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
@@ -658,6 +680,7 @@
   }
   async function restoreAccount() {
     if (token()) { try { const r = await api("GET", "/auth/me"); if (r.ok) account = r.data.user; else if (r.status === 401 || r.status === 403) setToken(""); } catch (e) {} }
+    accountKnown();
     renderAccount(); loadMine();
   }
   // this browser forgets the account (the service has already been told, or the account is gone)

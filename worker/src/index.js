@@ -263,6 +263,7 @@ export default {
         if (await limited(env, "admin", ip)) return json(req, { error: "too_many" }, 429);
         const staff = await staffOf(req, env);
         if (!staff) { await hit(env, "admin", ip); return json(req, { error: "unauthorized" }, 401); }
+        const meId = staff === "admin" ? (await customerOf(req, env)).id : 0;   // 0 for the owner, who has no customer account here
 
         if (path === "/admin/bookings" && req.method === "GET") {
           const { results } = await env.DB.prepare("SELECT b.id, b.created_at, b.date_key, b.date_text, b.zone, b.name, b.contact, b.guests, b.notes, b.lang, b.status, b.source, u.email AS account FROM bookings b LEFT JOIN users u ON u.id = b.user_id ORDER BY b.id DESC LIMIT 1000").all();
@@ -288,12 +289,15 @@ export default {
         }
         if (path === "/admin/users" && req.method === "GET") {
           const { results } = await env.DB.prepare("SELECT u.id, u.email, u.name, u.phone, u.company, u.country, u.about, u.created_at, u.disabled, u.role, u.delete_requested_at, (SELECT COUNT(*) FROM bookings b WHERE b.user_id = u.id) AS requests FROM users u ORDER BY (u.delete_requested_at = '') ASC, u.id DESC LIMIT 1000").all();
-          return json(req, { users: results, owner: staff === "owner" });
+          return json(req, { users: results, owner: staff === "owner", me: meId });
         }
         const um = path.match(/^\/admin\/users\/(\d+)$/);
         if (um && req.method === "POST") {
           const id = +um[1];
-          if (!(await env.DB.prepare("SELECT 1 FROM users WHERE id = ?").bind(id).first())) return json(req, { error: "not_found" }, 404);
+          const target = await env.DB.prepare("SELECT role FROM users WHERE id = ?").bind(id).first();
+          if (!target) return json(req, { error: "not_found" }, 404);
+          // an admin cannot act on their own account or on another admin's: that is for the owner
+          if (staff === "admin" && (id === meId || target.role === "admin")) return json(req, { error: "owner_only" }, 403);
           if (body.role !== undefined) {
             if (staff !== "owner") return json(req, { error: "owner_only" }, 403);
             if (body.role !== "admin" && body.role !== "") return json(req, { error: "bad_role" }, 400);
