@@ -556,6 +556,379 @@
     if ("ResizeObserver" in window) new ResizeObserver(measure).observe(button); else measure();
     applyBookText();
   }
+  // ---- top navigation: the React Bits "GooeyNav" rebuilt without React ----
+  // The gold pill breaks into droplets that fly to the next link and melt together again. Same shader and
+  // motion as the original; here "no link selected" is also allowed (top of the page), and the effect is
+  // switched off while the links are folded into the menu button.
+  function gooeyNav(nav) {
+    const links = Array.from(nav.querySelectorAll(":scope > a"));
+    if (!links.length || !window.ResizeObserver) return null;
+    const MAX_DROPS = 32, MAX_PILLS = 4, MARGIN = 72;
+    const S = { animationTime: 600, particleCount: 15, timeVariance: 300, spread: 28, gooeyness: 0.5, wobble: 0.5, shadow: 0.4,
+      pillRgb: [0.831, 0.659, 0.271], hoverRgb: [0.831, 0.659, 0.271, 0.16],
+      tints: [[0.953, 0.851, 0.557], [0.831, 0.659, 0.271], [0.725, 0.541, 0.173]] };   // the site's golds
+    const VERTEX = "#version 300 es\nin vec2 aPosition;\nvoid main() {\n  gl_Position = vec4(aPosition, 0.0, 1.0);\n}\n";
+    const FRAGMENT = `#version 300 es
+precision highp float;
+
+uniform vec2 uSize;
+uniform float uRatio;
+uniform vec4 uPills[${MAX_PILLS}];
+uniform vec4 uHover;
+uniform vec4 uDrops[${MAX_DROPS}];
+uniform vec2 uTails[${MAX_DROPS}];
+uniform vec3 uTints[${MAX_DROPS}];
+uniform int uCount;
+uniform float uSmooth;
+uniform vec3 uPill;
+uniform vec4 uHoverColor;
+uniform float uShadow;
+
+out vec4 outColor;
+
+float sdPill(vec2 p, vec4 box) {
+  vec2 extent = max(box.zw, vec2(0.0));
+  float r = min(extent.x, extent.y);
+  vec2 q = abs(p - box.xy) - extent + r;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+float sdCapsule(vec2 p, vec2 a, vec2 b, float r) {
+  vec2 pa = p - a;
+  vec2 ba = b - a;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
+  return length(pa - ba * h) - r;
+}
+
+vec4 blend(vec4 a, vec4 b, float k) {
+  float h = clamp(0.5 + 0.5 * (b.w - a.w) / k, 0.0, 1.0);
+  return vec4(mix(b.rgb, a.rgb, h), mix(b.w, a.w, h) - k * h * (1.0 - h));
+}
+
+vec4 field(vec2 p) {
+  vec4 shape = vec4(uPill, 1e5);
+  for (int i = 0; i < ${MAX_PILLS}; i++) {
+    vec4 pill = uPills[i];
+    if (pill.z <= 0.0) continue;
+    shape = blend(shape, vec4(uPill, sdPill(p, pill)), uSmooth);
+  }
+  for (int i = 0; i < ${MAX_DROPS}; i++) {
+    if (i >= uCount) break;
+    vec4 drop = uDrops[i];
+    if (drop.z <= 0.0) continue;
+    float d = sdCapsule(p, drop.xy, drop.xy - uTails[i], drop.z);
+    if (d > shape.w + uSmooth) continue;
+    shape = blend(shape, vec4(uTints[i], d), uSmooth);
+  }
+  return shape;
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uSize.y * uRatio - gl_FragCoord.y) / uRatio;
+  vec4 shape = field(p);
+  float d = shape.w;
+  float aa = max(fwidth(d), 0.35);
+  float body = clamp(0.5 - d / aa, 0.0, 1.0);
+
+  vec2 grad = vec2(dFdx(d), -dFdy(d));
+  vec2 n = length(grad) > 0.0001 ? normalize(grad) : vec2(0.0, 1.0);
+  float rim = (1.0 - smoothstep(0.0, 1.6, -d)) * max(0.0, -n.y) * 0.3;
+  vec3 fill = mix(shape.rgb, vec3(1.0), rim) * (1.0 - 0.06 * max(0.0, n.y) * (1.0 - smoothstep(0.0, 6.0, -d)));
+
+  float lifted = field(p - vec2(0.0, 3.0)).w;
+  float shadow = (1.0 - smoothstep(-3.0, 9.0, lifted)) * uShadow * (1.0 - body);
+
+  float hover = clamp(0.5 - sdPill(p, uHover) / aa, 0.0, 1.0) * uHoverColor.a;
+
+  vec4 color = vec4(0.0, 0.0, 0.0, shadow);
+  color = vec4(uHoverColor.rgb * hover, hover) + color * (1.0 - hover);
+  color = vec4(fill * body, body) + color * (1.0 - body);
+  outColor = color;
+}
+`;
+    const clamp01 = (v) => Math.min(1, Math.max(0, v));
+    const travelEase = (t) => { const x = clamp01(t); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    const bezier = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
+    const pillPath = (x, y, w, h) => {
+      if (w <= 0.5 || h <= 0.5) return "";
+      const r = Math.min(w, h) / 2;
+      return "M" + (x + r) + "," + y + "H" + (x + w - r) + "A" + r + "," + r + " 0 0 1 " + (x + w) + "," + (y + r) + "V" + (y + h - r) + "A" + r + "," + r + " 0 0 1 " + (x + w - r) + "," + (y + h) +
+        "H" + (x + r) + "A" + r + "," + r + " 0 0 1 " + x + "," + (y + h - r) + "V" + (y + r) + "A" + r + "," + r + " 0 0 1 " + (x + r) + "," + y + "Z";
+    };
+
+    const canvas = document.createElement("canvas"); canvas.className = "gn-canvas"; canvas.setAttribute("aria-hidden", "true");
+    const fallback = document.createElement("span"); fallback.className = "gn-fallback"; fallback.setAttribute("aria-hidden", "true");
+    const overlay = document.createElement("div"); overlay.className = "gn-ink"; overlay.setAttribute("aria-hidden", "true");   // the dark lettering shown on top of the pill
+    links.forEach((a) => { const s = document.createElement("span"); s.className = "gn-ink-item"; s.innerHTML = a.innerHTML; overlay.appendChild(s); });
+    nav.prepend(canvas, fallback); nav.appendChild(overlay);
+    nav.classList.add("gooey");
+
+    const reduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
+    let pipeline = null;
+    if (gl) {
+      const compile = (type, source) => { const sh = gl.createShader(type); gl.shaderSource(sh, source); gl.compileShader(sh); return sh; };
+      const program = gl.createProgram();
+      gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
+      gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
+      gl.linkProgram(program);
+      if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        const uniforms = {};
+        ["uSize", "uRatio", "uPills", "uHover", "uDrops", "uTails", "uTints", "uCount", "uSmooth", "uPill", "uHoverColor", "uShadow"].forEach((n) => { uniforms[n] = gl.getUniformLocation(program, n); });
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        pipeline = { program, uniforms, buffer, position: gl.getAttribLocation(program, "aPosition") };
+      }
+    }
+    if (!pipeline) nav.classList.add("gn-nogl");   // no WebGL: a plain pill slides instead
+
+    const view = { width: 0, height: 0 };
+    let rects = [], target = -1, raf = 0, last = 0;
+    const pills = new Map(), drops = [];
+    const hover = { x: 0, y: 0, w: 0, h: 0, alpha: 0, index: -1 };
+    const pillData = new Float32Array(MAX_PILLS * 4), dropData = new Float32Array(MAX_DROPS * 4), tailData = new Float32Array(MAX_DROPS * 2), tintData = new Float32Array(MAX_DROPS * 3);
+
+    const measure = () => {
+      if (getComputedStyle(overlay).display === "none") { rects = []; view.width = view.height = 0; return; }   // links are in the menu: nothing to draw
+      const box = nav.getBoundingClientRect(), ratio = Math.min(window.devicePixelRatio || 1, 2);
+      view.width = box.width; view.height = box.height;
+      const outerWidth = box.width + MARGIN * 2, outerHeight = box.height + MARGIN * 2;
+      canvas.style.left = -MARGIN + "px"; canvas.style.top = -MARGIN + "px"; canvas.style.width = outerWidth + "px"; canvas.style.height = outerHeight + "px";
+      const width = Math.max(1, Math.round(outerWidth * ratio)), height = Math.max(1, Math.round(outerHeight * ratio));
+      if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+      rects = links.map((a) => { const r = a.getBoundingClientRect(); return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }; });
+    };
+
+    const trace = (boxes, blobs, smooth) => {
+      const field = (x, y) => {
+        let d = 1e5;
+        const merge = (value) => { const h = clamp01(0.5 + (0.5 * (value - d)) / smooth); d = value + (d - value) * h - smooth * h * (1 - h); };
+        for (const box of boxes) {
+          const r = Math.min(box.hw, box.hh), qx = Math.abs(x - box.cx) - box.hw + r, qy = Math.abs(y - box.cy) - box.hh + r;
+          merge(Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r);
+        }
+        for (const blob of blobs) {
+          const px = x - blob.x, py = y - blob.y, bx = -blob.tx, by = -blob.ty, span = bx * bx + by * by;
+          const h = span > 0.0001 ? clamp01((px * bx + py * by) / span) : 0;
+          const value = Math.hypot(px - bx * h, py - by * h) - blob.r;
+          if (value > d + smooth) continue;
+          merge(value);
+        }
+        return d;
+      };
+      const step = 2, parts = [];
+      for (let y = 0; y < view.height; y += 1) {
+        const cy = y + 0.5;
+        let previous = field(0, cy), start = previous < 0 ? 0 : null;
+        for (let x = step; x <= view.width + step; x += step) {
+          const value = field(Math.min(x, view.width), cy);
+          if ((previous < 0) !== (value < 0)) {
+            const cross = x - step + (step * previous) / (previous - value);
+            if (value < 0) start = cross;
+            else if (start !== null) { parts.push("M" + start.toFixed(1) + "," + y + "H" + cross.toFixed(1) + "V" + (y + 1) + "H" + start.toFixed(1) + "Z"); start = null; }
+          }
+          previous = value;
+        }
+        if (start !== null) parts.push("M" + start.toFixed(1) + "," + y + "H" + view.width + "V" + (y + 1) + "H" + start.toFixed(1) + "Z");
+      }
+      return parts.join("");
+    };
+
+    const pill = (index) => { if (!pills.has(index)) pills.set(index, { mass: 0, scale: 0, velocity: 0, outgoing: 0 }); return pills.get(index); };
+    const shape = (index, amount) => {
+      const rect = rects[index];
+      if (!rect || amount <= 0.002) return null;
+      const h = rect.h * Math.min(1.08, 0.42 + 0.58 * Math.sqrt(Math.max(0, amount)));
+      const w = Math.max(h, rect.w * Math.pow(Math.max(0, amount), 0.75));
+      return { x: rect.x + rect.w / 2 - w / 2, y: rect.y + rect.h / 2 - h / 2, w, h };
+    };
+
+    const plan = (drop, index, now, fresh) => {
+      const rect = rects[index]; if (!rect) return;
+      const reach = Math.max(0, S.spread);
+      const ex = rect.x + rect.w / 2 + (Math.random() - 0.5) * rect.w * 0.45, ey = rect.y + rect.h / 2 + (Math.random() - 0.5) * rect.h * 0.2;
+      const base = Math.max(0.15, S.animationTime / 1000), variance = (Math.random() - 0.5) * (Math.max(0, S.timeVariance) / 1000);
+      const duration = Math.max(0.15, base * (0.62 + Math.random() * 0.32) + variance * 0.6);
+      const out = Math.random() * Math.PI * 2, into = Math.random() * Math.PI * 2;
+      const burst = reach * (0.7 + Math.random() * 0.6), swing = reach * (0.55 + Math.random() * 0.55), carry = Math.min(duration / 3, 0.12);
+      drop.index = index; drop.start = now; drop.duration = duration;
+      drop.path = [drop.x, drop.y,
+        fresh ? drop.x + Math.cos(out) * burst * 1.6 : drop.x + drop.vx * carry,
+        fresh ? drop.y + Math.sin(out) * burst * 1.6 : drop.y + drop.vy * carry,
+        ex + Math.cos(into) * swing * 1.5, ey + Math.sin(into) * swing * 1.5, ex, ey];
+    };
+
+    const emit = (from, to, now) => {
+      const source = pills.get(from), rect = rects[from];
+      if (!source || !rect || !rects[to]) return;
+      const available = source.mass - source.outgoing;
+      if (available <= 0.002) return;
+      const count = Math.min(MAX_DROPS - drops.length, Math.max(1, Math.round(Math.max(1, S.particleCount) * available)));
+      if (count <= 0) return;
+      const window_ = Math.max(0.15, S.animationTime / 1000) * 0.16;
+      for (let i = 0; i < count; i++) {
+        const mass = available / count;
+        source.outgoing += mass;
+        drops.push({ x: rect.x + rect.w / 2 + (Math.random() - 0.5) * rect.w * 0.6, y: rect.y + rect.h / 2 + (Math.random() - 0.5) * rect.h * 0.3, vx: 0, vy: 0, mass,
+          size: 0.8 + Math.random() * 0.4, given: 0, source: from, index: to, leave: now + Math.random() * window_ * 1000, emerged: 0, absorbed: 0, state: "waiting",
+          tint: S.tints[Math.floor(Math.random() * S.tints.length)] });
+      }
+    };
+
+    const render = () => {
+      if (!rects.length) { overlay.style.clipPath = "inset(100%)"; return; }
+      const height = (rects[target] || rects[0]).h;
+      const smooth = height * (0.18 + 0.5 * clamp01(S.gooeyness));
+      const boxes = [], blobs = [];
+      for (const [index, state] of pills) {
+        const box = shape(index, state.scale);
+        if (box) boxes.push({ cx: box.x + box.w / 2, cy: box.y + box.h / 2, hw: box.w / 2, hh: box.h / 2 });
+      }
+      for (const drop of drops) {
+        if (drop.state === "waiting") continue;
+        const radius = 0.26 * height * drop.size * Math.min(drop.emerged, 1 - drop.absorbed);
+        if (radius <= 0.05) continue;
+        const speed = Math.hypot(drop.vx, drop.vy), length = Math.min(radius * 1.1, speed * 0.018);
+        blobs.push({ x: drop.x, y: drop.y, r: radius, tx: speed > 0.01 ? (drop.vx / speed) * length : 0, ty: speed > 0.01 ? (drop.vy / speed) * length : 0, tint: drop.tint });
+      }
+      if (boxes.length === 1 && !blobs.length) { const b = boxes[0]; overlay.style.clipPath = "path('" + pillPath(b.cx - b.hw, b.cy - b.hh, b.hw * 2, b.hh * 2) + "')"; }
+      else overlay.style.clipPath = "path('" + (trace(boxes, blobs, smooth) || "M0,0Z") + "')";
+      overlay.style.visibility = "visible";
+
+      if (!pipeline) {
+        const box = shape(target, 1);
+        if (box) { fallback.style.transform = "translate(" + box.x.toFixed(2) + "px, " + box.y.toFixed(2) + "px)"; fallback.style.width = box.w + "px"; fallback.style.height = box.h + "px"; }
+        fallback.style.opacity = box ? "1" : "0";
+        return;
+      }
+      let slot = 0;
+      for (const box of boxes) {
+        if (slot >= MAX_PILLS) break;
+        pillData[slot * 4] = box.cx + MARGIN; pillData[slot * 4 + 1] = box.cy + MARGIN; pillData[slot * 4 + 2] = box.hw; pillData[slot * 4 + 3] = box.hh;
+        slot += 1;
+      }
+      pillData.fill(0, slot * 4);
+      let count = 0;
+      for (const blob of blobs) {
+        if (count >= MAX_DROPS) break;
+        dropData[count * 4] = blob.x + MARGIN; dropData[count * 4 + 1] = blob.y + MARGIN; dropData[count * 4 + 2] = blob.r; dropData[count * 4 + 3] = 0;
+        tailData[count * 2] = blob.tx; tailData[count * 2 + 1] = blob.ty;
+        const tint = blob.tint || S.pillRgb;
+        tintData[count * 3] = tint[0]; tintData[count * 3 + 1] = tint[1]; tintData[count * 3 + 2] = tint[2];
+        count += 1;
+      }
+      const u = pipeline.uniforms;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(pipeline.program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pipeline.buffer);
+      gl.enableVertexAttribArray(pipeline.position);
+      gl.vertexAttribPointer(pipeline.position, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform2f(u.uSize, view.width + MARGIN * 2, view.height + MARGIN * 2);
+      gl.uniform1f(u.uRatio, canvas.width / Math.max(1, view.width + MARGIN * 2));
+      gl.uniform4fv(u.uPills, pillData);
+      gl.uniform4f(u.uHover, hover.x + MARGIN, hover.y + MARGIN, hover.w / 2, hover.h / 2);
+      gl.uniform4fv(u.uDrops, dropData);
+      gl.uniform2fv(u.uTails, tailData);
+      gl.uniform3fv(u.uTints, tintData);
+      gl.uniform1i(u.uCount, count);
+      gl.uniform1f(u.uSmooth, smooth);
+      gl.uniform3f(u.uPill, S.pillRgb[0], S.pillRgb[1], S.pillRgb[2]);
+      gl.uniform4f(u.uHoverColor, S.hoverRgb[0], S.hoverRgb[1], S.hoverRgb[2], S.hoverRgb[3] * hover.alpha);
+      gl.uniform1f(u.uShadow, S.shadow);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+
+    const frame = (now) => {
+      raf = 0;
+      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      last = now;
+      const emergeTime = 0.09, absorbTime = 0.12;
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const drop = drops[i];
+        if (drop.state === "waiting") { if (now < drop.leave) continue; drop.state = "flying"; plan(drop, drop.index, now, true); }
+        if (drop.state === "flying") {
+          drop.emerged = Math.min(1, drop.emerged + dt / emergeTime);
+          const source = pills.get(drop.source);
+          if (source && drop.given < drop.mass) {
+            const step = Math.min(drop.mass * (dt / emergeTime), drop.mass - drop.given);
+            source.mass = Math.max(0, source.mass - step); source.outgoing = Math.max(0, source.outgoing - step); drop.given += step;
+          }
+          const t = clamp01((now - drop.start) / 1000 / drop.duration), eased = travelEase(t), p = drop.path;
+          const x = bezier(p[0], p[2], p[4], p[6], eased), y = bezier(p[1], p[3], p[5], p[7], eased);
+          if (dt > 0) { drop.vx = (x - drop.x) / dt; drop.vy = (y - drop.y) / dt; }
+          drop.x = x; drop.y = y;
+          if (t >= 1) drop.state = "absorbing";
+        }
+        if (drop.state === "absorbing") {
+          const step = Math.min(1 - drop.absorbed, dt / absorbTime);
+          drop.absorbed += step; drop.vx *= 0.8; drop.vy *= 0.8;
+          const host = pill(drop.index);
+          host.mass = Math.min(1, host.mass + drop.mass * step);
+          if (drop.absorbed >= 1) drops.splice(i, 1);
+        }
+      }
+      const zeta = 1 - 0.72 * clamp01(S.wobble), omega = 26, steps = Math.max(1, Math.ceil(dt / (1 / 240))), h = dt / steps;
+      for (const [index, state] of pills) {
+        for (let n = 0; n < steps; n++) { state.velocity += (omega * omega * (state.mass - state.scale) - 2 * zeta * omega * state.velocity) * h; state.scale += state.velocity * h; }
+        if (index !== target && state.mass <= 0.002 && state.outgoing <= 0.002 && Math.abs(state.scale) < 0.004) pills.delete(index);
+      }
+      if (hover.index >= 0 && rects[hover.index]) {
+        const rect = rects[hover.index], k = 1 - Math.exp(-dt / 0.06);
+        hover.x += (rect.x + rect.w / 2 - hover.x) * k; hover.y += (rect.y + rect.h / 2 - hover.y) * k; hover.w += (rect.w - hover.w) * k; hover.h += (rect.h - hover.h) * k;
+      }
+      const hoverGoal = hover.index >= 0 && hover.index !== target ? 1 : 0;
+      hover.alpha += (hoverGoal - hover.alpha) * (1 - Math.exp(-dt / 0.08));
+      render();
+      const host = pills.get(target);
+      const resting = drops.length === 0 && (target < 0 ? pills.size === 0 : pills.size === 1 && host && Math.abs(host.mass - host.scale) < 0.0008 && Math.abs(host.velocity) < 0.004);
+      const hoverRect = rects[hover.index];
+      const hovering = Math.abs(hoverGoal - hover.alpha) > 0.003 || (hoverRect && Math.abs(hoverRect.x + hoverRect.w / 2 - hover.x) + Math.abs(hoverRect.w - hover.w) > 0.1);
+      if (!resting || hovering) raf = requestAnimationFrame(frame);
+      else { if (host) { host.mass = 1; host.scale = 1; host.velocity = 0; } hover.alpha = hoverGoal; render(); }
+    };
+    const wake = () => { if (raf) return; last = performance.now(); raf = requestAnimationFrame(frame); };
+
+    const settle = (index) => {
+      pills.clear(); drops.length = 0; target = index;
+      if (index >= 0) { const state = pill(index); state.mass = 1; state.scale = 1; state.velocity = 0; }
+      render();
+    };
+    const go = (index) => {
+      if (index === target) return;
+      if (!rects.length || reduced || (index >= 0 && !rects[index])) { settle(index); return; }
+      const now = performance.now(), from = target;
+      target = index;
+      if (index < 0) {   // nothing selected: the pill and any droplets melt away
+        drops.length = 0;
+        for (const state of pills.values()) { state.mass = 0; state.outgoing = 0; }
+        wake(); return;
+      }
+      pill(index);
+      if (from < 0) { drops.length = 0; for (const [i, state] of pills) { state.mass = i === index ? 1 : 0; state.outgoing = 0; } wake(); return; }   // the pill grows where it is needed
+      for (const drop of drops) {
+        drop.index = index;
+        if (drop.state === "flying") plan(drop, index, now, false);
+        if (drop.state === "absorbing") { drop.state = "flying"; drop.mass *= 1 - drop.absorbed; drop.absorbed = 0; plan(drop, index, now, false); }
+      }
+      for (const other of Array.from(pills.keys())) if (other !== index) emit(other, index, now);
+      wake();
+    };
+
+    nav.addEventListener("pointerover", (e) => {
+      const a = e.target.closest ? e.target.closest("a") : null, index = links.indexOf(a), rect = rects[index];
+      if (!rect) return;
+      if (hover.alpha < 0.01) { hover.x = rect.x + rect.w / 2; hover.y = rect.y + rect.h / 2; hover.w = rect.w; hover.h = rect.h; }
+      hover.index = index; wake();
+    });
+    nav.addEventListener("pointerleave", () => { hover.index = -1; wake(); });
+    new ResizeObserver(() => { measure(); if (!drops.length) settle(target); else render(); }).observe(nav);
+    measure(); settle(-1);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); if (!drops.length) settle(target); });
+    return { go };
+  }
   // ---- staff panel: for Admin accounts and the owner. Its code is fetched only when someone opens it ----
   let accountKnown; const accountReady = new Promise((done) => { accountKnown = done; });   // settles once the saved sign-in has been checked
   window.HMF = { API, token, holdButton, lang: () => lang, account: () => account, ready: accountReady, reloadBookings: loadBookings };
@@ -565,7 +938,7 @@
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=42";
+      const s = document.createElement("script"); s.src = "staff.js?v=43";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -937,17 +1310,30 @@
     fitHeader();
     nav.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
 
-    // Highlight the section being read: whichever one crosses the middle of the screen
+    // Highlight the section being read: whichever one crosses the middle of the screen. The gold pill flies to it.
     if ("IntersectionObserver" in window) {
-      const links = Array.from(nav.querySelectorAll("a"));
+      const links = Array.from(nav.querySelectorAll(":scope > a"));
+      const goo = gooeyNav(nav);
+      let reading = "", locked = false, unlock = 0;
+      const paint = (key) => {
+        let at = -1;
+        links.forEach((a, n) => { const on = a.getAttribute("href") === "#" + key; a.classList.toggle("active", on); if (on) { a.setAttribute("aria-current", "true"); at = n; } else a.removeAttribute("aria-current"); });
+        if (goo) goo.go(at);
+      };
       const obs = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (!en.isIntersecting) return;
-          const key = en.target.dataset.nav;
-          links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + key));
-        });
+        entries.forEach((en) => { if (en.isIntersecting) reading = en.target.dataset.nav || ""; });
+        if (!locked) paint(reading);
       }, { rootMargin: "-45% 0px -45% 0px" });
       document.querySelectorAll("section").forEach((s) => obs.observe(s));
+      // a pressed link is selected at once and stays selected while the page scrolls to it, instead of the pill hopping through every section on the way
+      const release = () => { locked = false; paint(reading); };
+      nav.addEventListener("click", (e) => {
+        const a = e.target.closest("a"); if (!a || !links.includes(a)) return;
+        locked = true; paint(a.getAttribute("href").slice(1));
+        reading = a.getAttribute("href").slice(1);
+        clearTimeout(unlock); unlock = setTimeout(release, 1400);
+      });
+      window.addEventListener("scroll", () => { if (locked) { clearTimeout(unlock); unlock = setTimeout(release, 180); } }, { passive: true });
     }
 
     document.querySelectorAll(".zone-tab, .map-node").forEach((el) => el.addEventListener("click", () => renderZone(el.dataset.zone)));

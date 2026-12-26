@@ -1334,3 +1334,19 @@ dialog.staff::backdrop { background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(
 }
 .hero-photo > [hidden] { display: none; }
 @media print { .hero-carousel { display: none; } .hero-photo > .frame[hidden] { display: block; } .hero-photo > figcaption[hidden] { display: block; } }
+
+/* ---- top navigation: gooey gold pill (React Bits "GooeyNav"). Off while the links are folded into the menu button ---- */
+.gn-canvas, .gn-fallback, .gn-ink { display: none; }
+@media (min-width: 1061px) {
+  html:not(.nav-compact) .nav.gooey { position: relative; isolation: isolate; gap: 2px; }
+  html:not(.nav-compact) .nav.gooey > a { position: relative; z-index: 1; padding: 8px 13px; border: 0; border-radius: 999px; color: var(--fg-2); transition: color 0.2s ease; }
+  html:not(.nav-compact) .nav.gooey > a:hover, html:not(.nav-compact) .nav.gooey > a.active { color: var(--fg); }
+  html:not(.nav-compact) .nav.gooey > a:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+  html:not(.nav-compact) .nav.gooey > .gn-canvas { display: block; position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; }
+  html:not(.nav-compact) .nav.gooey > .gn-ink { display: flex; gap: 2px; position: absolute; inset: 0; z-index: 2; color: #17130a; visibility: hidden; clip-path: inset(100%); pointer-events: none; }
+  .gn-ink-item { padding: 8px 13px; font-size: 15px; font-weight: 600; line-height: inherit; white-space: nowrap; }
+  body.long .gn-ink-item { font-size: 14.5px; }
+  html:not(.nav-compact) .nav.gooey.gn-nogl > .gn-canvas { display: none; }
+  html:not(.nav-compact) .nav.gooey.gn-nogl > .gn-fallback { display: block; position: absolute; top: 0; left: 0; z-index: 0; border-radius: 999px; background: var(--gold); pointer-events: none; transition: transform 0.35s cubic-bezier(.2,.8,.2,1), width 0.35s cubic-bezier(.2,.8,.2,1), opacity 0.2s; }
+}
+@media print { .gn-canvas, .gn-fallback, .gn-ink { display: none !important; } }
