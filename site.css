@@ -571,6 +571,7 @@ body.long .nav a { font-size: 14.5px; }
 .pick.active::after { content: "✓"; position: absolute; top: -9px; inset-inline-end: -9px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--gold-2); color: #1a1405; font-size: 15px; font-weight: 800; }
 .pick:focus-visible, .cal-jump:focus-visible, details.more summary:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
 .pick.venue { justify-content: flex-start; text-align: start; padding: 10px; min-height: 84px; }
+.pick-grid.venues .pick.venue:nth-child(odd):nth-last-child(2) { grid-column: 1 / -1; }   /* an odd last venue fills its row */
 .pick.venue img { width: 76px; height: 64px; object-fit: cover; border-radius: 9px; flex-shrink: 0; }
 .pick.venue span { display: grid; gap: 3px; min-width: 0; }
 .pick.venue small { font-size: 14.5px; color: var(--fg-3); line-height: 1.3; }
