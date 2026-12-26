@@ -19,7 +19,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=63">
+<link rel="stylesheet" href="site.css?v=64">
 </head>
 <body data-lang="en">
 <canvas class="rays-bg" id="raysBg" aria-hidden="true"></canvas>
@@ -210,7 +210,7 @@
         <button class="zone-tab" data-zone="beach">Beach Club (Daily)</button>
     </div>
     <div class="map-wrap">
-      <div class="beach-map" id="beachMap" role="img" aria-label="Harmony Beach Club venue map: parking, entry and tickets, main party area, DJ booth and VIP area, bars, kitchen and toilets" hidden></div>
+      <div class="beach-map" id="beachMap" role="group" aria-label="Harmony Beach Club seen from above, with the Sunrise Deck and the Green Room marked" hidden></div>
       <svg id="forestMap" viewBox="0 0 1171 562" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Magic Forest site map">
         <image href="img/site_map.webp" x="0" y="0" width="1171" height="440"></image>
         <g class="map-node whole" data-zone="full"><path class="hot" d="M8 300 C8.8,293.7 33.8,295.2 40 297 C46.2,298.8 63.0,313.4 70 318 C77.0,322.6 102.0,341.5 110 343 C118.0,344.5 141.0,337.5 150 333 C159.0,328.5 189.0,304.5 200 298 C211.0,291.5 247.0,273.0 260 268 C273.0,263.0 317.7,251.5 330 248 C342.3,244.5 376.0,237.3 383 233 C390.0,228.7 395.3,210.5 400 205 C404.7,199.5 423.2,184.5 430 178 C436.8,171.5 459.0,143.0 468 140 C477.0,137.0 506.8,147.0 520 148 C533.2,149.0 583.0,149.3 600 150 C617.0,150.7 675.8,154.2 690 155 C704.2,155.8 734.0,160.2 742 158 C750.0,155.8 764.2,138.3 770 133 C775.8,127.7 792.0,109.0 800 105 C808.0,101.0 840.0,97.0 850 93 C860.0,89.0 889.0,69.3 900 65 C911.0,60.7 948.0,53.2 960 50 C972.0,46.8 1009.8,36.6 1020 33 C1030.2,29.4 1053.8,14.3 1062 14 C1070.2,13.7 1093.2,23.4 1102 30 C1110.8,36.6 1140.2,70.0 1150 80 C1159.8,90.0 1192.1,119.0 1200 130 C1207.9,141.0 1226.4,177.0 1229 190 C1231.6,203.0 1230.7,247.8 1226 260 C1221.3,272.2 1192.6,302.8 1182 312 C1171.4,321.2 1133.2,345.8 1120 352 C1106.8,358.2 1067.0,371.2 1050 374 C1033.0,376.8 967.0,379.4 950 380 C933.0,380.6 893.0,380.0 880 380 C867.0,380.0 831.0,382.8 820 380 C809.0,377.2 780.0,355.3 770 352 C760.0,348.7 732.0,347.5 720 347 C708.0,346.5 663.0,346.7 650 347 C637.0,347.3 600.5,348.0 590 350 C579.5,352.0 554.0,362.5 545 367 C536.0,371.5 509.5,389.2 500 395 C490.5,400.8 458.0,420.7 450 425 C442.0,429.3 435.0,436.6 420 438 C405.0,439.4 332.0,438.9 300 439 C268.0,439.1 123.8,439.0 100 439 C76.2,439.0 68.8,446.9 62 439 C55.2,431.1 37.4,373.9 32 360 C26.6,346.1 7.2,306.3 8 300Z"></path></g>
@@ -324,8 +324,9 @@
     </div>
     <div class="pair venue-photos">
       <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/gfloor_bamboo.jpg" alt="G-Floor stage lit in red with a full crowd" loading="lazy" decoding="async" width="1280" height="853"></span><figcaption><span class="t-en" data-i="49">G-Floor — Full Crowd at the Stage</span><span class="t-th">G-Floor — ผู้ชมเต็มหน้าเวที</span></figcaption></figure>
-      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/gfloor_lasers.jpg" alt="G-Floor bamboo arch with lasers" loading="lazy" decoding="async" width="720" height="480"></span><figcaption><span class="t-en" data-i="50">Illuminated Laser Canopy</span><span class="t-th">ระบบแสงและเลเซอร์เต็มรูปแบบ</span></figcaption></figure>
+      <figure><span class="frame" tabindex="0" role="button"><img class="photo pos-lower" src="img/gfloor_dj_view.jpg" alt="G-Floor seen from the VIP deck behind the DJ booth, with the crowd and lit trees in front" loading="lazy" decoding="async" width="1440" height="1439"></span><figcaption><span class="t-en" data-i="50">G-Floor — View from the VIP Area Behind the DJ</span><span class="t-th">G-Floor — มุมมองจากโซน VIP หลังบูธดีเจ</span></figcaption></figure>
     </div>
+    <figure class="venue-wide"><span class="frame" tabindex="0" role="button"><img class="photo" src="img/gfloor_cave_stages.jpg" alt="G-Floor stage with lasers and a full crowd on the left, The Cave with guests on the right" loading="lazy" decoding="async" width="1586" height="608"></span><figcaption>G-Floor · The Cave</figcaption></figure>
     <ul class="facts facts-row">
       <li><span class="t-en" data-i="52"><strong>Signature Bamboo Arch:</strong> Organic Magic Forest architecture wrapped in precision lighting and beams.</span><span class="t-th"><strong>ซุ้มไม้ไผ่ซิกเนเจอร์:</strong> สถาปัตยกรรมธรรมชาติผสานระบบไฟและเลเซอร์สุดล้ำ</span></li>
       <li><span class="t-en" data-i="53"><strong>Music Focus:</strong> Boutique Melodic Techno, Afro House, Deep House, and curated label showcases.</span><span class="t-th"><strong>แนวดนตรีที่เหมาะสม:</strong> Melodic Techno, Afro House, Deep House และโชว์เคสค่ายเพลงบูทีค</span></li>
@@ -392,11 +393,30 @@
       <div class="venue-title"><h2>Green Room</h2><span class="badge">5–50 <span class="t-en" data-i="56">Guests</span><span class="t-th">ท่าน</span></span></div>
     </div>
     <div class="cols venue-solo">
-      <figure><span class="frame" tabindex="0" role="button"><img class="photo" src="img/green_room.jpg" alt="Green Room at Harmony Beach Club: green lounge seating and dining tables on a covered deck facing the sea at dusk" loading="lazy" decoding="async" width="576" height="650"></span><figcaption><span class="t-en" data-i="240">Green Room — Sea-View Deck at Harmony Beach Club (Ban Tai Bay)</span><span class="t-th">Green Room — ระเบียงวิวทะเลที่ Harmony Beach Club (อ่าวบ้านใต้)</span></figcaption></figure>
+      <figure><span class="frame" tabindex="0" role="button" data-carousel><img class="photo" src="img/green_room_sunset.jpg" alt="Green Room at Harmony Beach Club at sunset: guests dining at green lounge seats on a covered deck facing the sea" loading="lazy" decoding="async" width="768" height="1143"><img class="photo" src="img/green_room_dinner.jpg" alt="A group of guests with a cake at a dinner table in the Green Room at night, the sea behind them" loading="lazy" decoding="async" width="1024" height="768"><img class="photo" src="img/green_room.jpg" alt="Green Room at Harmony Beach Club: green lounge seating and dining tables on a covered deck facing the sea at dusk" loading="lazy" decoding="async" width="576" height="650"></span><figcaption><span class="t-en" data-i="240">Green Room — Sea-View Deck at Harmony Beach Club (Ban Tai Bay)</span><span class="t-th">Green Room — ระเบียงวิวทะเลที่ Harmony Beach Club (อ่าวบ้านใต้)</span></figcaption></figure>
       <ul class="facts">
         <li><span class="t-en" data-i="241"><strong>Weddings, Birthdays &amp; Dinners:</strong> Good for weddings, birthdays, dinners and other small events.</span><span class="t-th"><strong>งานแต่งงาน วันเกิด และดินเนอร์:</strong> เหมาะกับงานแต่งงาน งานวันเกิด ดินเนอร์ และงานขนาดเล็กอื่น ๆ</span></li>
         <li><span class="t-en" data-i="242"><strong>5 to 50 Guests, Exclusive Area:</strong> A private area for a small party, with beach access and a view of Koh Samui.</span><span class="t-th"><strong>5 ถึง 50 ท่าน พื้นที่ส่วนตัว:</strong> พื้นที่เฉพาะสำหรับปาร์ตี้กลุ่มเล็ก เดินลงชายหาดได้ และมองเห็นวิวเกาะสมุย</span></li>
-        <li><span class="t-en" data-i="243"><strong>Hours &amp; Price on Request:</strong> Tell us your date and group size in the enquiry form, and we will confirm what is possible.</span><span class="t-th"><strong>เวลาและราคา สอบถามได้:</strong> แจ้งวันที่และจำนวนแขกในแบบฟอร์มสอบถาม แล้วเราจะยืนยันว่าจัดได้อย่างไร</span></li>
+        <li><span class="t-en" data-i="243"><strong>Midday to Midnight:</strong> Available from 12:00 to 00:00.</span><span class="t-th"><strong>เที่ยงวันถึงเที่ยงคืน:</strong> เปิดให้ใช้ตั้งแต่ 12:00 ถึง 00:00 น.</span></li>
+        <li><span class="t-en" data-i="244"><strong>Minimum Spend from 50,000 THB:</strong> About US$1,470. The price is in Thai baht; the amount in your currency is a rough guide. Tell us your date and group size in the enquiry form.</span><span class="t-th"><strong>ยอดใช้จ่ายขั้นต่ำเริ่มต้น 50,000 บาท:</strong> แจ้งวันที่และจำนวนแขกในแบบฟอร์มสอบถาม</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="sunrise-deck" data-nav="beach">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow"><span class="t-en" data-i="245">09 — WELLNESS &amp; ACTIVITIES</span><span class="t-th">09 — เวลเนสและกิจกรรม</span></span>
+      <div class="venue-title"><h2>Sunrise Deck</h2><span class="badge">5–30 <span class="t-en" data-i="56">Guests</span><span class="t-th">ท่าน</span></span></div>
+      <p class="lede"><span class="t-en" data-i="246">Harmony Beach Club • Near the Pool</span><span class="t-th">Harmony Beach Club • ใกล้สระว่ายน้ำ</span></p>
+    </div>
+    <div class="cols venue-solo">
+      <figure><span class="frame" tabindex="0" role="button" data-carousel><img class="photo pos-lower" src="img/sunrise_food_pool.jpg" alt="Food on a table at Harmony Beach Club, with loungers, the pool and the sea behind" loading="lazy" decoding="async" width="1122" height="1402"><img class="photo pos-lower" src="img/sunrise_drinks_pizza.jpg" alt="Two drinks and a pizza on a table at Harmony Beach Club, with the pool, the moon sculpture and the sea behind" loading="lazy" decoding="async" width="941" height="1396"><img class="photo pos-lower" src="img/sunrise_sea_view.jpg" alt="Three guests with drinks sitting under a bamboo shade, looking out over the sea" loading="lazy" decoding="async" width="901" height="1600"><img class="photo pos-lower" src="img/sunrise_bamboo_shade.jpg" alt="Two guests at a table under a woven bamboo shade beside the sea" loading="lazy" decoding="async" width="1370" height="1600"><img class="photo" src="img/sunrise_palms_tables.jpg" alt="Guests at tables and loungers under palm trees beside the sea" loading="lazy" decoding="async" width="756" height="558"><img class="photo" src="img/sunrise_night_guests.jpg" alt="Four guests laughing together at Harmony Beach Club at night" loading="lazy" decoding="async" width="1024" height="580"><img class="photo pos-lower" src="img/sunrise_sunset_seats.jpg" alt="Guests with drinks on loungers under a parasol beside the sea" loading="lazy" decoding="async" width="576" height="645"><img class="photo pos-lower" src="img/sunrise_loungers.jpg" alt="Three guests relaxing with drinks on a lounger beside the sea" loading="lazy" decoding="async" width="1104" height="1472"></span><figcaption>Sunrise Deck — Harmony Beach Club</figcaption></figure>
+      <ul class="facts">
+        <li><span class="t-en" data-i="247"><strong>Wellness &amp; Activities:</strong> Good for wellness sessions, group activities and similar calm events.</span><span class="t-th"><strong>เวลเนสและกิจกรรม:</strong> เหมาะกับคลาสเวลเนส กิจกรรมกลุ่ม และงานบรรยากาศสงบในลักษณะเดียวกัน</span></li>
+        <li><span class="t-en" data-i="248"><strong>Not the Best for Parties:</strong> This is a calm space. For a party, look at the Green Room or the rest of Harmony Beach Club.</span><span class="t-th"><strong>ไม่เหมาะกับปาร์ตี้:</strong> พื้นที่นี้เน้นความสงบ หากต้องการจัดปาร์ตี้ แนะนำ Green Room หรือโซนอื่นของ Harmony Beach Club</span></li>
+        <li><span class="t-en" data-i="249"><strong>Recommended for 5 to 30 Guests:</strong> Hours and price on request. Tell us your date and group size in the enquiry form.</span><span class="t-th"><strong>แนะนำสำหรับ 5 ถึง 30 ท่าน:</strong> เวลาและราคาสอบถามได้ โดยแจ้งวันที่และจำนวนแขกในแบบฟอร์มสอบถาม</span></li>
       </ul>
     </div>
   </div>
@@ -405,7 +425,7 @@
 <section id="operations" class="band" data-nav="operations">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en" data-i="78">09 — OPERATIONS &amp; INFRASTRUCTURE</span><span class="t-th">09 — ระบบปฏิบัติการและความปลอดภัย</span></span>
+      <span class="eyebrow"><span class="t-en" data-i="78">10 — OPERATIONS &amp; INFRASTRUCTURE</span><span class="t-th">10 — ระบบปฏิบัติการและความปลอดภัย</span></span>
       <h2><span class="t-en" data-i="79">Proven Site Logistics, Security &amp; Guest Flow</span><span class="t-th">ระบบโลจิสติกส์ ความปลอดภัย และการจัดการฝูงชนระดับมาตรฐาน</span></h2>
       <p class="lede"><span class="t-en" data-i="80">Drone-Verified Grounds + Uniformed Team</span><span class="t-th">พื้นที่จริงพร้อมทีมรักษาความปลอดภัยในเครื่องแบบ</span></p>
     </div>
@@ -432,7 +452,7 @@
 <section id="pricing" data-nav="pricing">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en" data-i="97">10 — TIERED PRICING &amp; COMMERCIAL FRAMEWORK</span><span class="t-th">10 — อัตราค่าเช่าสถานที่และโครงสร้างข้อเสนอ</span></span>
+      <span class="eyebrow"><span class="t-en" data-i="97">11 — TIERED PRICING &amp; COMMERCIAL FRAMEWORK</span><span class="t-th">11 — อัตราค่าเช่าสถานที่และโครงสร้างข้อเสนอ</span></span>
       <h2><span class="t-en" data-i="98">Venue Rental Tiers, 7-Day Window &amp; Production Takeover</span><span class="t-th">แพ็กเกจเช่าสถานที่ สิทธิ์ใช้งาน 7 วัน และออปชัน Standard of Halfmoon</span></h2>
       <p class="lede"><span class="t-en" data-i="99">Draft Contract Available Upon Clear Format</span><span class="t-th">ขอดูร่างสัญญาเช่าได้ทันทีเมื่อรูปแบบงานชัดเจน</span></p>
     </div>
@@ -484,7 +504,7 @@
 <section id="dates" class="band" data-nav="dates">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en" data-i="126">11 — OFFICIAL 2027 SCHEDULE</span><span class="t-th">11 — ปฏิทินทางการปี 2027</span></span>
+      <span class="eyebrow"><span class="t-en" data-i="126">12 — OFFICIAL 2027 SCHEDULE</span><span class="t-th">12 — ปฏิทินทางการปี 2027</span></span>
       <h2><span class="t-en" data-i="127">2027 Halfmoon Calendar &amp; Date Picker</span><span class="t-th">ปฏิทิน Halfmoon ปี 2027 — คลิกเลือกวันที่ต้องการ</span></h2>
     </div>
     <div class="cal-bar">
@@ -515,7 +535,7 @@
 <section id="enquire" data-nav="enquire">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en" data-i="136">12 — INTERACTIVE INQUIRY BUILDER</span><span class="t-th">12 — เครื่องมือวางแผนเช่าและสร้างอีเมล</span></span>
+      <span class="eyebrow"><span class="t-en" data-i="136">13 — INTERACTIVE INQUIRY BUILDER</span><span class="t-th">13 — เครื่องมือวางแผนเช่าและสร้างอีเมล</span></span>
       <h2><span class="t-en" data-i="137">Send Us Your Enquiry</span><span class="t-th">ส่งคำถามถึงเรา</span></h2>
       <p class="lede"><span class="t-en" data-i="138">Answer a few short questions, then press one button. Nothing is sent until you press it.</span><span class="t-th">ตอบคำถามสั้น ๆ ไม่กี่ข้อ แล้วกดปุ่มเดียวเพื่อส่ง ระบบจะไม่ส่งอะไรจนกว่าคุณจะกดปุ่ม</span></p>
     </div>
@@ -541,6 +561,7 @@
             <button type="button" class="pick venue" role="radio" aria-checked="false" data-for="inqZone" data-value="The Cave — Intimate Private Zone"><img src="img/the_cave.jpg" alt="" loading="lazy"><span><b>The Cave</b><small>Intimate Private Zone</small></span></button>
             <button type="button" class="pick venue" role="radio" aria-checked="false" data-for="inqZone" data-value="Harmony Beach Club — Secondary Daily Beachfront"><img src="img/beach_performers.jpg" alt="" loading="lazy"><span><b>Harmony Beach Club</b><small>Daily Beachfront</small></span></button>
             <button type="button" class="pick venue" role="radio" aria-checked="false" data-for="inqZone" data-value="Green Room — Intimate Beachfront Zone (Harmony Beach Club)"><img src="img/green_room.jpg" alt="" loading="lazy"><span><b>Green Room</b><small>Intimate Beachfront Zone</small></span></button>
+            <button type="button" class="pick venue" role="radio" aria-checked="false" data-for="inqZone" data-value="Sunrise Deck — Wellness &amp; Activities (Harmony Beach Club)"><img src="img/sunrise_food_pool.jpg" alt="" loading="lazy"><span><b>Sunrise Deck</b><small>Wellness &amp; Activities</small></span></button>
             <button type="button" class="pick venue" role="radio" aria-checked="false" data-for="inqZone" data-value="2-Day Combo (Harmony Beach Club + Magic Forest)"><img src="img/drone_wide.jpg" alt="" loading="lazy"><span><b>2-Day Combo</b><small>Beach Club + Magic Forest</small></span></button>
             <button type="button" class="pick unsure" role="radio" aria-checked="false" data-for="inqZone" data-value="Not sure yet — please advise"><b><span class="t-en" data-i="187">Not sure yet</span><span class="t-th">ยังไม่แน่ใจ</span></b></button>
           </div>
@@ -551,6 +572,7 @@
             <option>The Cave — Intimate Private Zone</option>
             <option>Harmony Beach Club — Secondary Daily Beachfront</option>
             <option>Green Room — Intimate Beachfront Zone (Harmony Beach Club)</option>
+            <option>Sunrise Deck — Wellness &amp; Activities (Harmony Beach Club)</option>
             <option>2-Day Combo (Harmony Beach Club + Magic Forest)</option>
             <option>Not sure yet — please advise</option>
           </select>
@@ -675,7 +697,7 @@
       </div>
       <div class="area-card" id="areaCard" hidden>
         <svg id="areaMap" viewBox="0 0 1171 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Area included with the selected venue"></svg>
-        <img id="areaPhoto" src="img/harmony_beach_map.svg" alt="Harmony Beach Club venue map" loading="lazy" hidden>
+        <div id="areaPhoto" role="img" aria-label="Harmony Beach Club seen from above, with the chosen area marked" hidden></div>
         <p id="areaName"></p>
       </div>
       </div>
@@ -687,7 +709,7 @@
 <section id="faq" class="band" data-nav="faq">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow"><span class="t-en" data-i="159">13 — EXECUTIVE FAQ &amp; DIRECT CONTACT</span><span class="t-th">13 — คำถามที่พบบ่อยและช่องทางติดต่อ</span></span>
+      <span class="eyebrow"><span class="t-en" data-i="159">14 — EXECUTIVE FAQ &amp; DIRECT CONTACT</span><span class="t-th">14 — คำถามที่พบบ่อยและช่องทางติดต่อ</span></span>
       <h2><span class="t-en" data-i="160">Frequently asked questions</span><span class="t-th">คำถามที่พบบ่อย</span></h2>
     </div>
     <div class="faq">
@@ -875,7 +897,7 @@
   </div>
 </div>
 
-<script src="rays.js?v=63" defer></script>
-<script src="site.js?v=63" defer></script>
+<script src="rays.js?v=64" defer></script>
+<script src="site.js?v=64" defer></script>
 </body>
 </html>

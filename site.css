@@ -214,6 +214,7 @@ figure > figcaption { transition: color 0.3s; }
 .venue-photos { gap: 24px; }
 .venue-photos .frame { aspect-ratio: 3 / 2; }
 .venue-solo { align-items: center; }
+.venue-wide { margin-top: 28px; }   /* one wide picture under a venue's photos, shown whole */
 .venue-solo .frame { aspect-ratio: 4 / 3; }
 .facts-row { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 48px; margin-top: 40px; }
 .facts-row li:last-child { border-bottom: 0; }
@@ -254,6 +255,7 @@ figure > figcaption { transition: color 0.3s; }
 .gallery figure:first-child .frame { flex: 1; min-height: 0; aspect-ratio: auto; }
 /* the large first tile takes its height from the two rows beside it, whatever the shape of its photo */
 .gallery figure:first-child .photo { position: absolute; inset: 0; }
+.photo.pos-lower { object-position: 50% 68%; }   /* a tall or square photo in a wide tile: keep the lower part in view */
 .photo.pos-upper { object-position: 50% 34%; }   /* a tall photo in a wide tile: keep the upper part in view */
 .gallery .frame { aspect-ratio: 3 / 2; }
 .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 64px; }
@@ -756,19 +758,20 @@ html::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ffe9a
 html::-webkit-scrollbar-corner { background: #070708; }
 @supports (-moz-appearance: none) { html { scrollbar-width: thin; scrollbar-color: #d4a845 #070708; } }
 
-/* Harmony Beach Club map: drawn for a light page, so it sits on a cream card */
-.beach-map { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; background: #f6f1e4; border-radius: 14px; padding: 10px; }
+/* Harmony Beach Club map: the owner's aerial photo with the Sunrise Deck and the Green Room outlined (colours follow the owner's marked copy) */
+.beach-map { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
 .beach-map[hidden] { display: none; }
-.area-card #areaPhoto { aspect-ratio: 800 / 1030; object-fit: contain; background: #f6f1e4; max-width: 300px; margin: 0 auto; }
-.area-card #areaPhoto { object-fit: cover; object-position: right center; }
-
-/* Harmony Beach Club map sits straight on the dark page */
-.beach-map { background: none; padding: 0; border-radius: 0; max-width: 900px; }
-.beach-map svg { display: block; width: 100%; height: auto; }
-.area-card #areaPhoto { background: none; }
-.beach-map { max-width: 620px; }
-.area-card #areaPhoto { aspect-ratio: 830 / 1040; object-fit: contain; object-position: center; }
-.beach-map { max-width: 720px; }
+.bm-svg { display: block; width: 100%; height: auto; border-radius: 14px; }
+.map-wrap .bm-svg { min-width: 0; max-width: none; }   /* the wide Magic Forest plan scrolls sideways on a phone; this tall photo must not */
+.area-card #areaPhoto { max-width: 300px; margin: 0 auto; }
+.bm-svg .bm-sunrise { --bm: #ff9d5c; }
+.bm-svg .bm-green { --bm: #4fdc8f; }
+.bm-area { fill: color-mix(in srgb, var(--bm) 16%, transparent); stroke: var(--bm); stroke-width: 6; stroke-linejoin: round; transition: fill 0.2s, stroke-width 0.2s; }
+.bm-tag rect { fill: rgba(10, 10, 12, 0.84); stroke: var(--bm); stroke-width: 3; }
+.bm-tag text { fill: #fff; font: 700 44px Inter, "Segoe UI", Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.bm-svg a { cursor: pointer; outline: none; }
+.bm-svg a:hover .bm-area, .bm-svg a:focus-visible .bm-area { fill: color-mix(in srgb, var(--bm) 34%, transparent); stroke-width: 9; }
+.bm-svg a:focus-visible .bm-tag rect { stroke: #fff; }
 
 /* bring Halfmoon to your city */
 .bring-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin-top: 12px; padding: 24px 28px; border: 1px solid rgba(212, 168, 69, 0.4); border-radius: 16px; background: rgba(212, 168, 69, 0.06); }

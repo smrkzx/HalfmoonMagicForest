@@ -1,6 +1,20 @@
 // Halfmoon Magic Forest — venue rental site: language, zone map, calendar, enquiry builder, offline.
 (function () {
   let lang = "en";
+  // Harmony Beach Club map: the owner's aerial photo (768 x 1364) with the two rentable areas, traced from the owner's marked copy of it.
+  // Each area: key, name, section it opens, outline, and where its name tag sits (x, y, width).
+  const BEACH_AREAS = [
+    ["sunrise", "Sunrise Deck", "#sunrise-deck", "M515 777 C518 794 523 816 515 831 C507 845 486 858 465 864 C444 870 410 866 389 867 C369 868 356 868 343 868 C330 869 321 869 312 870 C302 871 295 872 287 872 C279 873 271 873 264 873 C257 873 250 873 242 873 C235 873 228 873 220 873 C212 873 205 873 195 873 C186 874 178 873 164 875 C150 877 132 883 110 886 C88 889 50 897 32 891 C14 886 8 867 3 852 C-1 837 4 817 4 800 C4 783 3 768 3 751 C4 735 0 717 5 702 C10 687 19 672 31 662 C44 651 64 645 79 639 C94 633 108 628 121 624 C134 621 147 618 159 616 C171 614 183 613 194 613 C205 612 215 612 225 613 C235 614 245 615 255 617 C265 618 274 619 284 621 C293 623 302 625 312 628 C322 631 331 633 342 637 C353 640 364 643 377 647 C389 651 403 656 417 663 C430 670 447 677 460 688 C473 699 487 712 496 727 C505 742 511 759 515 777Z", 258, 700, 344],
+    ["green", "Green Room", "#green-room", "M767 816 C767 826 767 835 767 845 C767 855 767 866 767 877 C767 889 767 901 767 917 C767 932 767 947 767 970 C767 992 772 1029 765 1051 C759 1072 744 1092 727 1100 C711 1108 685 1101 666 1097 C646 1093 627 1085 610 1076 C593 1068 578 1057 563 1048 C549 1038 535 1028 524 1017 C513 1006 499 999 496 981 C493 964 504 933 509 914 C513 895 519 881 522 870 C525 858 524 852 524 844 C524 837 524 830 524 823 C524 817 524 810 524 804 C524 797 524 791 524 784 C524 777 524 770 523 762 C523 753 523 745 522 733 C521 722 518 708 518 692 C517 675 516 655 520 634 C523 614 528 588 539 571 C549 555 566 544 582 534 C599 525 619 517 637 514 C656 512 677 516 695 520 C714 524 737 523 749 538 C760 553 764 585 767 608 C770 631 767 658 767 677 C767 696 767 708 767 722 C767 735 767 746 767 757 C767 768 767 777 767 787 C767 797 767 806 767 816Z", 618, 610, 292]
+  ];
+  // links: true on the zone map (pressing an area opens its section); false in the enquiry form, where it only shows the chosen area
+  function beachMapSvg(links) {
+    const one = (a) => {
+      const body = '<path class="bm-area" d="' + a[3] + '"/><g class="bm-tag" transform="translate(' + a[4] + " " + a[5] + ')"><rect x="' + (-a[6] / 2) + '" y="-32" width="' + a[6] + '" height="64" rx="32"/><text y="1">' + a[1] + "</text></g>";
+      return links ? '<a class="bm-' + a[0] + '" href="' + a[2] + '" aria-label="' + a[1] + '">' + body + "</a>" : '<g class="bm-' + a[0] + '" data-area="' + a[0] + '">' + body + "</g>";
+    };
+    return '<svg class="bm-svg" viewBox="0 0 768 1364" xmlns="http://www.w3.org/2000/svg"><image href="img/beach_aerial_map.jpg" x="0" y="0" width="768" height="1364"/>' + BEACH_AREAS.map(one).join("") + "</svg>";
+  }
   let calFilter = "all";
   let selectedDate = "Jan 15–16, 2027 (Full 2-Day Festival)";
   let selectedZone = "full";
@@ -180,7 +194,7 @@
     if (!z) return;
     const data = pack ? pack.zones[key] : z[lang];
     document.querySelectorAll(".zone-tab").forEach((t) => t.classList.toggle("active", t.dataset.zone === key));
-    { const sv = document.getElementById("forestMap"); if (sv) { sv.classList.toggle("is-full", key === "full"); sv.style.display = key === "beach" ? "none" : ""; } const bm = document.getElementById("beachMap"); if (bm) { bm.hidden = key !== "beach"; if (key === "beach" && !bm.dataset.loaded) { bm.dataset.loaded = "1"; fetch("img/harmony_beach_map.svg").then((r) => r.text()).then((t) => { bm.innerHTML = t.slice(t.indexOf("<svg")); }).catch(() => { bm.dataset.loaded = ""; }); } } }
+    { const sv = document.getElementById("forestMap"); if (sv) { sv.classList.toggle("is-full", key === "full"); sv.style.display = key === "beach" ? "none" : ""; } const bm = document.getElementById("beachMap"); if (bm) { bm.hidden = key !== "beach"; if (key === "beach" && !bm.dataset.loaded) { bm.dataset.loaded = "1"; bm.innerHTML = beachMapSvg(true); } } }
     document.querySelectorAll(".map-node").forEach((n) => n.classList.toggle("active", n.dataset.zone === key || (key === "full" && n.classList.contains("area")) || (key !== "beach" && n.classList.contains("shared"))));
     const imgEl = document.getElementById("zoneImg");
     if (imgEl) imgEl.src = "img/" + z.img + ".jpg";
@@ -911,14 +925,15 @@ void main() {
   }
   // ---- photo frames: each frame takes the shape of its photo, so the whole photo shows with no bands and no cropping ----
   (function () {
-    const AR = {"beach_dj_crowd":1.5,"beach_guests_cheer":1.5,"beach_jenga_duo":1.5,"beach_jenga_group":1.5,"beach_jenga_table":1.5,"beach_performers":1.5,"cave_guests":1.5,"beach_drone_map":1.333,"beach_fire_show":1.499,"beach_lounge_day":1.501,"beach_night_guests":1.501,"beach_pool_moon":0.8,"drone_center":1.778,"drone_parking":1.773,"drone_wide":1.773,"forest_aerial_day":0.563,"gfloor_bamboo":1.501,"green_room":0.886,"gfloor_lasers":1.5,"halfmoon-festival-logo":6.897,"halfmoon-seal":1,"icon-512":1,"og":1.905,"past_arena_night":1.5,"past_canopy_lasers":1.5,"past_guests_canopy":1.5,"past_guests_floor":1.5,"past_lasers":1.662,"past_lasers_floor":1.5,"past_stage_back":1.5,"past_stage_gold":1.5,"past_stage_palms":1.333,"poster_2027":0.563,"poster_2027_wide":1.911,"prime_canopy":1.778,"prime_canopy_crowd":1.5,"prime_vip":1.772,"security":1.6,"site_map":2.661,"the_cave":1.341};
+    const AR = {"beach_dj_crowd":1.5,"beach_guests_cheer":1.5,"beach_jenga_duo":1.5,"beach_jenga_group":1.5,"beach_jenga_table":1.5,"beach_performers":1.5,"cave_guests":1.5,"beach_drone_map":1.333,"beach_fire_show":1.499,"beach_lounge_day":1.501,"beach_night_guests":1.501,"beach_pool_moon":0.8,"drone_center":1.778,"drone_parking":1.773,"drone_wide":1.773,"forest_aerial_day":0.563,"gfloor_bamboo":1.501,"green_room":0.886,"sunrise_food_pool":0.800,"sunrise_drinks_pizza":0.674,"sunrise_sea_view":0.563,"sunrise_bamboo_shade":0.856,"sunrise_palms_tables":1.355,"sunrise_night_guests":1.766,"sunrise_sunset_seats":0.893,"sunrise_loungers":0.750,"beach_aerial_map":0.563,"green_room_sunset":0.672,"green_room_dinner":1.333,"gfloor_dj_view":1,"gfloor_cave_stages":2.609,"gfloor_lasers":1.5,"halfmoon-festival-logo":6.897,"halfmoon-seal":1,"icon-512":1,"og":1.905,"past_arena_night":1.5,"past_canopy_lasers":1.5,"past_guests_canopy":1.5,"past_guests_floor":1.5,"past_lasers":1.662,"past_lasers_floor":1.5,"past_stage_back":1.5,"past_stage_gold":1.5,"past_stage_palms":1.333,"poster_2027":0.563,"poster_2027_wide":1.911,"prime_canopy":1.778,"prime_canopy_crowd":1.5,"prime_vip":1.772,"security":1.6,"site_map":2.661,"the_cave":1.341};
     const fit = (img) => {
       const inCarousel = img.parentElement.classList.contains("pc-track");
       if (inCarousel && !img.hasAttribute("data-on")) return;
       const frame = img.closest(".frame"); if (!frame || (!frame.classList.contains("fit") && getComputedStyle(img).objectFit === "cover")) return;   // tile grids fill their tiles instead
       const key = (img.getAttribute("src") || "").replace(/^.*\//, "").replace(/\.\w+(\?.*)?$/, "");
       // a carousel keeps one shape (3:2) for all its photos, so the page does not grow and shrink as they change; edges are trimmed, pressing opens the whole photo
-      const ar = inCarousel ? 1.5 : img.naturalWidth && img.complete ? img.naturalWidth / img.naturalHeight : AR[key] || (+img.getAttribute("width") / +img.getAttribute("height"));
+      const fixed = inCarousel || !!img.closest(".venue-photos");   // two photos side by side keep the same shape too (owner's request)
+      const ar = fixed ? 1.5 : img.naturalWidth && img.complete ? img.naturalWidth / img.naturalHeight : AR[key] || (+img.getAttribute("width") / +img.getAttribute("height"));
       if (!ar || !isFinite(ar)) return;
       frame.style.setProperty("--ar", ar.toFixed(4)); frame.classList.add("fit");
     };
@@ -1656,7 +1671,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=63";
+      const s = document.createElement("script"); s.src = "staff.js?v=64";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -1982,11 +1997,16 @@ void main() {
       });
     }
     const v = document.getElementById("inqZone").value;
-    const key = /^Full|^2-Day/.test(v) ? "full" : /^Prime/.test(v) ? "prime" : /^G-Floor/.test(v) ? "gfloor" : /^The Cave/.test(v) ? "cave" : /^Harmony|^Green Room/.test(v) ? "beach" : "";
+    const key = /^Full|^2-Day/.test(v) ? "full" : /^Prime/.test(v) ? "prime" : /^G-Floor/.test(v) ? "gfloor" : /^The Cave/.test(v) ? "cave" : /^Harmony|^Green Room|^Sunrise Deck/.test(v) ? "beach" : "";
     card.hidden = !key;
     if (!key) return;
     svg.style.display = key === "beach" ? "none" : "";
     photo.hidden = key !== "beach";
+    if (key === "beach") {   // the aerial map: the Green Room or the Sunrise Deck alone when one is chosen, both for the whole beach club
+      if (!photo.firstChild) photo.innerHTML = beachMapSvg(false);
+      const only = /^Green Room/.test(v) ? "green" : /^Sunrise Deck/.test(v) ? "sunrise" : "";
+      photo.querySelectorAll("[data-area]").forEach((g) => { g.style.display = only && g.dataset.area !== only ? "none" : ""; });
+    }
     svg.querySelectorAll(".mini").forEach((p) => {
       const k = p.dataset.k;
       p.classList.toggle("on", key === "full" ? k === "whole" : k === key);
@@ -2125,7 +2145,7 @@ void main() {
       // photo file → [zone, -, -, label]; beach photos ping the Beach Club, the rest ping the Magic Forest
       const SPOTS = {
         gfloor_lasers: ["gfloor", 425, 266, "G-Floor · Bamboo Arch"],
-        gfloor_bamboo: ["gfloor", 425, 266, "G-Floor · Bamboo Garden"],
+        gfloor_bamboo: ["gfloor", 425, 266, "G-Floor · Bamboo Garden"], gfloor_dj_view: ["gfloor", 425, 266, "G-Floor · DJ Booth"], gfloor_cave_stages: ["gfloor", 425, 266, "G-Floor · The Cave"],
         the_cave: ["cave", 425, 116, "The Cave"], cave_guests: ["cave", 425, 116, "The Cave"],
         prime_canopy: ["prime", 632, 170, "Prime Stage · Star Canopy"], prime_canopy_crowd: ["prime", 632, 170, "Prime Stage · Star Canopy"],
         prime_vip: ["prime", 632, 262, "Prime Stage · VIP A & B"],
@@ -2141,7 +2161,8 @@ void main() {
         past_stage_back: ["forest", 0, 0, "Halfmoon Magic Forest"], past_stage_gold: ["forest", 0, 0, "Halfmoon Magic Forest"],
         beach_lounge_day: ["beach", 0, 0, "Harmony Beach Club · Lounge"], beach_night_guests: ["beach", 0, 0, "Harmony Beach Club · Night"],
         beach_pool_moon: ["beach", 250, 388, "Harmony Beach Club · Pool"],
-        green_room: ["beach", 0, 0, "Harmony Beach Club · Green Room"],
+        sunrise_food_pool: ["beach", 0, 0, "Harmony Beach Club · Sunrise Deck"], sunrise_drinks_pizza: ["beach", 0, 0, "Harmony Beach Club · Sunrise Deck"], sunrise_sea_view: ["beach", 0, 0, "Harmony Beach Club · Sunrise Deck"], sunrise_bamboo_shade: ["beach", 0, 0, "Harmony Beach Club · Sunrise Deck"], sunrise_palms_tables: ["beach", 0, 0, "Harmony Beach Club · Sunrise Deck"], sunrise_night_guests: ["beach", 0, 0, "Harmony Beach Club · Sunrise Deck"], sunrise_sunset_seats: ["beach", 0, 0, "Harmony Beach Club · Sunrise Deck"], sunrise_loungers: ["beach", 0, 0, "Harmony Beach Club · Sunrise Deck"],
+        green_room: ["beach", 0, 0, "Harmony Beach Club · Green Room"], green_room_sunset: ["beach", 0, 0, "Harmony Beach Club · Green Room"], green_room_dinner: ["beach", 0, 0, "Harmony Beach Club · Green Room"],
         beach_performers: ["beach", 380, 388, "Harmony Beach Club · Beachfront"], beach_guests_cheer: ["beach", 380, 388, "Harmony Beach Club · Beachfront"],
         beach_jenga_group: ["beach", 0, 0, "Harmony Beach Club · Beach Games"], beach_jenga_table: ["beach", 0, 0, "Harmony Beach Club · Beach Games"],
         beach_jenga_duo: ["beach", 0, 0, "Harmony Beach Club · Beach Games"],
