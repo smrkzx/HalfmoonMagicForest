@@ -1739,3 +1739,13 @@ dialog.staff { background: radial-gradient(120% 55% at 50% -12%, rgba(46, 92, 40
 
 /* ---- enquiry form: hint under a question ---- */
 .form.easy .field-hint { display: block; margin-top: 8px; font-size: 14.5px; line-height: 1.45; color: var(--fg-3); }
+
+/* ---- booking box: "I have sent my message" tick box ---- */
+.sent-check { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1.5px solid var(--line-2); border-radius: 14px; background: rgba(0, 0, 0, 0.28); font-size: 16.5px; font-weight: 600; line-height: 1.4; color: var(--fg); cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.sent-check input { appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 28px; height: 28px; margin: 0; border: 2px solid var(--gold); border-radius: 8px; background: transparent; display: grid; place-items: center; cursor: pointer; }
+.sent-check input:checked { background: var(--gold-2); border-color: var(--gold-2); }
+.sent-check input:checked::after { content: "✓"; color: #15120a; font-size: 18px; font-weight: 800; line-height: 1; }
+.sent-check input:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
+.sent-check:has(input:checked) { border-color: var(--gold-2); }
+.sent-check.need { border-color: #ff8f8f; box-shadow: 0 0 0 1px #ff8f8f; }
+.or-send { margin-top: 20px; }

@@ -19,7 +19,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=54">
+<link rel="stylesheet" href="site.css?v=55">
 </head>
 <body data-lang="en">
 <canvas class="rays-bg" id="raysBg" aria-hidden="true"></canvas>
@@ -624,6 +624,12 @@
         <h3><span class="t-en" data-i="155">Your message</span><span class="t-th">ข้อความของคุณ</span></h3>
         <p class="draft-note" id="draftNote"></p>
         <div class="email-preview" id="emailPreview"></div>
+        <p class="or-send" data-book="sendHead">First, send your message</p>
+        <div class="send-row">
+          <a class="btn btn-line" id="whatsappBtn" href="https://wa.me/66969897895" target="_blank" rel="noopener"><span class="t-en" data-i="156">Send via WhatsApp</span><span class="t-th">ส่งทาง WhatsApp</span></a>
+          <a class="btn btn-line" id="mailtoBtn" href="mailto:tripical@halfmoonfestival.com"><span class="t-en" data-i="157">Open in email</span><span class="t-th">เปิดแอปอีเมล</span></a>
+          <button class="btn btn-line" id="copyEmailBtn"><span class="t-en" data-i="158">Copy text</span><span class="t-th">คัดลอกข้อความ</span></button>
+        </div>
         <div class="book-box">
           <div id="authBox">
             <p class="book-lead" data-book="needAccount">Sign in with Google to request a date. Enquiries by WhatsApp or email need no account.</p>
@@ -634,17 +640,13 @@
             <p class="signed"><span data-book="signedInAs">Signed in as</span> <b class="auth-who"></b> <button type="button" class="link-btn open-profile" data-book="profile">My profile</button> <button type="button" class="link-btn open-profile" data-tab="bookings" data-book="myBookings">My bookings</button> <button type="button" class="link-btn sign-out" data-book="signOut">Sign out</button></p>
             <div class="field"><label for="inqContact" data-book="waOptional">WhatsApp number (optional)</label><input id="inqContact" type="text" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+66 81 234 5678"></div>
             <input id="inqWebsite" class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <p class="book-lead" data-book="sendFirst">Before you request the date, send your message by WhatsApp or email with the buttons above.</p>
+            <label class="sent-check"><input type="checkbox" id="inqSent"><span data-book="sentConfirm">I have sent my message by WhatsApp or email</span></label>
             <button type="button" class="btn btn-gold" id="bookBtn" data-book="btn">Request this date</button>
             <p class="book-msg" id="bookMsg" role="status" aria-live="polite"></p>
             <div class="my-req" hidden><h4 data-book="yourRequests">Your requests</h4><ul></ul></div>
             <p class="book-note" data-book="note">No payment is taken on this website.</p>
           </div>
-        </div>
-        <p class="or-send" data-book="orSend">Or send your message directly</p>
-        <div class="send-row">
-          <a class="btn btn-line" id="whatsappBtn" href="https://wa.me/66969897895" target="_blank" rel="noopener"><span class="t-en" data-i="156">Send via WhatsApp</span><span class="t-th">ส่งทาง WhatsApp</span></a>
-          <a class="btn btn-line" id="mailtoBtn" href="mailto:tripical@halfmoonfestival.com"><span class="t-en" data-i="157">Open in email</span><span class="t-th">เปิดแอปอีเมล</span></a>
-          <button class="btn btn-line" id="copyEmailBtn"><span class="t-en" data-i="158">Copy text</span><span class="t-th">คัดลอกข้อความ</span></button>
         </div>
       </div>
       <div class="area-card" id="areaCard" hidden>
@@ -839,7 +841,7 @@
   </div>
 </div>
 
-<script src="rays.js?v=54" defer></script>
-<script src="site.js?v=54" defer></script>
+<script src="rays.js?v=55" defer></script>
+<script src="site.js?v=55" defer></script>
 </body>
 </html>
