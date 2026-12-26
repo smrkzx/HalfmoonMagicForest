@@ -765,3 +765,22 @@ html::-webkit-scrollbar-corner { background: #070708; }
 .book-note { margin: 0; font-size: 13.5px; color: var(--fg-3, #a19e96); }
 .or-send { margin: 18px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-3, #a19e96); text-align: center; }
 body.wide .or-send { letter-spacing: 0; text-transform: none; }
+
+/* customer account in the booking box */
+#authBox, #bookForm { display: grid; gap: 12px; }
+#authBox[hidden], #bookForm[hidden] { display: none; }
+.book-lead { margin: 0; font-size: 15px; line-height: 1.5; color: var(--fg-2); }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.auth-tab { padding: 11px 10px; border-radius: 12px; border: 1px solid var(--line-2); background: transparent; color: var(--fg-2); font: inherit; font-weight: 700; cursor: pointer; }
+.auth-tab.active { border-color: var(--gold); color: var(--fg); background: rgba(212, 168, 69, 0.12); }
+.field input[type="email"], .field input[type="password"] { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(0, 0, 0, 0.35); color: var(--fg); font: inherit; }
+.field small { font-size: 13px; color: var(--fg-3); }
+.signed { margin: 0; font-size: 14.5px; color: var(--fg-2); overflow-wrap: anywhere; }
+.signed b { color: var(--fg); }
+.link-btn { background: none; border: 0; padding: 0 0 0 6px; color: var(--gold-2, #f3d98e); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+#myReq h4 { margin: 4px 0 8px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-3); }
+#myList { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; }
+#myList li { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; }
+#myList .sw { width: 12px; height: 12px; border-radius: 4px; }
+#myList b { font-weight: 600; color: var(--fg-2); }
+#myList .sw { background: color-mix(in srgb, var(--c) 30%, transparent); border: 1px solid var(--c); }

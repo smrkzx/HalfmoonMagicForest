@@ -44,6 +44,8 @@
   .acts { display: flex; flex-wrap: wrap; gap: 8px; }
   .msg { min-height: 22px; margin: 10px 0 0; color: #ff9a8a; font-weight: 600; }
   .muted { color: var(--fg2); font-size: 14px; }
+  .user { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .user.off { opacity: 0.6; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -82,6 +84,11 @@
     <div class="tabs" id="tabs"></div>
     <p class="msg" id="appMsg"></p>
     <div id="list"></div>
+    <section class="card" style="margin-top:28px">
+      <h2>Customer accounts · บัญชีลูกค้า (<span id="userCount">0</span>)</h2>
+      <p class="muted">If a customer forgets their password, set a new one here and send it to them. · หากลูกค้าลืมรหัสผ่าน ตั้งรหัสใหม่ที่นี่แล้วส่งให้ลูกค้า</p>
+      <div id="users"></div>
+    </section>
     <p style="margin-top:24px"><button id="refreshBtn">Refresh · โหลดใหม่</button> <button id="logoutBtn">Sign out · ออกจากระบบ</button></p>
   </div>
 </main>
@@ -95,7 +102,7 @@
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   let pw = sessionStorage.getItem("hmf-admin") || "";
-  let rows = [], tab = "pending";
+  let rows = [], users = [], tab = "pending";
 
   async function call(method, path, body) {
     const r = await fetch(API + path, { method, headers: { "Content-Type": "application/json", Authorization: "Bearer " + pw }, body: body ? JSON.stringify(body) : undefined });
@@ -108,16 +115,22 @@
   async function load() {
     const data = await call("GET", "/admin/bookings");
     rows = data.bookings;
+    users = (await call("GET", "/admin/users")).users;
     $("loginBox").hidden = true; $("app").hidden = false;
     render();
   }
 
-  function contactLink(c) {
-    const a = el("a", "", c);
-    if (/^\S+@\S+\.\S+$/.test(c)) a.href = "mailto:" + c;
-    else if (c.replace(/\D/g, "").length >= 7) { a.href = "https://wa.me/" + c.replace(/\D/g, ""); a.target = "_blank"; a.rel = "noopener"; }
-    else return document.createTextNode(c);
-    return a;
+  function contactLink(text) {
+    const box = document.createDocumentFragment();
+    text.split(" · ").forEach((c, i) => {
+      if (i) box.appendChild(document.createTextNode(" · "));
+      const a = el("a", "", c);
+      if (/^\S+@\S+\.\S+$/.test(c)) a.href = "mailto:" + c;
+      else if (c.replace(/\D/g, "").length >= 7) { a.href = "https://wa.me/" + c.replace(/\D/g, ""); a.target = "_blank"; a.rel = "noopener"; }
+      else { box.appendChild(document.createTextNode(c)); return; }
+      box.appendChild(a);
+    });
+    return box;
   }
 
   function render() {
@@ -128,6 +141,7 @@
       b.addEventListener("click", () => { tab = t; render(); });
       tabs.appendChild(b);
     });
+    renderUsers();
     const list = $("list"); list.textContent = "";
     const shown = rows.filter((r) => tab === "all" || r.status === tab);
     if (!shown.length) list.appendChild(el("p", "muted", "Nothing here. · ไม่มีรายการ"));
@@ -140,7 +154,7 @@
       card.appendChild(top);
       const dl = el("dl");
       const add = (k, v) => { if (!v) return; dl.appendChild(el("dt", "", k)); const dd = el("dd"); dd.appendChild(typeof v === "string" ? document.createTextNode(v) : v); dl.appendChild(dd); };
-      add("Customer", r.name); add("Contact", contactLink(r.contact)); add("Venue", r.zone); add("Guests", r.guests);
+      add("Customer", r.name); add("Contact", contactLink(r.contact)); add("Account", r.account); add("Venue", r.zone); add("Guests", r.guests);
       if (r.date_key && r.date_text && r.date_text !== r.date_key) add("Asked for", r.date_text);
       add("Notes", r.notes);
       add("Received", new Date(r.created_at).toLocaleString() + (r.source === "staff" ? " · added by staff" : " · website") + " · #" + r.id);
@@ -153,6 +167,24 @@
       act("Delete · ลบ", "del", async () => { if (!confirm("Delete this request for good? It cannot be undone.\nลบรายการนี้ถาวร?")) throw { status: 0, silent: true }; await call("DELETE", "/admin/bookings/" + r.id); });
       card.appendChild(acts);
       list.appendChild(card);
+    });
+  }
+
+  function renderUsers() {
+    $("userCount").textContent = users.length;
+    const box = $("users"); box.textContent = "";
+    if (!users.length) box.appendChild(el("p", "muted", "No accounts yet. · ยังไม่มีบัญชี"));
+    users.forEach((u) => {
+      const row = el("div", "user" + (u.disabled ? " off" : ""));
+      const info = el("div");
+      info.appendChild(el("b", "", u.email));
+      info.appendChild(el("span", "muted", " " + [u.name, u.requests + " request(s)", "joined " + new Date(u.created_at).toLocaleDateString(), u.disabled ? "BLOCKED" : ""].filter(Boolean).join(" · ")));
+      row.appendChild(info);
+      const acts = el("div", "acts");
+      const act = (label, cls, fn) => { const b = el("button", cls, label); b.addEventListener("click", async () => { try { if ((await fn()) !== false) { await load(); $("appMsg").textContent = ""; } } catch (e) { $("appMsg").textContent = e.message === "short_password" ? "The password needs at least 8 characters." : explain(e); } }); acts.appendChild(b); };
+      act("Set new password · ตั้งรหัสใหม่", "", async () => { const p = prompt("New password for " + u.email + " (at least 8 characters):"); if (!p) return false; await call("POST", "/admin/users/" + u.id, { password: p }); alert("Password changed. Send it to the customer. · เปลี่ยนรหัสผ่านแล้ว"); });
+      act(u.disabled ? "Unblock · ปลดบล็อก" : "Block · บล็อก", u.disabled ? "" : "del", () => call("POST", "/admin/users/" + u.id, { disabled: !u.disabled }));
+      row.appendChild(acts); box.appendChild(row);
     });
   }
 

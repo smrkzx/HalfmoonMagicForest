@@ -148,6 +148,7 @@
     renderCalendar();
     updateEmailPreview();
     applyBookText();
+    loadMine();
   }
 
   const typeLabel = (type) => (pack ? pack.types[type] : TYPE_LABELS[type][lang]);
@@ -208,33 +209,88 @@
   async function loadBookings() {
     try { const r = await fetch(API + "/bookings"); if (!r.ok) throw 0; setBookings((await r.json()).dates, true); } catch (e) {}
   }
-  const BOOK_TEXT = { en: {"contactLabel":"Your email or WhatsApp number","btn":"Request this date","sending":"Sending…","ok":"Request received. The date now shows as booked, unconfirmed, until our team confirms it with you.","okNoDate":"Request received. Our team will contact you to confirm the date.","needName":"Please enter your name or company.","needContact":"Please enter an email or WhatsApp number so we can reply.","needDate":"Please choose a date first.","taken":"This date already has a confirmed booking. Please choose another date.","tooMany":"Too many requests just now. Please try again later, or send your message directly.","fail":"We could not save your request. Please send your message by WhatsApp or email instead.","note":"No payment is taken on this website.","orSend":"Or send your message directly"}, th: {"contactLabel":"อีเมลหรือเบอร์ WhatsApp ของคุณ","btn":"ขอจองวันนี้","sending":"กำลังส่ง…","ok":"ได้รับคำขอแล้ว วันที่นี้จะแสดงเป็น “จองแล้ว · รอยืนยัน” จนกว่าทีมงานจะยืนยันกับคุณ","okNoDate":"ได้รับคำขอแล้ว ทีมงานจะติดต่อคุณเพื่อยืนยันวันที่","needName":"กรุณากรอกชื่อหรือบริษัทของคุณ","needContact":"กรุณากรอกอีเมลหรือเบอร์ WhatsApp เพื่อให้เราติดต่อกลับได้","needDate":"กรุณาเลือกวันที่ก่อน","taken":"วันที่นี้มีการจองที่ยืนยันแล้ว กรุณาเลือกวันอื่น","tooMany":"มีคำขอมากเกินไปในขณะนี้ กรุณาลองใหม่ภายหลัง หรือส่งข้อความถึงเราโดยตรง","fail":"ไม่สามารถบันทึกคำขอได้ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลแทน","note":"เว็บไซต์นี้ไม่มีการเรียกเก็บเงิน","orSend":"หรือส่งข้อความถึงเราโดยตรง"} };
+  const BOOK_TEXT = { en: {"contactLabel":"Your email or WhatsApp number","btn":"Request this date","sending":"Sending…","ok":"Request received. The date now shows as booked, unconfirmed, until our team confirms it with you.","okNoDate":"Request received. Our team will contact you to confirm the date.","needName":"Please enter your name or company.","needContact":"Please enter an email or WhatsApp number so we can reply.","needDate":"Please choose a date first.","taken":"This date already has a confirmed booking. Please choose another date.","tooMany":"Too many requests just now. Please try again later, or send your message directly.","fail":"We could not save your request. Please send your message by WhatsApp or email instead.","note":"No payment is taken on this website.","orSend":"Or send your message directly","needAccount":"Sign in or create a free account to request a date. Enquiries by WhatsApp or email need no account.","signIn":"Sign in","createAccount":"Create account","email":"Email","password":"Password","passwordHint":"At least 8 characters","signedInAs":"Signed in as","signOut":"Sign out","badLogin":"Wrong email or password.","emailTaken":"This email already has an account. Please sign in.","badEmail":"Please enter a valid email address.","shortPw":"The password needs at least 8 characters.","waOptional":"WhatsApp number (optional)","yourRequests":"Your requests","forgot":"Forgot your password? Message us on WhatsApp and we will reset it.","blocked":"This account has been blocked. Please contact us."}, th: {"contactLabel":"อีเมลหรือเบอร์ WhatsApp ของคุณ","btn":"ขอจองวันนี้","sending":"กำลังส่ง…","ok":"ได้รับคำขอแล้ว วันที่นี้จะแสดงเป็น “จองแล้ว · รอยืนยัน” จนกว่าทีมงานจะยืนยันกับคุณ","okNoDate":"ได้รับคำขอแล้ว ทีมงานจะติดต่อคุณเพื่อยืนยันวันที่","needName":"กรุณากรอกชื่อหรือบริษัทของคุณ","needContact":"กรุณากรอกอีเมลหรือเบอร์ WhatsApp เพื่อให้เราติดต่อกลับได้","needDate":"กรุณาเลือกวันที่ก่อน","taken":"วันที่นี้มีการจองที่ยืนยันแล้ว กรุณาเลือกวันอื่น","tooMany":"มีคำขอมากเกินไปในขณะนี้ กรุณาลองใหม่ภายหลัง หรือส่งข้อความถึงเราโดยตรง","fail":"ไม่สามารถบันทึกคำขอได้ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลแทน","note":"เว็บไซต์นี้ไม่มีการเรียกเก็บเงิน","orSend":"หรือส่งข้อความถึงเราโดยตรง","needAccount":"เข้าสู่ระบบหรือสร้างบัญชีฟรีเพื่อขอจองวันที่ การสอบถามทาง WhatsApp หรืออีเมลไม่ต้องมีบัญชี","signIn":"เข้าสู่ระบบ","createAccount":"สร้างบัญชี","email":"อีเมล","password":"รหัสผ่าน","passwordHint":"อย่างน้อย 8 ตัวอักษร","signedInAs":"เข้าสู่ระบบในชื่อ","signOut":"ออกจากระบบ","badLogin":"อีเมลหรือรหัสผ่านไม่ถูกต้อง","emailTaken":"อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบ","badEmail":"กรุณากรอกอีเมลที่ถูกต้อง","shortPw":"รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร","waOptional":"เบอร์ WhatsApp (ไม่บังคับ)","yourRequests":"คำขอของคุณ","forgot":"ลืมรหัสผ่าน? ส่งข้อความหาเราทาง WhatsApp แล้วเราจะรีเซ็ตให้","blocked":"บัญชีนี้ถูกระงับ กรุณาติดต่อเรา"} };
   const bookText = (k) => (pack && pack.misc.book && pack.misc.book[k]) || BOOK_TEXT[base()][k];
   function applyBookText() {
     document.querySelectorAll("[data-book]").forEach((el) => { el.textContent = bookText(el.dataset.book); });
-    const msg = document.getElementById("bookMsg");
-    if (msg && msg.dataset.key) msg.textContent = bookText(msg.dataset.key);
+    ["bookMsg", "authMsg"].forEach((id) => { const msg = document.getElementById(id); if (msg && msg.dataset.key) msg.textContent = bookText(msg.dataset.key); });
+  }
+  // ---- customer account: only signed-in customers can request a date ----
+  let account = null, authMode = "login";
+  const token = () => { try { return localStorage.getItem("hmf-token") || ""; } catch (e) { return ""; } };
+  const setToken = (t) => { try { if (t) localStorage.setItem("hmf-token", t); else localStorage.removeItem("hmf-token"); } catch (e) {} };
+  async function api(method, path, body) {
+    const headers = { "Content-Type": "application/json" };
+    if (token()) headers.Authorization = "Bearer " + token();
+    const r = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    const data = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data };
+  }
+  const say = (id, key, ok) => { const msg = document.getElementById(id); msg.dataset.key = key || ""; msg.textContent = key ? bookText(key) : ""; msg.className = "book-msg " + (ok ? "ok" : "err"); };
+  const ERR = { taken: "taken", too_many: "tooMany", need_name: "needName", need_date: "needDate", bad_login: "badLogin", email_taken: "emailTaken", bad_email: "badEmail", short_password: "shortPw", blocked: "blocked" };
+  function renderAccount() {
+    document.getElementById("authBox").hidden = !!account;
+    document.getElementById("bookForm").hidden = !account;
+    document.getElementById("authWho").textContent = account ? account.email : "";
+    document.querySelectorAll(".auth-tab").forEach((b) => { b.classList.toggle("active", b.dataset.mode === authMode); b.setAttribute("aria-selected", b.dataset.mode === authMode); });
+    document.getElementById("authBtn").dataset.book = authMode === "login" ? "signIn" : "createAccount";
+    document.getElementById("authHint").hidden = authMode === "login";
+    document.getElementById("authPw").autocomplete = authMode === "login" ? "current-password" : "new-password";
+    applyBookText();
+  }
+  async function loadMine() {
+    const box = document.getElementById("myReq"), list = document.getElementById("myList");
+    if (!account) { box.hidden = true; return; }
+    try {
+      const r = await api("GET", "/my/bookings");
+      if (!r.ok) return;
+      list.textContent = "";
+      r.data.bookings.forEach((b) => {
+        const li = document.createElement("li"), i = document.createElement("i"), s = document.createElement("span"), st = document.createElement("b");
+        i.className = "sw st-" + (b.status === "rejected" ? "available" : b.status);
+        s.textContent = (b.date_key ? b.date_key + ", 2027" : b.date_text) + " · " + b.zone;
+        st.textContent = b.status === "rejected" ? "—" : calText(b.status);
+        li.append(i, s, st); list.appendChild(li);
+      });
+      box.hidden = !r.data.bookings.length;
+    } catch (e) {}
+  }
+  async function restoreAccount() {
+    if (token()) { try { const r = await api("GET", "/auth/me"); if (r.ok) account = r.data.user; else if (r.status === 401 || r.status === 403) setToken(""); } catch (e) {} }
+    renderAccount(); loadMine();
+  }
+  async function submitAuth() {
+    const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPw").value, btn = document.getElementById("authBtn");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("authMsg", "badEmail"); document.getElementById("authEmail").focus(); return; }
+    if (authMode === "register" && password.length < 8) { say("authMsg", "shortPw"); document.getElementById("authPw").focus(); return; }
+    btn.disabled = true;
+    try {
+      const r = await api("POST", authMode === "login" ? "/auth/login" : "/auth/register", { email, password, name: document.getElementById("inqName").value.trim() });
+      if (r.ok) { setToken(r.data.token); account = r.data.user; document.getElementById("authPw").value = ""; say("authMsg", ""); say("bookMsg", ""); renderAccount(); loadMine(); }
+      else say("authMsg", ERR[r.data.error] || "fail");
+    } catch (e) { say("authMsg", "fail"); }
+    btn.disabled = false;
+  }
+  async function signOut() {
+    try { await api("POST", "/auth/logout", {}); } catch (e) {}
+    setToken(""); account = null; say("bookMsg", ""); renderAccount(); loadMine();
   }
   async function sendBooking() {
     const val = (id) => document.getElementById(id).value.trim();
-    const btn = document.getElementById("bookBtn"), msg = document.getElementById("bookMsg");
-    const say = (key, ok) => { msg.dataset.key = key; msg.textContent = bookText(key); msg.className = "book-msg " + (ok ? "ok" : "err"); };
-    const contact = val("inqContact"), dateText = val("inqDate");
-    if (!val("inqName")) { say("needName"); document.getElementById("inqName").focus(); return; }
-    if (contact.replace(/\D/g, "").length < 7 && !/^\S+@\S+\.\S+$/.test(contact)) { say("needContact"); document.getElementById("inqContact").focus(); return; }
-    if (!dateText) { say("needDate"); return; }
+    const btn = document.getElementById("bookBtn");
+    const dateText = val("inqDate");
+    if (!dateText) { say("bookMsg", "needDate"); return; }
     const picked = /\d$/.test(selectedKey) && dateText === selectedDate;   // a calendar date, not text typed by hand
-    if (picked && statusOf(selectedKey) === "confirmed") { say("taken"); return; }
+    if (picked && statusOf(selectedKey) === "confirmed") { say("bookMsg", "taken"); return; }
     btn.disabled = true; btn.textContent = bookText("sending");
     try {
-      const r = await fetch(API + "/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        date_key: picked ? selectedKey : "", date_text: dateText, zone: val("inqZone"), name: val("inqName"), contact,
-        guests: val("inqGuests"), notes: val("inqNotes"), lang, website: val("inqWebsite") }) });
-      const data = await r.json().catch(() => ({}));
-      if (r.ok) { if (data.dates) setBookings(data.dates, true); say(data.marked === false ? "okNoDate" : "ok", true); }
-      else say(data.error === "taken" ? "taken" : data.error === "too_many" ? "tooMany" : data.error === "need_contact" ? "needContact" : data.error === "need_name" ? "needName" : "fail");
-      if (data.error === "taken") loadBookings();
-    } catch (e) { say("fail"); }
+      const r = await api("POST", "/bookings", { date_key: picked ? selectedKey : "", date_text: dateText, zone: val("inqZone"), name: val("inqName"), contact: val("inqContact"),
+        guests: val("inqGuests"), notes: val("inqNotes"), lang, website: val("inqWebsite") });
+      if (r.ok) { if (r.data.dates) setBookings(r.data.dates, true); say("bookMsg", r.data.marked === false ? "okNoDate" : "ok", true); loadMine(); }
+      else if (r.status === 401) { setToken(""); account = null; renderAccount(); }
+      else say("bookMsg", ERR[r.data.error] || "fail");
+      if (r.data.error === "taken") loadBookings();
+    } catch (e) { say("bookMsg", "fail"); }
     btn.disabled = false; btn.textContent = bookText("btn");
   }
 
@@ -436,7 +492,11 @@
     setInterval(() => { if (!document.hidden) loadBookings(); }, 60000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) loadBookings(); });
     document.getElementById("bookBtn").addEventListener("click", sendBooking);
-    applyBookText();
+    document.getElementById("authBtn").addEventListener("click", submitAuth);
+    document.getElementById("authPw").addEventListener("keydown", (e) => { if (e.key === "Enter") submitAuth(); });
+    document.getElementById("signOutBtn").addEventListener("click", signOut);
+    document.querySelectorAll(".auth-tab").forEach((b) => b.addEventListener("click", () => { authMode = b.dataset.mode; say("authMsg", ""); renderAccount(); }));
+    restoreAccount();
     document.getElementById("langSelect").addEventListener("change", (e) => setLang(e.target.value, true));
 
     // Small-screen menu

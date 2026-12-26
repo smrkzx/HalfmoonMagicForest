@@ -562,14 +562,27 @@
         <p class="draft-note" id="draftNote"></p>
         <div class="email-preview" id="emailPreview"></div>
         <div class="book-box">
-          <div class="field">
-            <label for="inqContact" data-book="contactLabel">Your email or WhatsApp number</label>
-            <input id="inqContact" type="text" autocomplete="email" placeholder="name@company.com  /  +66 81 234 5678">
+          <div id="authBox">
+            <p class="book-lead" data-book="needAccount">Sign in or create a free account to request a date. Enquiries by WhatsApp or email need no account.</p>
+            <div class="auth-tabs" role="tablist">
+              <button type="button" class="auth-tab active" role="tab" data-mode="login" data-book="signIn">Sign in</button>
+              <button type="button" class="auth-tab" role="tab" data-mode="register" data-book="createAccount">Create account</button>
+            </div>
+            <div class="field"><label for="authEmail" data-book="email">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@company.com"></div>
+            <div class="field"><label for="authPw" data-book="password">Password</label><input id="authPw" type="password" autocomplete="current-password"><small id="authHint" data-book="passwordHint" hidden>At least 8 characters</small></div>
+            <button type="button" class="btn btn-gold" id="authBtn" data-book="signIn">Sign in</button>
+            <p class="book-msg" id="authMsg" role="status" aria-live="polite"></p>
+            <p class="book-note" data-book="forgot">Forgot your password? Message us on WhatsApp and we will reset it.</p>
           </div>
-          <input id="inqWebsite" class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button type="button" class="btn btn-gold" id="bookBtn" data-book="btn">Request this date</button>
-          <p class="book-msg" id="bookMsg" role="status" aria-live="polite"></p>
-          <p class="book-note" data-book="note">No payment is taken on this website.</p>
+          <div id="bookForm" hidden>
+            <p class="signed"><span data-book="signedInAs">Signed in as</span> <b id="authWho"></b> <button type="button" class="link-btn" id="signOutBtn" data-book="signOut">Sign out</button></p>
+            <div class="field"><label for="inqContact" data-book="waOptional">WhatsApp number (optional)</label><input id="inqContact" type="text" autocomplete="tel" placeholder="+66 81 234 5678"></div>
+            <input id="inqWebsite" class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button type="button" class="btn btn-gold" id="bookBtn" data-book="btn">Request this date</button>
+            <p class="book-msg" id="bookMsg" role="status" aria-live="polite"></p>
+            <div id="myReq" hidden><h4 data-book="yourRequests">Your requests</h4><ul id="myList"></ul></div>
+            <p class="book-note" data-book="note">No payment is taken on this website.</p>
+          </div>
         </div>
         <p class="or-send" data-book="orSend">Or send your message directly</p>
         <div class="send-row">
