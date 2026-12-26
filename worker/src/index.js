@@ -290,8 +290,9 @@ export default {
             if (wanted.some((d) => busy.has(d))) return json(req, { error: "taken" }, 409);
           }
           const today = await env.DB.prepare("SELECT COUNT(*) AS n FROM bookings WHERE source = 'web' AND created_at > ?").bind(new Date(Date.now() - 86400000).toISOString()).first();
-          if (today.n >= MAX_WEB_PER_DAY || (await limited(env, "book", "u" + me.id))) return json(req, { error: "too_many" }, 429);
-          await hit(env, "book", "u" + me.id);
+          const staff = me.role === "admin";   // the team can test and enter as many requests as it needs; the limits are for customers
+          if (!staff && (today.n >= MAX_WEB_PER_DAY || (await limited(env, "book", "u" + me.id)))) return json(req, { error: "too_many" }, 429);
+          if (!staff) await hit(env, "book", "u" + me.id);
           const saved = await env.DB.prepare("INSERT INTO bookings (created_at, date_key, date_text, zone, name, contact, guests, notes, experience, scale, portfolio, lang, status, source, ip_hash, user_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'pending','web',?,?)")
             .bind(new Date().toISOString(), b.date_key, b.date_text, b.zone, b.name, b.contact, b.guests, b.notes, b.experience, b.scale, b.portfolio, b.lang, ip, me.id).run();
           ctx.waitUntil(notify(env, b, saved.meta && saved.meta.last_row_id));
