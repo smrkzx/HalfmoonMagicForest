@@ -1749,3 +1749,6 @@ dialog.staff { background: radial-gradient(120% 55% at 50% -12%, rgba(46, 92, 40
 .sent-check:has(input:checked) { border-color: var(--gold-2); }
 .sent-check.need { border-color: #ff8f8f; box-shadow: 0 0 0 1px #ff8f8f; }
 .or-send { margin-top: 20px; }
+
+/* ---- calendar card: this date cannot be chosen ---- */
+.cal-taken { margin: 12px 0 0; font-size: 14.5px; line-height: 1.45; font-weight: 600; color: #ffb4a8; }

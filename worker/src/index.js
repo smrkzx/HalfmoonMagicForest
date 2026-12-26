@@ -25,6 +25,31 @@ const MON = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)";
 const DAY = "([1-9]|[12]\\d|3[01])";
 const DATE_KEY = new RegExp(`^${MON} ${DAY}(–(${MON} )?${DAY})?$`);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];   // 2027
+// every single day a calendar key covers: "Jan 15–16" → ["Jan 15", "Jan 16"], "Jan 31–Feb 1" → ["Jan 31", "Feb 1"]
+function daysOf(key) {
+  const m = typeof key === "string" && key.match(DATE_KEY); if (!m) return [];
+  const m1 = MONTHS.indexOf(m[1]), d1 = +m[2];
+  if (!m[3]) return [m[1] + " " + d1];
+  const m2 = m[5] ? MONTHS.indexOf(m[5]) : m1, d2 = +m[6], out = [];
+  for (let mo = m1, d = d1; out.length < 62; d++) {
+    if (d > MONTH_DAYS[mo]) { mo++; d = 1; if (mo > 11) break; }
+    out.push(MONTHS[mo] + " " + d);
+    if (mo === m2 && d === d2) break;
+  }
+  return out;
+}
+// the day a date typed by hand names, where it can be read ("15 January", "Jan 15, 2027"); [] when it cannot
+function typedDays(text) {
+  const year = text.match(/\b(20\d\d)\b/); if (year && year[1] !== "2027") return [];
+  const lead = text.match(new RegExp(`^${MON} ${DAY}(–(${MON} )?${DAY})?(?!\\d)`)); if (lead) return daysOf(lead[0]);
+  const mon = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+  let m = text.match(new RegExp("\\b" + mon + "\\s+(\\d{1,2})\\b", "i")), name, day;
+  if (m) { name = m[1]; day = +m[2]; } else { m = text.match(new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+" + mon, "i")); if (!m) return []; day = +m[1]; name = m[2]; }
+  const i = MONTHS.findIndex((x) => x.toLowerCase() === name.toLowerCase());
+  return i < 0 || day < 1 || day > MONTH_DAYS[i] ? [] : [MONTHS[i] + " " + day];
+}
 const STATUSES = ["pending", "confirmed", "rejected"];
 const EXPERIENCE = ["New to events", "1–3 years", "3–10 years", "10+ years"];                                  // the choices the enquiry form offers
 const SCALE = ["No events yet", "Under 200 guests", "200–1,000 guests", "1,000–5,000 guests", "5,000+ guests"];
@@ -257,9 +282,12 @@ export default {
           if (!EXPERIENCE.includes(b.experience)) return json(req, { error: "need_experience" }, 400);
           if (!SCALE.includes(b.scale)) return json(req, { error: "need_scale" }, 400);
           if (b.portfolio.length < 3) return json(req, { error: "need_portfolio" }, 400);
-          if (b.date_key) {
-            const taken = await env.DB.prepare("SELECT 1 FROM bookings WHERE date_key = ? AND status = 'confirmed' LIMIT 1").bind(b.date_key).first();
-            if (taken) return json(req, { error: "taken" }, 409);
+          // a date that is already booked (unconfirmed) or confirmed cannot be asked for again, whether it was picked or typed
+          const wanted = b.date_key ? daysOf(b.date_key) : typedDays(b.date_text);
+          if (wanted.length) {
+            const { results: held } = await env.DB.prepare("SELECT DISTINCT date_key FROM bookings WHERE date_key IS NOT NULL AND status IN ('pending','confirmed')").all();
+            const busy = new Set(held.flatMap((r) => daysOf(r.date_key)));
+            if (wanted.some((d) => busy.has(d))) return json(req, { error: "taken" }, 409);
           }
           const today = await env.DB.prepare("SELECT COUNT(*) AS n FROM bookings WHERE source = 'web' AND created_at > ?").bind(new Date(Date.now() - 86400000).toISOString()).first();
           if (today.n >= MAX_WEB_PER_DAY || (await limited(env, "book", "u" + me.id))) return json(req, { error: "too_many" }, 429);

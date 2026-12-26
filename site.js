@@ -208,12 +208,15 @@
     Object.keys(BOOKINGS).forEach((k) => { delete BOOKINGS[k]; });
     Object.keys(dates || {}).forEach((k) => { if (dates[k] === "pending" || dates[k] === "confirmed") BOOKINGS[k] = dates[k]; });
     if (keep) { try { localStorage.setItem("bookings", JSON.stringify(BOOKINGS)); } catch (e) {} }
+    indexBookedDays();
     renderCalendar();
+    const dateBox = document.getElementById("inqDate");
+    if (dateBox && dateBox.getAttribute("aria-invalid") === "true") checkField("inqDate");   // the calendar changed: a date flagged as taken may be free again
   }
   async function loadBookings() {
     try { const r = await fetch(API + "/bookings"); if (!r.ok) throw 0; setBookings((await r.json()).dates, true); } catch (e) {}
   }
-  const BOOK_TEXT = { en: {"btn":"Request this date","sending":"Sending…","ok":"Request received. The date now shows as booked, unconfirmed, until our team confirms it with you.","okNoDate":"Request received. Our team will contact you to confirm the date.","needName":"Please enter your name or company.","needDate":"Please choose a date first.","taken":"This date already has a confirmed booking. Please choose another date.","tooMany":"Too many requests just now. Please try again later, or send your message directly.","fail":"We could not save your request. Please send your message by WhatsApp or email instead.","note":"No payment is taken on this website.","orSend":"Or send your message directly","needAccount":"Sign in with Google to request a date. Enquiries by WhatsApp or email need no account.","signIn":"Sign in","signedInAs":"Signed in as","signOut":"Sign out","waOptional":"WhatsApp number (optional)","yourRequests":"Your requests","blocked":"This account has been blocked. Please contact us.","signInFail":"Sign-in did not work. Please try again.","profile":"My profile","save":"Save","saved":"Saved.","saveFail":"Could not save. Please try again.","pName":"Your name","pCompany":"Company or brand","pPhone":"Phone / WhatsApp","pCountry":"Country","pAbout":"About your events (optional)","pEmail":"Email","photoChange":"Change photo","photoRemove":"Remove photo","photoFail":"This picture could not be used. Please try another one.","noPassword":"You sign in with Google, so there is no password to set here. To change your password, use your Google account.","googleSecurity":"Open Google account security","account":"Account","signOutAll":"Sign out on all devices","deleteAcct":"Delete my account","deleteAsk":"Ask us to delete your account? Our team reviews every request. Once approved, your profile and unconfirmed requests are removed for good. Confirmed bookings stay with our team.","deleteYes":"Send request","cancel":"Cancel","myBookings":"My bookings","upcoming":"Upcoming","past":"Past","noBookings":"No bookings yet.","requestedOn":"Requested on","cancelReq":"Cancel request","cancelYes":"Yes, cancel it","declined":"Declined","guestsLabel":"Guests","keepIt":"Keep it","staffPage":"Staff panel","deletePending":"You asked us to delete this account. Our team will review your request.","deleteWithdraw":"Withdraw request","badName":"Please enter at least 2 characters.","badPhone":"Please enter a valid phone number, for example +66 81 234 5678.","badCountry":"Please enter a country name.","holdToSend":"Hold to send request","requestSent":"Request sent","holdHint":"Press and hold for 2 seconds to confirm","holdToCancel":"Hold to cancel","cancelled":"Cancelled","expLabel":"Your experience in the events industry","exp0":"New to events","exp1":"1–3 years","exp2":"3–10 years","exp3":"10+ years","scaleLabel":"The largest event you have run","scale0":"None yet","scale1":"Under 200","folioLabel":"Your portfolio or past events","folioHint":"A website, Instagram page, or a few words about events you have run.","needExp":"Please choose your experience.","needScale":"Please choose the largest event you have run.","needFolio":"Please tell us where we can see your past work.","sendHead":"First, send your message","sendFirst":"Before you request the date, send your message by WhatsApp or email with the buttons above.","sentConfirm":"I have sent my message by WhatsApp or email","needSent":"Please send your message by WhatsApp or email first, then tick the box."}, th: {"btn":"ขอจองวันนี้","sending":"กำลังส่ง…","ok":"ได้รับคำขอแล้ว วันที่นี้จะแสดงเป็น “จองแล้ว · รอยืนยัน” จนกว่าทีมงานจะยืนยันกับคุณ","okNoDate":"ได้รับคำขอแล้ว ทีมงานจะติดต่อคุณเพื่อยืนยันวันที่","needName":"กรุณากรอกชื่อหรือบริษัทของคุณ","needDate":"กรุณาเลือกวันที่ก่อน","taken":"วันที่นี้มีการจองที่ยืนยันแล้ว กรุณาเลือกวันอื่น","tooMany":"มีคำขอมากเกินไปในขณะนี้ กรุณาลองใหม่ภายหลัง หรือส่งข้อความถึงเราโดยตรง","fail":"ไม่สามารถบันทึกคำขอได้ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลแทน","note":"เว็บไซต์นี้ไม่มีการเรียกเก็บเงิน","orSend":"หรือส่งข้อความถึงเราโดยตรง","needAccount":"เข้าสู่ระบบด้วย Google เพื่อขอจองวันที่ การสอบถามทาง WhatsApp หรืออีเมลไม่ต้องมีบัญชี","signIn":"เข้าสู่ระบบ","signedInAs":"เข้าสู่ระบบในชื่อ","signOut":"ออกจากระบบ","waOptional":"เบอร์ WhatsApp (ไม่บังคับ)","yourRequests":"คำขอของคุณ","blocked":"บัญชีนี้ถูกระงับ กรุณาติดต่อเรา","signInFail":"เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","profile":"โปรไฟล์ของฉัน","save":"บันทึก","saved":"บันทึกแล้ว","saveFail":"บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","pName":"ชื่อของคุณ","pCompany":"บริษัทหรือแบรนด์","pPhone":"โทรศัพท์ / WhatsApp","pCountry":"ประเทศ","pAbout":"เกี่ยวกับงานของคุณ (ไม่บังคับ)","pEmail":"อีเมล","photoChange":"เปลี่ยนรูป","photoRemove":"ลบรูป","photoFail":"ไม่สามารถใช้รูปนี้ได้ กรุณาลองรูปอื่น","noPassword":"คุณเข้าสู่ระบบด้วย Google จึงไม่มีรหัสผ่านให้ตั้งที่นี่ หากต้องการเปลี่ยนรหัสผ่าน กรุณาใช้บัญชี Google ของคุณ","googleSecurity":"เปิดหน้าความปลอดภัยของบัญชี Google","account":"บัญชี","signOutAll":"ออกจากระบบทุกอุปกรณ์","deleteAcct":"ลบบัญชีของฉัน","deleteAsk":"ต้องการขอให้เราลบบัญชีของคุณหรือไม่? ทีมงานจะตรวจสอบทุกคำขอ เมื่ออนุมัติแล้ว โปรไฟล์และคำขอที่ยังไม่ยืนยันจะถูกลบถาวร การจองที่ยืนยันแล้วจะยังอยู่กับทีมงาน","deleteYes":"ส่งคำขอ","cancel":"ยกเลิก","myBookings":"การจองของฉัน","upcoming":"ที่กำลังจะมาถึง","past":"ที่ผ่านมา","noBookings":"ยังไม่มีการจอง","requestedOn":"ขอเมื่อ","cancelReq":"ยกเลิกคำขอ","cancelYes":"ใช่ ยกเลิก","declined":"ถูกปฏิเสธ","guestsLabel":"จำนวนผู้เข้าร่วม","keepIt":"เก็บไว้","staffPage":"แผงควบคุมพนักงาน","deletePending":"คุณได้ขอให้เราลบบัญชีนี้แล้ว ทีมงานจะตรวจสอบคำขอของคุณ","deleteWithdraw":"ถอนคำขอ","badName":"กรุณากรอกอย่างน้อย 2 ตัวอักษร","badPhone":"กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง เช่น +66 81 234 5678","badCountry":"กรุณากรอกชื่อประเทศ","holdToSend":"กดค้างเพื่อส่งคำขอ","requestSent":"ส่งคำขอแล้ว","holdHint":"กดค้างไว้ 2 วินาทีเพื่อยืนยัน","holdToCancel":"กดค้างเพื่อยกเลิก","cancelled":"ยกเลิกแล้ว","expLabel":"ประสบการณ์ของคุณในวงการจัดงาน","exp0":"เพิ่งเริ่มต้น","exp1":"1–3 ปี","exp2":"3–10 ปี","exp3":"มากกว่า 10 ปี","scaleLabel":"งานที่ใหญ่ที่สุดที่คุณเคยจัด","scale0":"ยังไม่เคย","scale1":"ต่ำกว่า 200 คน","folioLabel":"ผลงานหรืองานที่ผ่านมาของคุณ","folioHint":"เว็บไซต์ หน้า Instagram หรือเล่าสั้น ๆ เกี่ยวกับงานที่คุณเคยจัด","needExp":"กรุณาเลือกประสบการณ์ของคุณ","needScale":"กรุณาเลือกงานที่ใหญ่ที่สุดที่คุณเคยจัด","needFolio":"กรุณาบอกเราว่าดูผลงานที่ผ่านมาของคุณได้ที่ไหน","sendHead":"ขั้นแรก ส่งข้อความของคุณ","sendFirst":"ก่อนขอจองวันที่ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลด้วยปุ่มด้านบน","sentConfirm":"ฉันได้ส่งข้อความทาง WhatsApp หรืออีเมลแล้ว","needSent":"กรุณาส่งข้อความทาง WhatsApp หรืออีเมลก่อน แล้วติ๊กช่องนี้"} };
+  const BOOK_TEXT = { en: {"btn":"Request this date","sending":"Sending…","ok":"Request received. The date now shows as booked, unconfirmed, until our team confirms it with you.","okNoDate":"Request received. Our team will contact you to confirm the date.","needName":"Please enter your name or company.","needDate":"Please choose a date first.","taken":"This date is already booked. Please choose another date.","tooMany":"Too many requests just now. Please try again later, or send your message directly.","fail":"We could not save your request. Please send your message by WhatsApp or email instead.","note":"No payment is taken on this website.","orSend":"Or send your message directly","needAccount":"Sign in with Google to request a date. Enquiries by WhatsApp or email need no account.","signIn":"Sign in","signedInAs":"Signed in as","signOut":"Sign out","waOptional":"WhatsApp number (optional)","yourRequests":"Your requests","blocked":"This account has been blocked. Please contact us.","signInFail":"Sign-in did not work. Please try again.","profile":"My profile","save":"Save","saved":"Saved.","saveFail":"Could not save. Please try again.","pName":"Your name","pCompany":"Company or brand","pPhone":"Phone / WhatsApp","pCountry":"Country","pAbout":"About your events (optional)","pEmail":"Email","photoChange":"Change photo","photoRemove":"Remove photo","photoFail":"This picture could not be used. Please try another one.","noPassword":"You sign in with Google, so there is no password to set here. To change your password, use your Google account.","googleSecurity":"Open Google account security","account":"Account","signOutAll":"Sign out on all devices","deleteAcct":"Delete my account","deleteAsk":"Ask us to delete your account? Our team reviews every request. Once approved, your profile and unconfirmed requests are removed for good. Confirmed bookings stay with our team.","deleteYes":"Send request","cancel":"Cancel","myBookings":"My bookings","upcoming":"Upcoming","past":"Past","noBookings":"No bookings yet.","requestedOn":"Requested on","cancelReq":"Cancel request","cancelYes":"Yes, cancel it","declined":"Declined","guestsLabel":"Guests","keepIt":"Keep it","staffPage":"Staff panel","deletePending":"You asked us to delete this account. Our team will review your request.","deleteWithdraw":"Withdraw request","badName":"Please enter at least 2 characters.","badPhone":"Please enter a valid phone number, for example +66 81 234 5678.","badCountry":"Please enter a country name.","holdToSend":"Hold to send request","requestSent":"Request sent","holdHint":"Press and hold for 2 seconds to confirm","holdToCancel":"Hold to cancel","cancelled":"Cancelled","expLabel":"Your experience in the events industry","exp0":"New to events","exp1":"1–3 years","exp2":"3–10 years","exp3":"10+ years","scaleLabel":"The largest event you have run","scale0":"None yet","scale1":"Under 200","folioLabel":"Your portfolio or past events","folioHint":"A website, Instagram page, or a few words about events you have run.","needExp":"Please choose your experience.","needScale":"Please choose the largest event you have run.","needFolio":"Please tell us where we can see your past work.","sendHead":"First, send your message","sendFirst":"Before you request the date, send your message by WhatsApp or email with the buttons above.","sentConfirm":"I have sent my message by WhatsApp or email","needSent":"Please send your message by WhatsApp or email first, then tick the box."}, th: {"btn":"ขอจองวันนี้","sending":"กำลังส่ง…","ok":"ได้รับคำขอแล้ว วันที่นี้จะแสดงเป็น “จองแล้ว · รอยืนยัน” จนกว่าทีมงานจะยืนยันกับคุณ","okNoDate":"ได้รับคำขอแล้ว ทีมงานจะติดต่อคุณเพื่อยืนยันวันที่","needName":"กรุณากรอกชื่อหรือบริษัทของคุณ","needDate":"กรุณาเลือกวันที่ก่อน","taken":"วันที่นี้มีผู้จองแล้ว กรุณาเลือกวันอื่น","tooMany":"มีคำขอมากเกินไปในขณะนี้ กรุณาลองใหม่ภายหลัง หรือส่งข้อความถึงเราโดยตรง","fail":"ไม่สามารถบันทึกคำขอได้ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลแทน","note":"เว็บไซต์นี้ไม่มีการเรียกเก็บเงิน","orSend":"หรือส่งข้อความถึงเราโดยตรง","needAccount":"เข้าสู่ระบบด้วย Google เพื่อขอจองวันที่ การสอบถามทาง WhatsApp หรืออีเมลไม่ต้องมีบัญชี","signIn":"เข้าสู่ระบบ","signedInAs":"เข้าสู่ระบบในชื่อ","signOut":"ออกจากระบบ","waOptional":"เบอร์ WhatsApp (ไม่บังคับ)","yourRequests":"คำขอของคุณ","blocked":"บัญชีนี้ถูกระงับ กรุณาติดต่อเรา","signInFail":"เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","profile":"โปรไฟล์ของฉัน","save":"บันทึก","saved":"บันทึกแล้ว","saveFail":"บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","pName":"ชื่อของคุณ","pCompany":"บริษัทหรือแบรนด์","pPhone":"โทรศัพท์ / WhatsApp","pCountry":"ประเทศ","pAbout":"เกี่ยวกับงานของคุณ (ไม่บังคับ)","pEmail":"อีเมล","photoChange":"เปลี่ยนรูป","photoRemove":"ลบรูป","photoFail":"ไม่สามารถใช้รูปนี้ได้ กรุณาลองรูปอื่น","noPassword":"คุณเข้าสู่ระบบด้วย Google จึงไม่มีรหัสผ่านให้ตั้งที่นี่ หากต้องการเปลี่ยนรหัสผ่าน กรุณาใช้บัญชี Google ของคุณ","googleSecurity":"เปิดหน้าความปลอดภัยของบัญชี Google","account":"บัญชี","signOutAll":"ออกจากระบบทุกอุปกรณ์","deleteAcct":"ลบบัญชีของฉัน","deleteAsk":"ต้องการขอให้เราลบบัญชีของคุณหรือไม่? ทีมงานจะตรวจสอบทุกคำขอ เมื่ออนุมัติแล้ว โปรไฟล์และคำขอที่ยังไม่ยืนยันจะถูกลบถาวร การจองที่ยืนยันแล้วจะยังอยู่กับทีมงาน","deleteYes":"ส่งคำขอ","cancel":"ยกเลิก","myBookings":"การจองของฉัน","upcoming":"ที่กำลังจะมาถึง","past":"ที่ผ่านมา","noBookings":"ยังไม่มีการจอง","requestedOn":"ขอเมื่อ","cancelReq":"ยกเลิกคำขอ","cancelYes":"ใช่ ยกเลิก","declined":"ถูกปฏิเสธ","guestsLabel":"จำนวนผู้เข้าร่วม","keepIt":"เก็บไว้","staffPage":"แผงควบคุมพนักงาน","deletePending":"คุณได้ขอให้เราลบบัญชีนี้แล้ว ทีมงานจะตรวจสอบคำขอของคุณ","deleteWithdraw":"ถอนคำขอ","badName":"กรุณากรอกอย่างน้อย 2 ตัวอักษร","badPhone":"กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง เช่น +66 81 234 5678","badCountry":"กรุณากรอกชื่อประเทศ","holdToSend":"กดค้างเพื่อส่งคำขอ","requestSent":"ส่งคำขอแล้ว","holdHint":"กดค้างไว้ 2 วินาทีเพื่อยืนยัน","holdToCancel":"กดค้างเพื่อยกเลิก","cancelled":"ยกเลิกแล้ว","expLabel":"ประสบการณ์ของคุณในวงการจัดงาน","exp0":"เพิ่งเริ่มต้น","exp1":"1–3 ปี","exp2":"3–10 ปี","exp3":"มากกว่า 10 ปี","scaleLabel":"งานที่ใหญ่ที่สุดที่คุณเคยจัด","scale0":"ยังไม่เคย","scale1":"ต่ำกว่า 200 คน","folioLabel":"ผลงานหรืองานที่ผ่านมาของคุณ","folioHint":"เว็บไซต์ หน้า Instagram หรือเล่าสั้น ๆ เกี่ยวกับงานที่คุณเคยจัด","needExp":"กรุณาเลือกประสบการณ์ของคุณ","needScale":"กรุณาเลือกงานที่ใหญ่ที่สุดที่คุณเคยจัด","needFolio":"กรุณาบอกเราว่าดูผลงานที่ผ่านมาของคุณได้ที่ไหน","sendHead":"ขั้นแรก ส่งข้อความของคุณ","sendFirst":"ก่อนขอจองวันที่ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลด้วยปุ่มด้านบน","sentConfirm":"ฉันได้ส่งข้อความทาง WhatsApp หรืออีเมลแล้ว","needSent":"กรุณาส่งข้อความทาง WhatsApp หรืออีเมลก่อน แล้วติ๊กช่องนี้"} };
   const bookText = (k) => (pack && pack.misc.book && pack.misc.book[k]) || BOOK_TEXT[base()][k];
   function applyBookText() {
     document.querySelectorAll("[data-book]").forEach((el) => { el.textContent = bookText(el.dataset.book); });
@@ -256,11 +259,27 @@
   const nameRule = (v) => (!v ? "needName" : v.length < 2 || !/[\p{L}\p{N}]/u.test(v) ? "badName" : "");
   const phoneRule = (v) => (v && !phoneOk(v) ? "badPhone" : "");
   const RULES = {
-    inqName: nameRule, inqDate: (v) => (!v ? "needDate" : ""), inqContact: phoneRule,
+    inqName: nameRule, inqDate: (v) => (!v ? "needDate" : dateTaken(v) ? "taken" : ""), inqContact: phoneRule,
     inqExp: (v) => (!v ? "needExp" : ""), inqScale: (v) => (!v ? "needScale" : ""), inqFolio: (v) => (v.length < 3 || !/[\p{L}\p{N}]/u.test(v) ? "needFolio" : ""),
     pName: nameRule, pPhone: phoneRule, pCompany: (v) => (v && v.length < 2 ? "badName" : ""),
     pCountry: (v) => (v && !COUNTRIES.includes(v) ? "badCountry" : "")
   };
+  // A date typed by hand, read as a calendar day where it can be ("15 January", "Jan 15, 2027"); "" when it cannot.
+  function typedKey(v) {
+    const year = v.match(/\b(20\d\d)\b/); if (year && year[1] !== "2027") return "";
+    const mon = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+    let m = v.match(new RegExp("\\b" + mon + "\\s+(\\d{1,2})\\b", "i")), name, day;
+    if (m) { name = m[1]; day = +m[2]; } else { m = v.match(new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+" + mon, "i")); if (!m) return ""; day = +m[1]; name = m[2]; }
+    const i = EN_MON.findIndex((x) => x.toLowerCase() === name.toLowerCase());
+    if (i < 0 || day < 1 || day > MDAYS[i]) return "";
+    const ev = DAYMAP[i + "-" + day];
+    return ev ? ev.dt : EN_MON[i] + " " + day;
+  }
+  // true when the date in the form is already booked (unconfirmed) or confirmed on the calendar
+  function dateTaken(v) {
+    const key = /\d$/.test(selectedKey) && v === selectedDate ? selectedKey : typedKey(v);
+    return !!key && statusOf(key) !== "available";
+  }
   const ASKED = ["inqName", "inqDate", "inqExp", "inqScale", "inqFolio"];   // what every enquiry must answer, whichever way it is sent
   function checkField(id) {
     const el = document.getElementById(id); if (!el) return true;
@@ -1539,7 +1558,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=55";
+      const s = document.createElement("script"); s.src = "staff.js?v=56";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -1682,10 +1701,7 @@ void main() {
     restoreAccount();
   }
   function bookingReady() {
-    const dateText = document.getElementById("inqDate").value.trim();
     if (!checkAll(ASKED.concat("inqContact"))) { say("bookMsg", ""); return false; }
-    const picked = /\d$/.test(selectedKey) && dateText === selectedDate;
-    if (picked && statusOf(selectedKey) === "confirmed") { say("bookMsg", "taken"); return false; }
     // the message itself must already be on its way by WhatsApp or email: the customer ticks a box to say so
     const sent = document.getElementById("inqSent");
     if (sent && !sent.checked) { say("bookMsg", "needSent"); sent.closest(".sent-check").classList.add("need"); sent.focus(); return false; }
@@ -1722,8 +1738,26 @@ void main() {
     custom: [["08:00–00:00", "Harmony Beach Club", "beach"], ["21:30–Sunrise", "Magic Forest", "d2"]]
   };
   const DAYKEYS = {};   // official date → its single days, e.g. "Jan 15–16" → ["Jan 15", "Jan 16"]
+  // every single day a date covers: "Jan 15–16" → ["Jan 15", "Jan 16"], "Jan 31–Feb 1" → ["Jan 31", "Feb 1"]
+  function keyDays(key) {
+    const m = String(key).match(/^([A-Z][a-z]{2}) (\d{1,2})(?:–(?:([A-Z][a-z]{2}) )?(\d{1,2}))?$/); if (!m) return [];
+    const m1 = EN_MON.indexOf(m[1]); if (m1 < 0) return [];
+    if (!m[4]) return [m[1] + " " + +m[2]];
+    const m2 = m[3] ? EN_MON.indexOf(m[3]) : m1, d2 = +m[4], out = [];
+    for (let mo = m1, d = +m[2]; out.length < 62; d++) {
+      if (d > MDAYS[mo]) { mo++; d = 1; if (mo > 11) break; }
+      out.push(EN_MON[mo] + " " + d);
+      if (mo === m2 && d === d2) break;
+    }
+    return out;
+  }
+  const DAY_STATUS = {};   // single day → "pending" | "confirmed", from every booked date, so bookings that overlap a date count too
+  function indexBookedDays() {
+    Object.keys(DAY_STATUS).forEach((k) => { delete DAY_STATUS[k]; });
+    Object.keys(BOOKINGS).forEach((key) => keyDays(key).forEach((d) => { if (DAY_STATUS[d] !== "confirmed") DAY_STATUS[d] = BOOKINGS[key]; }));
+  }
   const statusOf = (dt) => {
-    const all = [BOOKINGS[dt]].concat((DAYKEYS[dt] || []).map((k) => BOOKINGS[k]));
+    const all = [BOOKINGS[dt]].concat((DAYKEYS[dt] || keyDays(dt)).map((k) => DAY_STATUS[k]));
     return all.includes("confirmed") ? "confirmed" : all.includes("pending") ? "pending" : "available";
   };
   // every calendar day that belongs to an official date: "month-day" → { dt, type, part }
@@ -1745,7 +1779,7 @@ void main() {
     selectedKey = dt;
     selectedDate = dt + ", 2027 (" + TYPE_LABELS[type][base()] + ")";
     const dateInput = document.getElementById("inqDate");
-    if (dateInput) dateInput.value = selectedDate;
+    if (dateInput) { dateInput.value = selectedDate; checkField("inqDate"); }   // says so at once if this date is already booked
     const badge = document.getElementById("calSelectedLabel");
     if (badge) badge.textContent = selectedDate;
     renderCalendar();
@@ -1808,6 +1842,7 @@ void main() {
     side.innerHTML =
       '<div class="cal-card-glass"><div class="cal-sel-top"><span class="cal-moon" aria-hidden="true"></span><div><div class="cal-sel-date">' + showDate(selectedKey) + (/\d/.test(selectedKey.slice(-1)) ? ", 2027" : "") + '</div><div class="cal-sel-type">' + typeLabel(type) + "</div></div></div>" +
       (st ? '<div class="cal-status st-' + st + '"><i></i>' + calText(st) + "</div>" : "") +
+      (st && st !== "available" ? '<p class="cal-taken">' + bookText("taken") + "</p>" : "") +
       '<ul class="cal-rows">' + rows + "</ul></div>" +
       '<div class="cal-card-glass"><ul class="cal-key">' +
       ["available", "pending", "confirmed"].map((s) => '<li><i class="sw st-' + s + '"></i><span>' + calText(s) + "</span><b>" + count(s) + "</b></li>").join("") +

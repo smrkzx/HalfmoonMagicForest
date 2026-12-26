@@ -1,6 +1,6 @@
 // Venue deck service worker: saves the whole deck on the first visit so it opens without internet.
 // Its scope is this folder only. Bump CACHE whenever a file listed in ASSETS changes.
-const CACHE = "venue-deck-v55";
+const CACHE = "venue-deck-v56";
 const ASSETS = [
   "./",
   "site.css",
@@ -78,6 +78,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(new URL("./", self.location).pathname)) return;
   const fresh = req.mode === "navigate" || /\.(css|js|webmanifest)$/.test(url.pathname);
+  const home = req.mode === "navigate" && url.pathname === new URL("./", self.location).pathname;   // the main page is kept under "./"
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     if (!fresh) {
@@ -85,11 +86,13 @@ self.addEventListener("fetch", (event) => {
       if (hit) return hit;
     }
     try {
-      const res = await fetch(req.mode === "navigate" ? req : new Request(req.url, { cache: "no-cache" }));   // always ask the server whether a newer file exists
-      if (res.ok) cache.put(req.mode === "navigate" ? "./" : req, res.clone());
+      // always ask the server whether a newer file exists, the page itself included, so a new release shows on the next visit
+      let res = await fetch(req.mode === "navigate" ? req.url : new Request(req.url, { cache: "no-cache" }), req.mode === "navigate" ? { cache: "no-cache" } : undefined);
+      if (req.mode === "navigate" && res.redirected) res = await fetch(req);   // a page that redirects must be answered by the browser's own request
+      if (res.ok) cache.put(home ? "./" : req, res.clone());
       return res;
     } catch (err) {
-      const hit = await cache.match(req.mode === "navigate" ? "./" : req, { ignoreSearch: true });
+      const hit = await cache.match(home ? "./" : req, { ignoreSearch: true });
       if (hit) return hit;
       throw err;
     }
