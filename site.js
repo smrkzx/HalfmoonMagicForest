@@ -1656,7 +1656,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=60";
+      const s = document.createElement("script"); s.src = "staff.js?v=61";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -2364,6 +2364,42 @@ void main() {
     document.querySelectorAll(".proof-tab").forEach((x) => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on); });
     document.querySelectorAll(".proof-gallery").forEach((g) => { g.hidden = g.dataset.site !== b.dataset.site; });
   }));
+  // Shiny text: the React Bits "ShinyText" rebuilt without React. A soft band of light sweeps across the gold
+  // sub-heading, rests, and sweeps again. The light is a second background laid over the gold, so the words and
+  // their translations are untouched. Markup: data-shiny on an element whose background is clipped to its text.
+  (function () {
+    const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (reduce || !("IntersectionObserver" in window)) return;
+    const SPEED = 3800, REST = 5500, ANGLE = 120, WIDTH = 42, SOFTNESS = 1, PEAK = 0.5, LIGHT = "255, 244, 208";   // kept gentle at the owner's request
+    const FALLOFF = [0, 0.2, 0.4, 0.6, 0.8, 1], EXTENT = WIDTH / 2 + 2;
+    const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
+    const band = (pos) => {   // the light at "pos" percent along the text; clear everywhere else
+      const half = WIDTH / 2, core = half * (1 - SOFTNESS), fade = half - core, stops = [];
+      [-1, 1].forEach((side) => FALLOFF.forEach((f) => stops.push([pos + side * (core + fade * (1 - f)), f * f * (3 - 2 * f) * PEAK])));
+      stops.sort((a, b) => a[0] - b[0]);
+      return "linear-gradient(" + ANGLE + "deg, rgba(" + LIGHT + ", 0) 0%, " + stops.map((s) => "rgba(" + LIGHT + ", " + s[1].toFixed(3) + ") " + s[0].toFixed(2) + "%").join(", ") + ", rgba(" + LIGHT + ", 0) 100%)";
+    };
+    document.querySelectorAll("[data-shiny]").forEach((el) => {
+      const under = getComputedStyle(el), baseImage = under.backgroundImage, baseSize = under.backgroundSize;   // the gold it already has
+      let raf = 0, timer = 0, start = 0, visible = false, sweeping = false;
+      const clear = () => { el.style.backgroundImage = ""; el.style.backgroundSize = ""; el.style.backgroundRepeat = ""; };
+      const frame = (now) => {
+        raf = 0;
+        const t = Math.min(1, (now - start) / SPEED);
+        el.style.backgroundImage = band(-EXTENT + (100 + 2 * EXTENT) * ease(t)) + ", " + baseImage;
+        el.style.backgroundSize = "100% 100%, " + baseSize;
+        el.style.backgroundRepeat = "no-repeat, repeat";
+        if (t < 1) { raf = requestAnimationFrame(frame); return; }
+        sweeping = false; clear();
+        if (visible) timer = setTimeout(sweep, REST);
+      };
+      function sweep() { timer = 0; if (sweeping || !visible) return; sweeping = true; start = performance.now(); raf = requestAnimationFrame(frame); }
+      new IntersectionObserver((seen) => {   // it rests while the heading is off screen
+        visible = seen.some((x) => x.isIntersecting);
+        if (visible && !sweeping && !timer) timer = setTimeout(sweep, 900);
+      }).observe(el);
+    });
+  })();
   // hero carousel: the React Bits "Carousel" (scale effect, timer bars, arrows, loop) rebuilt without React.
   // Same spring, drag and swipe behaviour; the cards are the venue photos with their names.
   (function () {
