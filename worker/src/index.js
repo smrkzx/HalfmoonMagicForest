@@ -3,7 +3,7 @@
 //   POST   /auth/google           public: sign in with Google (the account is created on first sign-in)
 //   GET    /auth/me               customer: who am I, with my profile
 //   POST   /auth/me               customer: save my profile (name, company, phone, country, about, photo)
-//   DELETE /auth/me               customer: delete my account
+//   POST   /auth/delete-request   customer: ask staff to delete my account, or take that request back
 //   POST   /auth/logout           customer: sign out
 //   POST   /auth/logout-all       customer: sign out on every device
 //   POST   /bookings              customer: ask for a date; it is stored as "pending"
@@ -14,7 +14,8 @@
 //   POST   /admin/bookings/:id    staff: set status to pending | confirmed | rejected
 //   DELETE /admin/bookings/:id    staff: remove a request for good
 //   GET    /admin/users           staff: customer accounts
-//   POST   /admin/users/:id       staff: block or unblock an account; owner only: make it an admin or take that away
+//   POST   /admin/users/:id       staff: block or unblock an account, approve or deny its deletion request;
+//                                 owner only: make it an admin or take that away
 // Customers send "Authorization: Bearer <session token>".
 // Staff are either the owner, who sends "Authorization: Bearer <ADMIN_PASSWORD>", or a signed-in customer account
 // that the owner has made an admin (role = 'admin'). Only the owner can hand out or remove the admin role.
@@ -31,8 +32,10 @@ const SESSION_DAYS = 30;
 const PHOTO = /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/;   // a small picture the browser has already shrunk
 const PHOTO_MAX = 90000;
 const GOOGLE_PHOTO = /^https:\/\/lh\d\.googleusercontent\.com\/[\w\-\/=.]+$/;
-const USER_COLS = "u.id, u.email, u.name, u.disabled, u.role, u.phone, u.company, u.country, u.about, u.photo, u.created_at";
-const profileOf = (u) => ({ email: u.email, name: u.name, phone: u.phone || "", company: u.company || "", country: u.country || "", about: u.about || "", photo: u.photo || "", since: u.created_at || "", admin: u.role === "admin" });
+const PHONE = /^\+?[\d\s().-]{7,24}$/;
+const phoneOk = (v) => { const n = v.replace(/\D/g, "").length; return PHONE.test(v) && n >= 7 && n <= 15; };
+const USER_COLS = "u.id, u.email, u.name, u.disabled, u.role, u.delete_requested_at, u.phone, u.company, u.country, u.about, u.photo, u.created_at";
+const profileOf = (u) => ({ email: u.email, name: u.name, phone: u.phone || "", company: u.company || "", country: u.country || "", about: u.about || "", photo: u.photo || "", since: u.created_at || "", admin: u.role === "admin", deleteRequested: u.delete_requested_at || "" });
 
 const clean = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, max) : "");
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -189,7 +192,7 @@ export default {
         if (u.disabled) return json(req, { error: "blocked" }, 403);
         return json(req, { token: await openSession(env, u.id), user: profileOf(u) });
       }
-      if (path === "/auth/me" || path === "/auth/logout" || path === "/auth/logout-all" || path.startsWith("/my/bookings") || (path === "/bookings" && req.method === "POST")) {
+      if (path === "/auth/me" || path === "/auth/logout" || path === "/auth/logout-all" || path === "/auth/delete-request" || path.startsWith("/my/bookings") || (path === "/bookings" && req.method === "POST")) {
         const me = await customerOf(req, env);
         if (!me) return json(req, { error: "need_login" }, 401);
         if (me.disabled) return json(req, { error: "blocked" }, 403);
@@ -204,19 +207,17 @@ export default {
             if (body.photo.length > PHOTO_MAX || !PHOTO.test(body.photo)) return json(req, { error: "bad_photo" }, 400);
             photo = body.photo;
           }
+          if (clean(body.name, 120).length < 2) return json(req, { error: "need_name" }, 400);
+          if (clean(body.phone, 40) && !phoneOk(clean(body.phone, 40))) return json(req, { error: "bad_phone" }, 400);
           const p = { name: clean(body.name, 120), phone: clean(body.phone, 40), company: clean(body.company, 120), country: clean(body.country, 80), about: clean(body.about, 1000) };
           await env.DB.prepare("UPDATE users SET name = ?, phone = ?, company = ?, country = ?, about = ?, photo = ? WHERE id = ?").bind(p.name, p.phone, p.company, p.country, p.about, photo, me.id).run();
           return json(req, { user: profileOf({ ...me, ...p, photo }) });
         }
-        if (path === "/auth/me" && req.method === "DELETE") {
-          // confirmed bookings stay with the team (without the account); everything else of this customer goes
-          await env.DB.batch([
-            env.DB.prepare("DELETE FROM bookings WHERE user_id = ? AND status != 'confirmed'").bind(me.id),
-            env.DB.prepare("UPDATE bookings SET user_id = NULL WHERE user_id = ?").bind(me.id),
-            env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id),
-            env.DB.prepare("DELETE FROM users WHERE id = ?").bind(me.id)
-          ]);
-          return json(req, { ok: true, dates: await publicDates(env) });
+        if (path === "/auth/delete-request" && req.method === "POST") {
+          // the account is only removed once staff approve the request
+          const at = body.cancel === true ? "" : me.delete_requested_at || new Date().toISOString();
+          await env.DB.prepare("UPDATE users SET delete_requested_at = ? WHERE id = ?").bind(at, me.id).run();
+          return json(req, { user: profileOf({ ...me, delete_requested_at: at }) });
         }
         if (path === "/auth/logout-all" && req.method === "POST") {
           await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id).run();
@@ -238,6 +239,7 @@ export default {
         if (path === "/bookings" && req.method === "POST") {
           if (clean(body.website, 50)) return json(req, { ok: true });   // hidden field only robots fill in: pretend it worked
           const b = readBooking(body);
+          if (b.contact && !phoneOk(b.contact)) return json(req, { error: "bad_phone" }, 400);
           b.name = b.name || me.company || me.name || me.email;
           b.contact = me.email + (b.contact || me.phone ? " · " + (b.contact || me.phone) : "");
           if (!b.date_text || !b.zone) return json(req, { error: "need_date" }, 400);
@@ -285,7 +287,7 @@ export default {
           return json(req, { ok: r.meta.changes === 1 }, r.meta.changes === 1 ? 200 : 404);
         }
         if (path === "/admin/users" && req.method === "GET") {
-          const { results } = await env.DB.prepare("SELECT u.id, u.email, u.name, u.phone, u.company, u.country, u.about, u.created_at, u.disabled, u.role, (SELECT COUNT(*) FROM bookings b WHERE b.user_id = u.id) AS requests FROM users u ORDER BY u.id DESC LIMIT 1000").all();
+          const { results } = await env.DB.prepare("SELECT u.id, u.email, u.name, u.phone, u.company, u.country, u.about, u.created_at, u.disabled, u.role, u.delete_requested_at, (SELECT COUNT(*) FROM bookings b WHERE b.user_id = u.id) AS requests FROM users u ORDER BY (u.delete_requested_at = '') ASC, u.id DESC LIMIT 1000").all();
           return json(req, { users: results, owner: staff === "owner" });
         }
         const um = path.match(/^\/admin\/users\/(\d+)$/);
@@ -296,6 +298,19 @@ export default {
             if (staff !== "owner") return json(req, { error: "owner_only" }, 403);
             if (body.role !== "admin" && body.role !== "") return json(req, { error: "bad_role" }, 400);
             await env.DB.prepare("UPDATE users SET role = ? WHERE id = ?").bind(body.role, id).run();
+          }
+          if (body.delete_request === "deny") await env.DB.prepare("UPDATE users SET delete_requested_at = '' WHERE id = ?").bind(id).run();
+          if (body.delete_request === "approve") {
+            const asked = await env.DB.prepare("SELECT delete_requested_at AS at FROM users WHERE id = ?").bind(id).first();
+            if (!asked.at) return json(req, { error: "no_request" }, 409);
+            // confirmed bookings stay with the team (without the account); everything else of this customer goes
+            await env.DB.batch([
+              env.DB.prepare("DELETE FROM bookings WHERE user_id = ? AND status != 'confirmed'").bind(id),
+              env.DB.prepare("UPDATE bookings SET user_id = NULL WHERE user_id = ?").bind(id),
+              env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id),
+              env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id)
+            ]);
+            return json(req, { ok: true, deleted: true });
           }
           if (typeof body.disabled === "boolean") {
             await env.DB.batch([

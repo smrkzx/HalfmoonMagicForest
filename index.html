@@ -70,7 +70,6 @@
         <div id="acctIn" hidden>
           <p class="signed"><span data-book="signedInAs">Signed in as</span> <b class="auth-who"></b></p>
           <div class="my-req" hidden><h4 data-book="yourRequests">Your requests</h4><ul></ul></div>
-          <a class="btn btn-gold" href="#enquire" data-book="btn">Request this date</a>
           <button type="button" class="btn btn-line open-profile" data-tab="bookings" data-book="myBookings">My bookings</button>
           <button type="button" class="btn btn-line open-profile" data-book="profile">My profile</button>
           <a class="btn btn-line staff-link" href="admin.html" data-book="staffPage" hidden>Staff page</a>
@@ -485,12 +484,12 @@
       <div class="form easy">
         <div class="step field">
           <label for="inqName"><span class="t-en" data-i="139">Your name or company</span><span class="t-th">ชื่อของคุณหรือบริษัท</span></label>
-          <input id="inqName" type="text" autocomplete="name" placeholder="e.g. Horizon Events Asia">
+          <input id="inqName" type="text" autocomplete="name" maxlength="120" required placeholder="e.g. Horizon Events Asia">
         </div>
         <div class="step field">
           <label for="inqDate"><span class="t-en" data-i="140">The date you would like</span><span class="t-th">วันที่ที่ต้องการ</span></label>
           <div class="date-row">
-            <input id="inqDate" type="text" value="Jan 15–16, 2027 (Full 2-Day Festival)">
+            <input id="inqDate" type="text" maxlength="120" required value="Jan 15–16, 2027 (Full 2-Day Festival)">
             <a class="cal-jump" href="#dates" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></a>
           </div>
         </div>
@@ -528,7 +527,7 @@
         </div>
         <div class="field">
           <label for="inqNotes"><span class="t-en" data-i="154">Anything else you would like to tell us? (optional)</span><span class="t-th">มีอะไรอยากบอกเราเพิ่มเติมไหม? (ไม่บังคับ)</span></label>
-          <textarea id="inqNotes" rows="3"></textarea>
+          <textarea id="inqNotes" rows="3" maxlength="2000"></textarea>
         </div>
         <details class="more">
           <summary><span class="t-en" data-i="186">More options (optional)</span><span class="t-th">ตัวเลือกเพิ่มเติม (ไม่บังคับ)</span></summary>
@@ -590,7 +589,7 @@
           </div>
           <div id="bookForm" hidden>
             <p class="signed"><span data-book="signedInAs">Signed in as</span> <b class="auth-who"></b> <button type="button" class="link-btn open-profile" data-book="profile">My profile</button> <button type="button" class="link-btn open-profile" data-tab="bookings" data-book="myBookings">My bookings</button> <button type="button" class="link-btn sign-out" data-book="signOut">Sign out</button></p>
-            <div class="field"><label for="inqContact" data-book="waOptional">WhatsApp number (optional)</label><input id="inqContact" type="text" autocomplete="tel" placeholder="+66 81 234 5678"></div>
+            <div class="field"><label for="inqContact" data-book="waOptional">WhatsApp number (optional)</label><input id="inqContact" type="text" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+66 81 234 5678"></div>
             <input id="inqWebsite" class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
             <button type="button" class="btn btn-gold" id="bookBtn" data-book="btn">Request this date</button>
             <p class="book-msg" id="bookMsg" role="status" aria-live="polite"></p>
@@ -713,9 +712,9 @@
       </div>
     </div>
     <div class="profile-grid">
-      <div class="field"><label for="pName" data-book="pName">Your name</label><input id="pName" type="text" autocomplete="name" maxlength="120"></div>
+      <div class="field"><label for="pName" data-book="pName">Your name</label><input id="pName" type="text" autocomplete="name" maxlength="120" required></div>
       <div class="field"><label for="pCompany" data-book="pCompany">Company or brand</label><input id="pCompany" type="text" autocomplete="organization" maxlength="120"></div>
-      <div class="field"><label for="pPhone" data-book="pPhone">Phone / WhatsApp</label><input id="pPhone" type="text" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="+66 81 234 5678"></div>
+      <div class="field"><label for="pPhone" data-book="pPhone">Phone / WhatsApp</label><input id="pPhone" type="text" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+66 81 234 5678"></div>
       <div class="field"><label for="pCountry" data-book="pCountry">Country</label><input id="pCountry" type="text" autocomplete="country-name" maxlength="80"></div>
       <div class="field wide"><label for="pAbout" data-book="pAbout">About your events (optional)</label><textarea id="pAbout" maxlength="1000" rows="3"></textarea></div>
       <div class="field wide"><label for="pEmail" data-book="pEmail">Email</label><input id="pEmail" type="email" readonly></div>
@@ -730,9 +729,13 @@
         <button type="button" class="link-btn" id="signOutAll" data-book="signOutAll">Sign out on all devices</button>
         <button type="button" class="link-btn danger" id="deleteAcct" data-book="deleteAcct">Delete my account</button>
       </div>
+      <div class="delete-box" id="deletePending" hidden>
+        <p data-book="deletePending">You asked us to delete this account. Our team will review your request.</p>
+        <div><button type="button" class="btn btn-line btn-sm" id="deleteWithdraw" data-book="deleteWithdraw">Withdraw request</button></div>
+      </div>
       <div class="delete-box" id="deleteBox" hidden>
-        <p data-book="deleteAsk">Delete your account? Your profile and unconfirmed requests are removed for good. Confirmed bookings stay with our team.</p>
-        <div><button type="button" class="btn btn-danger" id="deleteYes" data-book="deleteYes">Yes, delete</button> <button type="button" class="btn btn-line" id="deleteNo" data-book="cancel">Cancel</button></div>
+        <p data-book="deleteAsk">Ask us to delete your account? Our team reviews every request. Once approved, your profile and unconfirmed requests are removed for good. Confirmed bookings stay with our team.</p>
+        <div><button type="button" id="deleteYes"></button> <button type="button" class="btn btn-line" id="deleteNo" data-book="cancel">Cancel</button></div>
       </div>
     </div>
     </form>

@@ -47,6 +47,8 @@
   .user { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
   .user.off { opacity: 0.6; }
   [hidden] { display: none !important; }
+  .user.wants-delete { border-color: #c2412f; }
+  .del-req { color: #ff9a8a; font-weight: 700; font-size: 13.5px; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -73,7 +75,7 @@
           <div><label for="aStatus">Status · สถานะ</label><select id="aStatus"><option value="confirmed">Confirmed (red) · ยืนยันแล้ว</option><option value="pending">Unconfirmed (yellow) · รอยืนยัน</option></select></div>
         </div>
         <div class="row" style="margin-top:10px">
-          <div><label for="aName">Customer · ลูกค้า</label><input id="aName" type="text" maxlength="120"></div>
+          <div><label for="aName">Customer · ลูกค้า</label><input id="aName" type="text" maxlength="120" required minlength="2"></div>
           <div><label for="aContact">Contact · ติดต่อ</label><input id="aContact" type="text" maxlength="160"></div>
           <div><label for="aZone">Venue · สถานที่</label><input id="aZone" type="text" maxlength="120"></div>
           <button class="gold" type="submit">Add · เพิ่ม</button>
@@ -174,18 +176,24 @@
   }
 
   function renderUsers() {
-    $("userCount").textContent = users.length;
+    const asking = users.filter((u) => u.delete_requested_at).length;
+    $("userCount").textContent = users.length + (asking ? " · " + asking + " delete request(s) · คำขอลบบัญชี" : "");
     const box = $("users"); box.textContent = "";
     if (!users.length) box.appendChild(el("p", "muted", "No accounts yet. · ยังไม่มีบัญชี"));
     users.forEach((u) => {
-      const row = el("div", "user" + (u.disabled ? " off" : ""));
+      const row = el("div", "user" + (u.disabled ? " off" : "") + (u.delete_requested_at ? " wants-delete" : ""));
       const info = el("div");
       info.appendChild(el("b", "", u.email));
       info.appendChild(el("span", "muted", " " + [u.name, u.company, u.phone, u.country, u.requests + " request(s)", "joined " + new Date(u.created_at).toLocaleDateString(), u.role === "admin" ? "ADMIN · ผู้ดูแล" : "", u.disabled ? "BLOCKED" : ""].filter(Boolean).join(" · ")));
       if (u.about) info.appendChild(el("div", "muted", u.about));
+      if (u.delete_requested_at) info.appendChild(el("div", "del-req", "Asked to delete this account on " + new Date(u.delete_requested_at).toLocaleDateString() + " · ขอลบบัญชีนี้"));
       row.appendChild(info);
       const acts = el("div", "acts");
       const act = (label, cls, fn) => { const b = el("button", cls, label); b.addEventListener("click", async () => { try { if ((await fn()) !== false) { await load(); $("appMsg").textContent = ""; } } catch (e) { $("appMsg").textContent = e.message === "short_password" ? "The password needs at least 8 characters." : explain(e); } }); acts.appendChild(b); };
+      if (u.delete_requested_at) {
+        act("Approve delete · อนุมัติลบ", "del", () => confirm("Delete the account " + u.email + " for good? Their unconfirmed requests are removed too; confirmed bookings stay.\n\nลบบัญชี " + u.email + " ถาวรหรือไม่? คำขอที่ยังไม่ยืนยันจะถูกลบด้วย ส่วนการจองที่ยืนยันแล้วจะยังอยู่") ? call("POST", "/admin/users/" + u.id, { delete_request: "approve" }) : false);
+        act("Deny · ปฏิเสธ", "", () => call("POST", "/admin/users/" + u.id, { delete_request: "deny" }));
+      }
       if (owner) act(u.role === "admin" ? "Remove admin · ถอดผู้ดูแล" : "Make admin · ตั้งเป็นผู้ดูแล", u.role === "admin" ? "del" : "", () => (u.role === "admin" || confirm("Make " + u.email + " an admin? They will be able to see and manage every booking and customer.\n\nตั้ง " + u.email + " เป็นผู้ดูแลหรือไม่? ผู้ดูแลจะเห็นและจัดการการจองและลูกค้าทั้งหมดได้")) ? call("POST", "/admin/users/" + u.id, { role: u.role === "admin" ? "" : "admin" }) : false);
       act(u.disabled ? "Unblock · ปลดบล็อก" : "Block · บล็อก", u.disabled ? "" : "del", () => call("POST", "/admin/users/" + u.id, { disabled: !u.disabled }));
       row.appendChild(acts); box.appendChild(row);
