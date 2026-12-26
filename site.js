@@ -881,6 +881,252 @@ void main() {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); if (!drops.length) settle(target); });
     return { go };
   }
+  // ---- founder card: the React Bits "ReflectiveCard" rebuilt without React ----
+  // A brushed-metal plate that tilts toward the pointer; a band of light sweeps across it and a glare follows the cursor.
+  // Same plate shader as the original, reflecting its soft studio (no video or camera), tinted in the site's gold.
+  (function () {
+    const root = document.getElementById("founderCard");
+    if (!root || !window.ResizeObserver) return;
+    const body = root.querySelector(".rcard-body"), canvas = root.querySelector(".rcard-canvas");
+    const S = { tint: [0.953, 0.851, 0.557].map((c) => Math.pow(c, 2.2)), metalness: 1, roughness: 0.3, blur: 6, warp: 0.6, warpScale: 1, shine: 1, bevel: 3, glare: 0.5, tilt: 10, radius: 24 };
+    const VERTEX = "#version 300 es\nin vec2 aPosition;\nout vec2 vUv;\nvoid main() {\n  vUv = aPosition * 0.5 + 0.5;\n  gl_Position = vec4(aPosition, 0.0, 1.0);\n}";
+    const PLATE = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform vec2 uSize;
+uniform float uRadius;
+uniform float uScale;
+uniform mat3 uRotate;
+uniform float uBlur;
+uniform float uRough;
+uniform float uMetal;
+uniform vec3 uTint;
+uniform float uWarp;
+uniform float uWarpScale;
+uniform float uShine;
+uniform float uBevel;
+uniform float uGlare;
+uniform vec2 uPointer;
+const float VIEW = 900.0;
+
+float hash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+vec2 hash2(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.103, 0.0973));
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.xx + p3.yz) * p3.zy) * 2.0 - 1.0;
+}
+vec3 gradientNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+  vec2 ga = hash2(i);
+  vec2 gb = hash2(i + vec2(1.0, 0.0));
+  vec2 gc = hash2(i + vec2(0.0, 1.0));
+  vec2 gd = hash2(i + vec2(1.0, 1.0));
+  float va = dot(ga, f);
+  float vb = dot(gb, f - vec2(1.0, 0.0));
+  float vc = dot(gc, f - vec2(0.0, 1.0));
+  float vd = dot(gd, f - vec2(1.0, 1.0));
+  float k = va - vb - vc + vd;
+  float value = va + u.x * (vb - va) + u.y * (vc - va) + u.x * u.y * k;
+  vec2 slope = ga + u.x * (gb - ga) + u.y * (gc - ga) + u.x * u.y * (ga - gb - gc + gd) + du * (u.yx * k + vec2(vb, vc) - va);
+  return vec3(value, slope);
+}
+float valueNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash(i);
+  float b = hash(i + vec2(1.0, 0.0));
+  float c = hash(i + vec2(0.0, 1.0));
+  float d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+float erf(float x) {
+  float x2 = x * x;
+  return sign(x) * sqrt(1.0 - exp(-x2 * (1.2732395 + 0.147 * x2) / (1.0 + 0.147 * x2)));
+}
+float band(float x, float halfWidth, float sigma) {
+  float s = 1.4142136 * max(sigma, 0.0001);
+  return 0.5 * (erf((x + halfWidth) / s) - erf((x - halfWidth) / s));
+}
+float strip(vec2 q, vec2 center, vec2 dir, float halfWidth, vec2 sigma) {
+  vec2 normal = vec2(-dir.y, dir.x);
+  return band(dot(q - center, normal), halfWidth, length(sigma * normal));
+}
+const vec2 SWEEP = vec2(0.5, 0.86);
+float softbox(vec2 q, vec2 sigma) {
+  float key = strip(q, vec2(-0.1, -0.16), normalize(SWEEP), 0.022, sigma + 0.018);
+  float top = band(q.y + 0.6, 0.12, sigma.y + 0.05);
+  float side = band(q.x - 0.46, 0.05, sigma.x + 0.05);
+  return key + top * 0.8 + side * 0.35;
+}
+float room(vec2 q, vec2 sigma) {
+  float fall = smoothstep(-0.55, 0.5, q.y);
+  float flag = strip(q, vec2(0.24, -0.02), normalize(SWEEP), 0.09, sigma + 0.08);
+  return mix(0.85, 0.12, fall) * (1.0 - 0.6 * flag);
+}
+void main() {
+  vec2 p = vec2(vUv.x - 0.5, 0.5 - vUv.y) * uSize;
+  vec2 halfSize = uSize * 0.5;
+  float r = min(uRadius, min(halfSize.x, halfSize.y));
+  vec2 corner = abs(p) - halfSize + r;
+  vec2 side = vec2(p.x >= 0.0 ? 1.0 : -1.0, p.y >= 0.0 ? 1.0 : -1.0);
+  float d;
+  vec2 outward;
+  if (corner.x > 0.0 && corner.y > 0.0) {
+    d = length(corner) - r;
+    outward = normalize(corner) * side;
+  } else if (corner.x > corner.y) {
+    d = corner.x - r;
+    outward = vec2(side.x, 0.0);
+  } else {
+    d = corner.y - r;
+    outward = vec2(0.0, side.y);
+  }
+  float coverage = clamp(0.5 - d * uScale, 0.0, 1.0);
+  float chamferWidth = min(uBevel, max(r, 1.0));
+  float chamfer = chamferWidth > 0.01 ? 1.0 - smoothstep(0.0, chamferWidth, -d) : 0.0;
+  vec2 slope = outward * chamfer;
+
+  vec2 wp = p / (220.0 * uWarpScale);
+  vec3 w1 = gradientNoise(wp);
+  vec3 w2 = gradientNoise(wp * 2.07 + 13.7);
+  vec2 ripple = (w1.yz + w2.yz * 0.5) * uWarp;
+  slope += ripple * 0.008;
+
+  float grain = valueNoise(vec2(p.x * 0.008, p.y * 0.55)) * 0.45 + valueNoise(vec2(p.x * 0.019 + 3.7, p.y * 0.23)) * 0.35 + valueNoise(vec2(p.x * 0.004 + 9.2, p.y * 0.09)) * 0.2;
+  float brush = uRough * uRough;
+  slope.y += (grain - 0.5) * brush * 0.004;
+
+  vec3 normal = uRotate * normalize(vec3(slope, 1.0));
+  vec3 position = uRotate * vec3(p, 0.0);
+  vec3 view = normalize(position - vec3(0.0, 0.0, VIEW));
+  vec3 bounce = reflect(view, normal);
+  vec2 q = bounce.xy / max(bounce.z, 0.2);
+
+  vec2 footprint = fwidth(q);
+  vec2 sigma = sqrt(vec2(uBlur / VIEW) * vec2(uBlur / VIEW) + footprint * footprint * 0.5);
+  sigma += vec2(0.004, 0.05) * uRough;
+
+  vec3 scene = vec3(room(q, sigma));
+  scene *= 1.0 + (grain - 0.5) * brush * 0.3;
+
+  vec2 toPointer = (uPointer - p) / (120.0 + uBlur * 4.0);
+  vec2 spread = toPointer * vec2(1.0, 1.0 / (1.0 + 2.5 * uRough));
+  float reach = dot(spread, spread);
+  float glint = max(1.0 + 3.0 * dot(slope, toPointer), 0.0);
+  float glare = (exp(-reach * 1.6) + exp(-reach * 0.35) * 0.15) * glint * uGlare * (1.0 + 0.8 * (grain - 0.5) * brush);
+  float highlight = (softbox(q, sigma) * uShine + glare) * mix(0.4, 1.0, uMetal);
+
+  vec3 color = vec3(0.005, 0.005, 0.006) + uTint * (scene * 0.05 * uMetal + highlight * 0.36);
+  color = min(color, 0.7) + 0.3 * (1.0 - exp(-max(color - 0.7, 0.0) / 0.3));
+  color = pow(clamp(color, 0.0, 1.0), vec3(1.0 / 2.2));
+  color += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
+  color = clamp(color, 0.0, 1.0);
+  fragColor = vec4(color * coverage, coverage);
+}`;
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const reduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+    let prog = null, uni = {};
+    if (gl) {
+      const compile = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
+      const p = gl.createProgram();
+      gl.attachShader(p, compile(gl.VERTEX_SHADER, VERTEX)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, PLATE));
+      gl.bindAttribLocation(p, 0, "aPosition"); gl.linkProgram(p);
+      if (gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        prog = p;
+        ["uSize", "uRadius", "uScale", "uRotate", "uBlur", "uRough", "uMetal", "uTint", "uWarp", "uWarpScale", "uShine", "uBevel", "uGlare", "uPointer"].forEach((n) => { uni[n] = gl.getUniformLocation(p, n); });
+        const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+      }
+    }
+    if (!prog) root.classList.add("rcard-flat");   // no WebGL: a plain dark plate with a gold edge
+
+    const x = { p: 0, v: 0, target: 0 }, y = { p: 0, v: 0, target: 0 }, light = { p: 0, target: 0 }, pointer = { x: 0, y: 0 };
+    const size = { width: body.offsetWidth, height: body.offsetHeight, scale: 1 }, rotation = new Float32Array(9);
+    let presence = 1, presenceStart = 0, slowUntil = 0, touchId = null, raf = 0, last = 0, visible = false, started = false, resizePending = true;
+
+    const write = () => {
+      const angle = reduced ? 0 : S.tilt, eased = 1 - Math.pow(1 - presence, 3);
+      root.style.setProperty("--rc-rotate-x", (y.p * angle).toFixed(3) + "deg");
+      root.style.setProperty("--rc-rotate-y", (-x.p * angle).toFixed(3) + "deg");
+      root.style.setProperty("--rc-presence", eased.toFixed(4));
+      root.style.setProperty("--rc-lift", ((1 - eased) * 14).toFixed(2) + "px");
+    };
+    const draw = () => {
+      if (!prog) return;
+      const angle = (reduced ? 0 : S.tilt) * (Math.PI / 180), rx = y.p * angle, ry = -x.p * angle;
+      const cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry);
+      rotation.set([cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy]);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(prog);
+      gl.uniform2f(uni.uSize, size.width, size.height);
+      gl.uniform1f(uni.uRadius, S.radius);
+      gl.uniform1f(uni.uScale, canvas.width / Math.max(1, size.width));
+      gl.uniformMatrix3fv(uni.uRotate, false, rotation);
+      gl.uniform1f(uni.uBlur, S.blur); gl.uniform1f(uni.uRough, S.roughness); gl.uniform1f(uni.uMetal, S.metalness);
+      gl.uniform3fv(uni.uTint, S.tint);
+      gl.uniform1f(uni.uWarp, S.warp); gl.uniform1f(uni.uWarpScale, S.warpScale); gl.uniform1f(uni.uShine, S.shine); gl.uniform1f(uni.uBevel, S.bevel);
+      gl.uniform1f(uni.uGlare, S.glare * light.p);
+      gl.uniform2f(uni.uPointer, pointer.x, pointer.y);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    const frame = (now) => {
+      raf = 0;
+      if (resizePending) {
+        resizePending = false;
+        size.width = body.offsetWidth; size.height = body.offsetHeight; size.scale = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.round(size.width * size.scale)), h = Math.max(1, Math.round(size.height * size.scale));
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      }
+      const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+      const slow = now < slowUntil, stiffness = slow ? 24 : 120, damping = slow ? 9 : 16, steps = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / steps;
+      for (let i = 0; i < steps; i++) [x, y].forEach((a) => { a.v += (stiffness * (a.target - a.p) - damping * a.v) * h; a.p += a.v * h; });
+      const tau = light.target > light.p ? 0.18 : slow ? 0.9 : 0.45;
+      light.p += (light.target - light.p) * (1 - Math.exp(-dt / tau));
+      if (presence < 1) presence = clamp((now - presenceStart) / 650, 0, 1);
+      const moving = Math.abs(x.target - x.p) > 0.0005 || Math.abs(y.target - y.p) > 0.0005 || Math.abs(x.v) > 0.0005 || Math.abs(y.v) > 0.0005 || Math.abs(light.target - light.p) > 0.002 || presence < 1;
+      if (!moving) { x.p = x.target; y.p = y.target; x.v = 0; y.v = 0; light.p = light.target; }
+      write(); draw();
+      if (moving && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    };
+    const wake = () => { if (raf || !visible || document.hidden) return; last = performance.now(); raf = requestAnimationFrame(frame); };
+    const aim = (nx, ny, on) => { x.target = clamp(nx, -1, 1); y.target = clamp(ny, -1, 1); light.target = on ? 1 : 0; slowUntil = 0; wake(); };
+    const aimAt = (e) => {
+      const rect = root.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1, ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      pointer.x = nx * size.width * 0.5; pointer.y = ny * size.height * 0.5;
+      aim(nx, ny, true);
+    };
+    root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") aimAt(e); });
+    root.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.pointerId === touchId) aimAt(e); });
+    root.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") aim(0, 0, false); });
+    root.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; touchId = e.pointerId; aimAt(e); });
+    const lift = (e) => { if (e.pointerId !== touchId) return; touchId = null; aim(0, 0, false); };
+    root.addEventListener("pointerup", lift); root.addEventListener("pointercancel", lift);
+    new ResizeObserver(() => { resizePending = true; wake(); }).observe(body);
+    document.addEventListener("visibilitychange", wake);
+    if (!reduced) { root.style.setProperty("--rc-presence", "0"); root.style.setProperty("--rc-lift", "14px"); }
+    new IntersectionObserver((entries) => {
+      visible = entries.some((en) => en.isIntersecting);
+      if (visible && !started) {   // first time on screen: fade in while the light sweeps across once
+        started = true;
+        if (!reduced) { x.p = 0.62; y.p = -0.55; light.p = 1; pointer.x = 0.62 * body.offsetWidth * 0.5; pointer.y = -0.55 * body.offsetHeight * 0.5; presence = 0; presenceStart = performance.now(); slowUntil = presenceStart + 1400; }
+      }
+      wake();
+    }, { threshold: 0.15 }).observe(root);
+  })();
+
   // ---- drop-downs: every <select> opens the site's own list instead of the browser's grey one ----
   // The real <select> stays in the page as the source of truth (value, change events, label, validation); it is only hidden.
   (function () {
@@ -1112,7 +1358,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=45";
+      const s = document.createElement("script"); s.src = "staff.js?v=46";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });

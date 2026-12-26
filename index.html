@@ -11,12 +11,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Halfmoon Magic Forest — Venue Rental 2027">
 <meta property="og:description" content="Four event scales from 20 to 5,000 guests on Koh Phangan. Dates, pricing and direct enquiry.">
-<meta property="og:image" content="https://halfmoonmagicforest.app/img/hero.jpg">
+<meta property="og:image" content="https://halfmoonmagicforest.app/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=45">
+<link rel="stylesheet" href="site.css?v=46">
 </head>
 <body data-lang="en">
 <canvas class="rays-bg" id="raysBg" aria-hidden="true"></canvas>
@@ -24,7 +26,7 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="#top">
-      <img src="img/halfmoon-mark.png" alt="" width="36" height="36">
+      <img src="img/halfmoon-mark-white.png" alt="" width="36" height="36">
       <span class="brand-name">Halfmoon Magic Forest</span>
     </a>
     <nav class="nav" id="nav" aria-label="Sections">
@@ -685,14 +687,27 @@
       <h2><span class="t-en" data-i="174">Partner With Koh Phangan's Original Magic Forest Icon</span><span class="t-th">ร่วมสร้างปรากฏการณ์กับตำนาน Magic Forest แห่งเกาะพะงัน</span></h2>
     </div>
     <div class="contact-grid">
-      <div class="founder">
-        <img src="img/founder.jpg" alt="Mr. Pi Pattanasiri (Jao aka Tripical)" width="112" height="112" loading="lazy">
-        <div>
-          <h3 class="serif"><span class="t-en" data-i="175">Mr. Pi Pattanasiri (Jao aka Tripical)</span><span class="t-th">นาย พี พัฒนศิริ (Jao aka Tripical)</span></h3>
-          <div class="role"><span class="t-en" data-i="176">Founder, Halfmoon Festival • Est. 2002 (25+ Years)</span>
-            <span class="t-th">ผู้ก่อตั้ง Halfmoon Festival • ตั้งแต่ปี 2002 (กว่า 25 ปี)</span></div>
-          <p><span class="t-en" data-i="177">Pioneer of Koh Phangan's iconic Magic Forest festival sanctuary, welcoming international promoters, brands, and creators to craft unforgettable 2027 experiences.</span>
-            <span class="t-th">ผู้บุกเบิกเทศกาลดนตรี Magic Forest อันเป็นตำนานของเกาะพะงัน พร้อมต้อนรับผู้จัดงาน แบรนด์ และครีเอเตอร์ระดับโลกสู่ปี 2027</span></p>
+      <div class="rcard" id="founderCard">
+        <div class="rcard-body">
+          <canvas class="rcard-canvas" aria-hidden="true"></canvas>
+          <div class="rcard-content">
+            <div class="rcard-head">
+              <span class="rcard-badge"><img src="img/halfmoon-mark-white.png" alt="" width="18" height="18">Halfmoon Festival</span>
+              <span class="rcard-status"><i></i>Koh Phangan</span>
+            </div>
+            <img class="rcard-seal" src="img/halfmoon-seal.png" alt="" width="640" height="640" loading="lazy" aria-hidden="true">
+            <img class="rcard-photo" src="img/founder.jpg" alt="Mr. Pi Pattanasiri (Jao aka Tripical)" width="112" height="112" loading="lazy">
+            <div class="rcard-id">
+              <h3 class="serif"><span class="t-en" data-i="175">Mr. Pi Pattanasiri (Jao aka Tripical)</span><span class="t-th">นาย พี พัฒนศิริ (Jao aka Tripical)</span></h3>
+              <div class="role"><span class="t-en" data-i="176">Founder, Halfmoon Festival • Est. 2002 (25+ Years)</span><span class="t-th">ผู้ก่อตั้ง Halfmoon Festival • ตั้งแต่ปี 2002 (กว่า 25 ปี)</span></div>
+              <p><span class="t-en" data-i="177">Pioneer of Koh Phangan's iconic Magic Forest festival sanctuary, welcoming international promoters, brands, and creators to craft unforgettable 2027 experiences.</span><span class="t-th">ผู้บุกเบิกเทศกาลดนตรี Magic Forest อันเป็นตำนานของเกาะพะงัน พร้อมต้อนรับผู้จัดงาน แบรนด์ และครีเอเตอร์ระดับโลกสู่ปี 2027</span></p>
+            </div>
+            <div class="rcard-foot">
+              <div><span class="rcard-label">WhatsApp</span><span class="rcard-value">+66 96 989 7895</span></div>
+              <a class="rcard-tile" href="https://wa.me/66969897895" target="_blank" rel="noopener" aria-label="WhatsApp +66 96 989 7895"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4.200A8 8 0 1 1 8.400 19L4 20z"/><path d="M9.300 9.200c.300 2.300 2.200 4.300 4.600 4.800l1.200-1.200 1.700.9c-.200 1.200-1.200 1.900-2.400 1.800-3.400-.300-6.200-3.100-6.500-6.500-.100-1.200.600-2.200 1.800-2.400l.900 1.700-1.300.9z"/></svg></a>
+            </div>
+          </div>
+          <span class="rcard-rim" aria-hidden="true"></span>
         </div>
       </div>
       <ul class="contact-list">
@@ -766,7 +781,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <img class="banner" src="img/hero.jpg" alt="Halfmoon Festival — Koh Phangan, Thailand" width="1100" height="367" loading="lazy">
+    <a class="foot-brand" href="https://www.halfmoonfestival.com" target="_blank" rel="noopener"><img src="img/halfmoon-festival-logo.png" alt="Halfmoon Festival — Koh Phangan, Thailand" width="1200" height="174" loading="lazy"></a>
     <div class="foot-row">
       <div>Halfmoon Festival · <span class="t-en" data-i="181">Ban Tai, Koh Phangan, Thailand · Est. 2002</span><span class="t-th">บ้านใต้ เกาะพะงัน ประเทศไทย · ก่อตั้งปี 2002</span></div>
       <div class="foot-links">
@@ -796,6 +811,6 @@
 </div>
 
 <script src="rays.js" defer></script>
-<script src="site.js?v=45" defer></script>
+<script src="site.js?v=46" defer></script>
 </body>
 </html>
