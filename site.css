@@ -1189,3 +1189,7 @@ dialog.profile::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blu
 .hold-hint.nudge { color: #ffb3a6; animation: hold-nudge 0.5s ease; }
 @keyframes hold-nudge { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
 @media (prefers-reduced-motion: reduce) { .hold-hint.nudge { animation: none; } }
+
+.bk-acts { align-items: center; }
+.bk-acts .hold-button { --hb-bg: #2a2a2f; --hb-fill: #dc3745; }
+.bk-acts .hold-hint { flex-basis: 100%; }
