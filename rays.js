@@ -116,6 +116,7 @@ const dustVertex =
   `
 uniform vec3 dustColor;
 uniform float size;
+uniform float glow;
 uniform vec4 pointer;
 uniform float clock;
 out vec2 uv;
@@ -198,6 +199,7 @@ void main() {
     color = mix(dustColor, vec3(1.), min(1., smoothstep(.26, .63, beam) + .35 * flicker * hover));
     power *= 1.38;
   }
+  power *= glow;   // particleBrightness: dims or brightens the dust without touching the beams
   ink = vec4(color, power);
 
   vec2 along = streak > .0000001 ? trail / streak : vec2(1., 0.);
@@ -271,7 +273,7 @@ function rgb(hex) {
 
 
 const DEFAULTS = { color: '#ff4d3d', particleColor: '#ff9270', intensity: 1, spread: 1, length: 1, originX: 0.5, angle: 0,
-  rayCount: 12, particleCount: 16500, particleSize: 1, speed: 1, sparkle: 1, hoverRadius: 0.16, rippleStrength: 1,
+  rayCount: 12, particleCount: 16500, particleSize: 1, particleBrightness: 1, speed: 1, sparkle: 1, hoverRadius: 0.16, rippleStrength: 1,
   rippleSpeed: 1, intro: true, introDuration: 1.6, lightMode: false };
 
 window.ParticleRays = function (canvasEl, options) {
@@ -390,6 +392,7 @@ window.ParticleRays = function (canvasEl, options) {
         bind(dust);
         gl.uniform3fv(dust.u.dustColor, s.particleColor);
         gl.uniform1f(dust.u.size, s.particleSize);
+        gl.uniform1f(dust.u.glow, Math.max(0, s.particleBrightness));
         gl.uniform1f(dust.u.clock, clock);
         gl.uniform4f(
           dust.u.pointer,

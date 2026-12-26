@@ -1532,7 +1532,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=50";
+      const s = document.createElement("script"); s.src = "staff.js?v=51";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -2088,7 +2088,7 @@ void main() {
     const raysEl = document.getElementById("raysBg");
     if (raysEl && window.ParticleRays) {
       window.ParticleRays(raysEl, { color: "#0b350c", particleColor: "#ffd449", angle: 0, spread: 1, sparkle: 1, rippleStrength: 1, intro: true,
-        particleCount: window.innerWidth < 700 ? 3400 : 8000 });
+        particleCount: window.innerWidth < 700 ? 3400 : 8000, particleSize: 0.7, particleBrightness: 0.6 });
     }
 
     // Printing shows every answer, not just the open one
