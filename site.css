@@ -1455,3 +1455,59 @@ p:has(> .badge) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px
   main .chips::-webkit-scrollbar { display: none; }
   main .chips > * { flex: none; scroll-snap-align: start; }
 }
+
+/* ---- drop-downs: one themed list for every select on the site ---- */
+.dd { position: relative; display: block; min-width: 0; }
+.dd-inline, .dd-lang { display: inline-block; }
+.dd > select.dd-native { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; pointer-events: none; }
+.dd-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); color: var(--fg); font: inherit; font-size: 16px; text-align: start; cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s; }
+.dd-btn:hover { border-color: rgba(212, 168, 69, 0.6); }
+.dd-btn:focus-visible, .dd.open > .dd-btn { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 168, 69, 0.2); }
+.dd-btn:disabled { opacity: 0.55; cursor: default; }
+.dd:has(> select[aria-invalid="true"]) > .dd-btn { border-color: #ff8676; box-shadow: 0 0 0 3px rgba(255, 110, 90, 0.18); }
+.dd-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-chev { flex: none; width: 16px; height: 16px; color: var(--gold-2); transition: transform 0.25s ease; }
+.dd.open .dd-chev { transform: rotate(180deg); }
+.form.easy .dd-btn { font-size: 18px; min-height: 60px; padding: 16px 18px; border-radius: 14px; border-width: 1.5px; }
+.dd-inline .dd-btn { width: auto; min-height: 42px; padding: 8px 14px; font-size: 15px; background: rgba(0, 0, 0, 0.35); }
+.dd-panel { position: fixed; z-index: 300; left: 0; top: 0; display: flex; flex-direction: column; box-sizing: border-box; max-width: min(520px, calc(100vw - 16px)); padding: 6px;
+  border: 1px solid rgba(212, 168, 69, 0.4); border-radius: 14px; background: rgba(17, 17, 19, 0.97); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(0, 0, 0, 0.4); animation: dd-in 0.16s ease-out; }
+.dd-panel[hidden] { display: none; }
+.dd-panel[popover] { inset: auto; left: 0; top: 0; margin: 0; overflow: visible; color: inherit; }
+.dd-panel[data-side="up"] { animation-name: dd-in-up; }
+@keyframes dd-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+@keyframes dd-in-up { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+.dd-list { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(212, 168, 69, 0.5) transparent; }
+.dd-opt { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 9px; font-size: 15.5px; font-weight: 500; line-height: 1.35; color: var(--fg-2); cursor: pointer; }
+.dd-opt.active { background: rgba(212, 168, 69, 0.14); color: var(--fg); }
+.dd-opt[aria-selected="true"] { color: var(--gold-2); font-weight: 650; }
+.dd-opt[aria-selected="true"]::after { content: ""; flex: none; width: 6px; height: 11px; margin-inline-start: auto; margin-inline-end: 4px; border: solid var(--gold-2); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.dd-opt[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.dd-opt[hidden] { display: none; }
+.dd-search { flex: none; width: 100%; height: 44px; margin-bottom: 6px; padding: 0 12px 0 40px; border: 1px solid var(--line-2); border-radius: 9px; color: var(--fg); font: inherit; font-size: 16px;
+  background: rgba(0, 0, 0, 0.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3d98e' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.500-3.500'/%3E%3C/svg%3E") 12px center / 17px no-repeat; }
+.dd-search:focus { outline: none; border-color: var(--gold); }
+/* language: a floating button at the bottom left that stays with the visitor */
+.lang-float { position: fixed; z-index: 44; left: 20px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); direction: ltr; transition: opacity 0.25s, transform 0.3s; }
+.dd-lang .dd-btn { width: auto; min-height: 46px; padding: 0 16px; gap: 9px; border-radius: 999px; border-color: rgba(255, 255, 255, 0.14); background: rgba(15, 15, 17, 0.8); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07); font-size: 14.5px; font-weight: 600; }
+.dd-globe { flex: none; width: 18px; height: 18px; color: var(--gold-2); }
+.dd-lang .dd-code { display: none; letter-spacing: 0.04em; }
+.dd-lang .dd-list { display: grid; grid-auto-flow: column; grid-template-rows: repeat(8, auto); column-gap: 4px; }
+.dd-lang .dd-opt { white-space: nowrap; }
+@media (max-width: 1499px) {
+  /* narrower windows: short form, so it never sits on the text */
+  .dd-lang .dd-value, .dd-lang .dd-chev { display: none; }
+  .dd-lang .dd-code { display: inline; }
+  .dd-lang .dd-btn { padding: 0 14px; }
+}
+@media (min-width: 1061px) and (max-width: 1499px) { html:not(.nav-compact) .site-footer { padding-bottom: 104px; } }
+@media (max-width: 760px) {
+  .lang-float { left: 14px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  html.typing .lang-float { opacity: 0; transform: translateY(20px); pointer-events: none; }
+  .dd-lang .dd-btn { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .dd-panel { animation: none; } .dd-chev, .lang-float { transition: none; } }
+@media print { .lang-float, .dd-panel { display: none !important; } }

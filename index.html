@@ -16,7 +16,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=44">
+<link rel="stylesheet" href="site.css?v=45">
 </head>
 <body data-lang="en">
 <canvas class="rays-bg" id="raysBg" aria-hidden="true"></canvas>
@@ -37,25 +37,6 @@
       <a href="#contact"><span class="t-en" data-i="6">Contact</span><span class="t-th">ติดต่อ</span></a>
     </nav>
     <div class="header-tools">
-      <label class="lang">
-        <select id="langSelect" aria-label="Language">
-          <option value="en" lang="en">English</option>
-          <option value="th" lang="th">ไทย</option>
-          <option value="zh" lang="zh">中文</option>
-          <option value="hi" lang="hi">हिन्दी</option>
-          <option value="es" lang="es">Español</option>
-          <option value="fr" lang="fr">Français</option>
-          <option value="ar" lang="ar">العربية</option>
-          <option value="pt" lang="pt">Português</option>
-          <option value="ru" lang="ru">Русский</option>
-          <option value="de" lang="de">Deutsch</option>
-          <option value="ja" lang="ja">日本語</option>
-          <option value="ko" lang="ko">한국어</option>
-          <option value="it" lang="it">Italiano</option>
-          <option value="id" lang="id">Bahasa Indonesia</option>
-          <option value="he" lang="he">עברית</option>
-        </select>
-      </label>
       <button type="button" class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false" aria-controls="acctPanel">
         <i class="avatar" id="acctAvatar" hidden></i>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.500 8 6.500"/></svg>
@@ -81,6 +62,26 @@
     </div>
   </div>
 </header>
+
+<div class="lang-float" id="langFloat">
+  <select id="langSelect" aria-label="Language" data-dd="lang">
+    <option value="en" lang="en">English</option>
+    <option value="th" lang="th">ไทย</option>
+    <option value="zh" lang="zh">中文</option>
+    <option value="hi" lang="hi">हिन्दी</option>
+    <option value="es" lang="es">Español</option>
+    <option value="fr" lang="fr">Français</option>
+    <option value="ar" lang="ar">العربية</option>
+    <option value="pt" lang="pt">Português</option>
+    <option value="ru" lang="ru">Русский</option>
+    <option value="de" lang="de">Deutsch</option>
+    <option value="ja" lang="ja">日本語</option>
+    <option value="ko" lang="ko">한국어</option>
+    <option value="it" lang="it">Italiano</option>
+    <option value="id" lang="id">Bahasa Indonesia</option>
+    <option value="he" lang="he">עברית</option>
+  </select>
+</div>
 
 <main id="top">
 
@@ -795,6 +796,6 @@
 </div>
 
 <script src="rays.js" defer></script>
-<script src="site.js?v=44" defer></script>
+<script src="site.js?v=45" defer></script>
 </body>
 </html>

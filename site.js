@@ -881,6 +881,174 @@ void main() {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); if (!drops.length) settle(target); });
     return { go };
   }
+  // ---- drop-downs: every <select> opens the site's own list instead of the browser's grey one ----
+  // The real <select> stays in the page as the source of truth (value, change events, label, validation); it is only hidden.
+  (function () {
+    const valueProp = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+    const indexProp = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "selectedIndex");
+    const ICON = (cls, inner) => '<svg class="' + cls + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + "</svg>";
+    let current = null, uid = 0;
+
+    function enhance(select) {
+      if (select._dd || select.multiple || select.hidden || !select.parentNode) return;
+      select._dd = true;
+      const isLang = select.dataset.dd === "lang";
+      const wrap = document.createElement("span"); wrap.className = "dd" + (isLang ? " dd-lang" : "") + (select.classList.contains("st-sort") ? " dd-inline" : "");
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "dd-btn";
+      btn.setAttribute("role", "combobox"); btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+      const valueEl = document.createElement("span"); valueEl.className = "dd-value";
+      const codeEl = document.createElement("span"); codeEl.className = "dd-code";
+      btn.innerHTML = isLang ? ICON("dd-globe", '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.900 3.900 5.900 3.900 9s-1.300 6.100-3.900 9c-2.600-2.900-3.900-5.900-3.900-9S9.400 5.900 12 3z"/>') : "";
+      btn.append(valueEl); if (isLang) btn.append(codeEl);
+      btn.insertAdjacentHTML("beforeend", ICON("dd-chev", '<path d="M6 9l6 6 6-6"/>'));
+      const panel = document.createElement("div"); panel.className = "dd-panel"; panel.hidden = true;
+      // shown in the browser's top layer where that exists: above the top bar and bottom bar, and never shifted by an animated parent
+      const onTop = typeof panel.showPopover === "function";
+      if (onTop) panel.setAttribute("popover", "manual");
+      const list = document.createElement("ul"); list.className = "dd-list"; list.id = "ddList" + (++uid); list.setAttribute("role", "listbox");
+      btn.setAttribute("aria-controls", list.id);
+      let search = null, items = [], active = null, typed = "", typedAt = 0;
+      select.parentNode.insertBefore(wrap, select);
+      wrap.append(select, btn, panel);
+      select.classList.add("dd-native"); select.tabIndex = -1; select.setAttribute("aria-hidden", "true");
+
+      const sync = () => {
+        const o = select.options[select.selectedIndex];
+        valueEl.textContent = o ? o.textContent : "";
+        codeEl.textContent = (valueProp.get.call(select) || "").toUpperCase();
+        btn.disabled = select.disabled;
+        const name = select.getAttribute("aria-label") || (select.labels && select.labels[0] ? select.labels[0].textContent.trim() : "");
+        if (name) { btn.setAttribute("aria-label", name + (o ? ": " + o.textContent : "")); list.setAttribute("aria-label", name); }
+        items.forEach((li) => li.setAttribute("aria-selected", String(+li.dataset.index === select.selectedIndex)));
+      };
+      // setting .value or .selectedIndex from code keeps the button in step
+      Object.defineProperty(select, "value", { configurable: true, get() { return valueProp.get.call(this); }, set(v) { valueProp.set.call(this, v); sync(); } });
+      Object.defineProperty(select, "selectedIndex", { configurable: true, get() { return indexProp.get.call(this); }, set(v) { indexProp.set.call(this, v); sync(); } });
+
+      const setActive = (li, scroll) => {
+        if (active) active.classList.remove("active");
+        active = li || null;
+        const holder = search || btn;
+        if (!active) { holder.removeAttribute("aria-activedescendant"); return; }
+        active.classList.add("active"); holder.setAttribute("aria-activedescendant", active.id);
+        if (scroll) {
+          const top = active.offsetTop - list.offsetTop, bottom = top + active.offsetHeight;
+          if (top < list.scrollTop) list.scrollTop = top - 4; else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight + 4;
+        }
+      };
+      const shown = () => items.filter((li) => !li.hidden && li.getAttribute("aria-disabled") !== "true");
+      const move = (step) => { const v = shown(); if (!v.length) return; const at = v.indexOf(active); setActive(v[Math.max(0, Math.min(v.length - 1, at < 0 ? (step > 0 ? 0 : v.length - 1) : at + step))], true); };
+      const build = () => {
+        list.textContent = ""; items = []; active = null;
+        Array.from(select.options).forEach((o, i) => {
+          if (o.hidden) return;
+          const li = document.createElement("li"); li.className = "dd-opt"; li.id = list.id + "-" + i; li.dataset.index = i; li.setAttribute("role", "option"); li.textContent = o.textContent;
+          if (o.lang) li.lang = o.lang;
+          if (o.disabled) li.setAttribute("aria-disabled", "true");
+          li.setAttribute("aria-selected", String(i === select.selectedIndex));
+          list.append(li); items.push(li);
+        });
+        if (!isLang && items.length > 14 && !search) {   // long lists (countries) get a search box
+          search = document.createElement("input"); search.type = "text"; search.className = "dd-search"; search.autocomplete = "off"; search.spellcheck = false;
+          search.setAttribute("role", "combobox"); search.setAttribute("aria-controls", list.id); search.setAttribute("aria-expanded", "true"); search.setAttribute("aria-label", btn.getAttribute("aria-label") || "");
+          panel.prepend(search);
+          search.addEventListener("input", () => {
+            const q = search.value.trim().toLowerCase();
+            items.forEach((li) => { li.hidden = !!q && li.textContent.toLowerCase().indexOf(q) < 0; });
+            setActive(shown()[0] || null, true); place();
+          });
+          search.addEventListener("keydown", keys);
+        }
+      };
+      const place = () => {
+        panel.style.left = "0px"; panel.style.top = "0px"; panel.style.maxHeight = "";
+        const b = btn.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+        panel.style.minWidth = Math.round(b.width) + "px";
+        let origin = { left: 0, top: 0 };
+        if (!onTop) {   // where a fixed box at 0,0 really lands: an ancestor with a filter or transform shifts it
+          const probe = document.createElement("span"); probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:0";
+          wrap.append(probe); origin = probe.getBoundingClientRect(); probe.remove();
+        }
+        // outside pop-up windows the list keeps clear of the top bar and the phone bottom bar, which sit above the page
+        const free = onTop || !!wrap.closest("dialog"), head = document.getElementById("header") || document.querySelector(".site-header"), dock = document.getElementById("dock");
+        const dockOn = dock && getComputedStyle(dock).display !== "none" && !dock.classList.contains("away");
+        const topLimit = free || !head ? 8 : Math.max(8, head.getBoundingClientRect().bottom + 6);
+        const bottomLimit = free || !dockOn ? vh - 8 : dock.getBoundingClientRect().top - 6;
+        const below = bottomLimit - b.bottom - 6, above = b.top - 6 - topLimit, want = Math.min(panel.scrollHeight + 2, 400);
+        const up = below < Math.min(want, 240) && above > below;
+        panel.style.maxHeight = Math.max(130, Math.min(want, up ? above : below)) + "px";
+        panel.dataset.side = up ? "up" : "down";
+        const pw = panel.offsetWidth, ph = panel.offsetHeight, rtl = getComputedStyle(wrap).direction === "rtl";
+        const left = Math.max(8, Math.min(rtl ? b.right - pw : b.left, vw - pw - 8)), top = up ? b.top - 6 - ph : b.bottom + 6;
+        panel.style.left = (left - origin.left) + "px"; panel.style.top = (top - origin.top) + "px";
+      };
+      const close = (refocus) => {
+        if (panel.hidden) return;
+        if (onTop) try { panel.hidePopover(); } catch (err) {}
+        panel.hidden = true; wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); btn.removeAttribute("aria-activedescendant");
+        if (current && current.wrap === wrap) current = null;
+        if (refocus) btn.focus();
+      };
+      const open = () => {
+        if (!panel.hidden || select.disabled) return;
+        if (current) current.close();
+        build();
+        if (search) { search.value = ""; }
+        panel.hidden = false; wrap.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        if (onTop) try { panel.showPopover(); } catch (err) {}
+        current = { wrap, close, place };
+        panel.style.animation = "none";   // sized at rest, then the opening animation plays
+        place(); void panel.offsetWidth; panel.style.animation = "";
+        [200, 500, 900].forEach((ms) => setTimeout(() => { if (!panel.hidden) place(); }, ms));   // follow a section that is still sliding into view
+        setActive(items.find((li) => +li.dataset.index === select.selectedIndex) || shown()[0] || null, true);
+        if (search) search.focus({ preventScroll: true });
+      };
+      const choose = (li, keepOpen) => {
+        if (!li || li.getAttribute("aria-disabled") === "true") return;
+        const i = +li.dataset.index;
+        if (i !== select.selectedIndex) {
+          indexProp.set.call(select, i); sync();
+          select.dispatchEvent(new Event("input", { bubbles: true })); select.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        if (!keepOpen) close(true);
+      };
+      function keys(e) {
+        const isOpen = !panel.hidden, onSearch = e.currentTarget === search;
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!isOpen) open(); else move(e.key === "ArrowDown" ? 1 : -1); }
+        else if (e.key === "Home" && isOpen && !onSearch) { e.preventDefault(); setActive(shown()[0], true); }
+        else if (e.key === "End" && isOpen && !onSearch) { e.preventDefault(); const v = shown(); setActive(v[v.length - 1], true); }
+        else if (e.key === "Enter" || (e.key === " " && !onSearch)) { e.preventDefault(); if (isOpen) choose(active); else open(); }
+        else if (e.key === "Escape" && isOpen) { e.preventDefault(); e.stopPropagation(); close(true); }
+        else if (e.key === "Tab") close(false);
+        else if (!onSearch && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {   // type a letter to jump, as in a normal drop-down
+          const now = Date.now(); typed = now - typedAt > 700 ? e.key : typed + e.key; typedAt = now;
+          if (!isOpen) build();
+          const hit = shown().find((li) => li.textContent.trim().toLowerCase().indexOf(typed.toLowerCase()) === 0);
+          if (hit) { if (isOpen) setActive(hit, true); else choose(hit, true); }
+        }
+      }
+      btn.addEventListener("click", () => { if (panel.hidden) open(); else close(false); });
+      btn.addEventListener("keydown", keys);
+      list.addEventListener("pointermove", (e) => { const li = e.target.closest(".dd-opt"); if (li && li !== active && li.getAttribute("aria-disabled") !== "true") setActive(li, false); });
+      list.addEventListener("click", (e) => choose(e.target.closest(".dd-opt")));
+      select.addEventListener("focus", () => btn.focus());
+      select.addEventListener("change", sync);
+      new MutationObserver(() => { sync(); if (!panel.hidden) { build(); place(); } }).observe(select, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["disabled", "aria-label"] });
+      panel.append(list);
+      sync();
+    }
+
+    document.addEventListener("pointerdown", (e) => { if (current && !current.wrap.contains(e.target)) current.close(false); });
+    window.addEventListener("resize", () => { if (current) current.place(); });
+    window.addEventListener("scroll", (e) => { if (current && !(e.target instanceof Node && current.wrap.contains(e.target))) current.place(); }, { capture: true, passive: true });
+    const scan = (root) => { if (root.matches && root.matches("select")) enhance(root); if (root.querySelectorAll) root.querySelectorAll("select").forEach(enhance); };
+    const start = () => {
+      scan(document.body);
+      new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach((n) => { if (n.nodeType === 1) scan(n); }))).observe(document.body, { childList: true, subtree: true });
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  })();
+
   // phones: filter chips are one sideways-sliding row; a tapped chip is brought fully into view
   const centerChip = (chip, smooth) => {
     const row = chip.parentElement;
@@ -929,8 +1097,9 @@ void main() {
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dock.classList.contains("open")) { set(false); more.focus(); } });
     // out of the way while typing, so it never covers a field or sits on the phone keyboard
     const typing = (el) => !!(el && el.matches && el.matches("textarea, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])"));
-    document.addEventListener("focusin", (e) => dock.classList.toggle("away", typing(e.target)));
-    document.addEventListener("focusout", () => setTimeout(() => dock.classList.toggle("away", typing(document.activeElement)), 0));
+    const away = (on) => { dock.classList.toggle("away", on); document.documentElement.classList.toggle("typing", on); };
+    document.addEventListener("focusin", (e) => away(typing(e.target)));
+    document.addEventListener("focusout", () => setTimeout(() => away(typing(document.activeElement)), 0));
     return { paint: (key) => dock.querySelectorAll("a").forEach((a) => { const on = a.dataset.key === key; a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }) };
   }
 
@@ -943,7 +1112,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=44";
+      const s = document.createElement("script"); s.src = "staff.js?v=45";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
