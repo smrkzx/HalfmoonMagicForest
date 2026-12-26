@@ -16,7 +16,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=39">
+<link rel="stylesheet" href="site.css?v=40">
 </head>
 <body data-lang="en">
 <canvas class="rays-bg" id="raysBg" aria-hidden="true"></canvas>
@@ -172,16 +172,21 @@
     </div>
     <div class="proof-film">
       <h3><span class="t-en" data-i="219">See the venue in action</span><span class="t-th">ชมสถานที่ในวันใช้งานจริง</span></h3>
-      <div class="film-grid">
-        <figure>
-          <button type="button" class="video-lite" data-video="kRanGfHOuys"><img src="img/past_stage_night.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span><span class="sr"><span class="t-en" data-i="220">Play the venue film</span><span class="t-th">เล่นวิดีโอสถานที่</span></span></button>
-          <figcaption><span class="t-en" data-i="235">The 2-day event, 2025</span><span class="t-th">งาน 2 วัน ปี 2025</span></figcaption>
-        </figure>
+      <div class="film-slider">
+        <button type="button" class="film-nav prev" aria-label="Previous video">&#8249;</button>
+        <div class="film-track" id="filmTrack" tabindex="0" aria-roledescription="carousel" aria-label="Venue films">
         <figure>
           <button type="button" class="video-lite" data-video="XH3AZMBlcQI"><img src="img/beach_day_party.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span><span class="sr"><span class="t-en" data-i="237">Play a guest’s film</span><span class="t-th">เล่นวิดีโอจากผู้ร่วมงาน</span></span></button>
           <figcaption><span class="t-en" data-i="236">Two days at the venue, through a guest’s eyes</span><span class="t-th">สองวันที่สถานที่จัดงาน ผ่านมุมมองของผู้ร่วมงาน</span></figcaption>
         </figure>
+        <figure>
+          <button type="button" class="video-lite" data-video="kRanGfHOuys"><img src="img/past_stage_night.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span><span class="sr"><span class="t-en" data-i="220">Play the venue film</span><span class="t-th">เล่นวิดีโอสถานที่</span></span></button>
+          <figcaption><span class="t-en" data-i="235">The 2-day event, 2025</span><span class="t-th">งาน 2 วัน ปี 2025</span></figcaption>
+        </figure>
+        </div>
+        <button type="button" class="film-nav next" aria-label="Next video">&#8250;</button>
       </div>
+      <div class="film-dots" id="filmDots"></div>
     </div>
   </div>
 </section>
@@ -789,6 +794,6 @@
 </div>
 
 <script src="rays.js" defer></script>
-<script src="site.js?v=39" defer></script>
+<script src="site.js?v=40" defer></script>
 </body>
 </html>

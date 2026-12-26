@@ -1096,6 +1096,7 @@
 
     // Festival film: the YouTube player loads only when the visitor presses play
     document.querySelectorAll(".video-lite").forEach((b) => b.addEventListener("click", () => {
+      const fig = b.closest("figure"); if (fig) fig._poster = b;   // kept so the cover can come back when the visitor slides away
       const f = document.createElement("iframe");
       f.src = "https://www.youtube-nocookie.com/embed/" + b.dataset.video + "?autoplay=1&rel=0";
       f.title = "Halfmoon Festival film";
@@ -1106,6 +1107,39 @@
       f.style.cssText = "display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid #3a3a43;border-radius:16px;background:#000";
       b.replaceWith(f);
     }));
+
+    // Film slider: one film at a time; arrows, dots, swipe or the arrow keys move between them
+    const track = document.getElementById("filmTrack");
+    if (track) {
+      const slides = Array.from(track.children), dots = document.getElementById("filmDots");
+      const prev = document.querySelector(".film-nav.prev"), next = document.querySelector(".film-nav.next");
+      let at = 0;
+      const show = (i) => {
+        at = Math.max(0, Math.min(slides.length - 1, i));
+        prev.disabled = at === 0; next.disabled = at === slides.length - 1;
+        dots.querySelectorAll("button").forEach((d, n) => d.setAttribute("aria-current", n === at));
+        // a film that was playing stops when it slides out of view
+        slides.forEach((fig, n) => { const f = fig.querySelector("iframe"); if (n !== at && f && fig._poster) f.replaceWith(fig._poster); });
+      };
+      const go = (i) => { const n = Math.max(0, Math.min(slides.length - 1, i)); slides[n].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); };
+      slides.forEach((fig, n) => {
+        const d = document.createElement("button"); d.type = "button"; d.setAttribute("aria-label", "Video " + (n + 1));
+        d.addEventListener("click", () => go(n)); dots.appendChild(d);
+      });
+      prev.addEventListener("click", () => go(at - 1));
+      next.addEventListener("click", () => go(at + 1));
+      track.addEventListener("keydown", (e) => {
+        if (e.target !== track || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+        e.preventDefault();
+        const fwd = (e.key === "ArrowRight") !== (getComputedStyle(track).direction === "rtl");
+        go(at + (fwd ? 1 : -1));
+      });
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) show(slides.indexOf(e.target)); }), { root: track, threshold: 0.6 });
+        slides.forEach((s) => io.observe(s));
+      }
+      show(0);
+    }
 
     // FAQ answers slide open and closed
     document.querySelectorAll(".faq details").forEach((d) => {

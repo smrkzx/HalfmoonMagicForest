@@ -1194,9 +1194,22 @@ dialog.profile::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blu
 .bk-acts .hold-button { --hb-bg: #2a2a2f; --hb-fill: #dc3745; }
 .bk-acts .hold-hint { flex-basis: 100%; }
 
-/* ---- two films side by side ---- */
-.film-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-.film-grid figure { margin: 0; }
-.film-grid figcaption { margin-top: 12px; text-align: center; font-size: 15px; color: var(--fg-2); }
-.film-grid .video-lite .play { width: 72px; height: 72px; }
-@media (max-width: 760px) { .film-grid { grid-template-columns: 1fr; gap: 28px; } }
+/* ---- film slider: one film at a time ---- */
+.film-slider { display: grid; grid-template-columns: 52px minmax(0, 860px) 52px; gap: 16px; align-items: center; justify-content: center; }
+.film-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 16px; overscroll-behavior-x: contain; }
+.film-track::-webkit-scrollbar { display: none; }
+.film-track:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 4px; }
+.film-track figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; }
+.film-track figcaption { margin-top: 12px; text-align: center; font-size: 15.5px; color: var(--fg-2); }
+.film-nav { width: 52px; height: 52px; margin-bottom: 34px; border-radius: 50%; border: 1px solid var(--line-2); background: rgba(7, 7, 8, 0.6); color: var(--fg); font-size: 30px; line-height: 1; padding: 0 0 4px; cursor: pointer; transition: border-color 0.2s, color 0.2s, opacity 0.2s; }
+.film-nav:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-2); }
+.film-nav:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
+.film-nav:disabled { opacity: 0.3; cursor: default; }
+[dir="rtl"] .film-nav { transform: scaleX(-1); }
+.film-dots { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
+.film-dots button { width: 34px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+.film-dots button::after { content: ""; position: absolute; inset: 9px 4px; border-radius: 999px; background: var(--line-2); transition: background 0.2s; }
+.film-dots button[aria-current="true"]::after { background: var(--gold-2); }
+.film-dots button:focus-visible { outline: 2px solid var(--gold-2); border-radius: 6px; }
+@media (max-width: 760px) { .film-slider { grid-template-columns: minmax(0, 1fr); } .film-nav { display: none; } }
+@media print { .film-nav, .film-dots { display: none; } }
