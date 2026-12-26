@@ -883,6 +883,162 @@ void main() {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); if (!drops.length) settle(target); });
     return { go };
   }
+  // ---- photo frames: each frame takes the shape of its photo, so the whole photo shows with no bands and no cropping ----
+  (function () {
+    const AR = {"beach_day_party":1.517,"beach_dj_live":1.501,"beach_drone_map":1.333,"beach_fire_show":1.499,"beach_lounge_day":1.501,"beach_night_guests":1.501,"beach_pool_night":1.333,"drone_center":1.778,"drone_parking":1.773,"drone_wide":1.773,"forest_aerial_day":0.563,"gfloor_bamboo":1.501,"gfloor_lasers":1.5,"halfmoon-festival-logo":6.897,"halfmoon-seal":1,"icon-512":1,"og":1.905,"past_canopy":1.181,"past_lasers":1.662,"past_main_blue":1.501,"past_stage_night":1.501,"past_stage_wide":1.501,"poster_2027":0.563,"prime_canopy":1.778,"prime_vip":1.772,"security":1.6,"site_map":2.661,"the_cave":1.341};
+    const fit = (img) => {
+      const frame = img.closest(".frame"); if (!frame || (!frame.classList.contains("fit") && getComputedStyle(img).objectFit === "cover")) return;   // tile grids fill their tiles instead
+      const key = (img.getAttribute("src") || "").replace(/^.*\//, "").replace(/\.\w+(\?.*)?$/, "");
+      const ar = img.naturalWidth && img.complete ? img.naturalWidth / img.naturalHeight : AR[key] || (+img.getAttribute("width") / +img.getAttribute("height"));
+      if (!ar || !isFinite(ar)) return;
+      frame.style.setProperty("--ar", ar.toFixed(4)); frame.classList.add("fit");
+    };
+    document.querySelectorAll(".frame img.photo").forEach((img) => {
+      fit(img);
+      new MutationObserver(() => fit(img)).observe(img, { attributes: true, attributeFilter: ["src"] });   // the zone photo changes with the chosen zone
+    });
+    document.addEventListener("load", (e) => { if (e.target && e.target.matches && e.target.matches(".frame img.photo")) fit(e.target); }, true);
+
+    // a soft light that follows the cursor over a photo, with a brighter edge near it
+    if (window.matchMedia && matchMedia("(hover: hover)").matches) {
+      document.querySelectorAll(".frame, .hero-carousel .carousel-card").forEach((box) => {
+        const shine = document.createElement("i"); shine.className = "shine"; shine.setAttribute("aria-hidden", "true");
+        box.appendChild(shine);
+        box.addEventListener("pointermove", (e) => {
+          const r = box.getBoundingClientRect();
+          box.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px"); box.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
+        });
+      });
+    }
+  })();
+
+  // ---- send buttons: the React Bits "FoldSend" rebuilt without React ----
+  // The paper plane folds its wings, the button shrinks around it, and on success the plane flies off and a tick appears.
+  // A failed send shows a retry arrow and the button can be pressed again.
+  function foldSend(el, opts) {
+    const F = [
+      ["M4 12 Q2 11 4 10.4 L26 3.8 Q29 3 28 6 L21 28 Q20.4 30 19.3 28 L14 18 Q13.8 17.5 13.2 17.2 Z", "M4 11 Q2 10 4 10 L28 9 Q30 9 28 11 L9 23 Q7 24 8 22 L12 16 Q12.5 15 11 14.5 Z", "M4 9 Q2 7 5 7.4 L29 11 Q31 11.4 29 13 L9 27 Q7 28 8 26 L11 16 Q11.2 15.4 10.5 15 Z"],
+      ["M14 18 L27.5 4.5", "M12 15 L28 10", "M11 15.5 L29 12"],
+      ["M14 18 L14 18 L14 18", "M12 15 L9 22 L15 18", "M11 15.5 L16 22 L17 14.5"]
+    ];
+    const FOLD = opts.fold || 480, FLIGHT = opts.flight || 570, RESET = opts.reset || 1700;
+    const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const make = (cls) => { const n = document.createElement("span"); n.className = cls; return n; };
+    const text = make("fs-text"), label = make("fs-label"), surface = make("fs-surface"), tile = make("fs-tile"), row = make("fs-row"), sr = make("fs-sr");
+    while (el.firstChild) text.appendChild(el.firstChild);
+    if (el.dataset.book) { text.dataset.book = el.dataset.book; delete el.dataset.book; }   // the translated words now go into the label
+    label.appendChild(text);
+    surface.setAttribute("aria-hidden", "true"); tile.setAttribute("aria-hidden", "true"); sr.setAttribute("role", "status");
+    tile.innerHTML = '<svg class="fs-trail" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round"><path pathLength="1" d="M-6 17 Q55 14 148 -114" stroke-width="2"/><path pathLength="1" d="M2 23 Q45 22 103 -42" stroke-width="1.5"/></svg>' +
+      '<span class="fs-plane"><svg class="fs-paper" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="' + F[0][0] + '"/><path d="' + F[1][0] + '"/><path d="' + F[2][0] + '" fill="currentColor" fill-opacity="0.29" stroke-width="1.45" opacity="0"/></svg></span>' +
+      '<svg class="fs-status" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"><path class="fs-check" pathLength="1" d="M5.5 16 L12.5 23 L26.5 9"/><path class="fs-retry" d="M5 11 A12 12 0 1 1 5 21 M5 4 V12 H13"/></svg>';
+    row.append(tile, label);
+    el.classList.add("fold-send"); el.dataset.state = "ready"; el.append(surface, row, sr);
+    const paths = tile.querySelectorAll(".fs-paper path"), plane = tile.querySelector(".fs-plane"), trails = tile.querySelectorAll(".fs-trail path");
+    const NUM = /-?\d*\.?\d+/g;
+    const mix = (a, b, t) => { const A = a.match(NUM).map(Number), B = b.match(NUM).map(Number); let i = 0; return a.replace(NUM, () => { const v = A[i] + (B[i] - A[i]) * t; i++; return String(+v.toFixed(2)); }); };
+    const shape = (k) => { paths.forEach((p, i) => p.setAttribute("d", F[i][k])); paths[2].setAttribute("opacity", k ? "0.85" : "0"); };
+    let lock = false, version = 0, running = [];
+    const setStage = (s) => {
+      el.dataset.state = s;
+      const pending = s === "fold" || s === "wait" || s === "fly";
+      el.setAttribute("aria-busy", String(pending));
+      sr.textContent = pending ? "…" : s === "done" ? "✓" : s === "error" ? "✕" : "";
+    };
+    function send(e) {
+      if (e) e.preventDefault();
+      if (el.disabled || lock) return;
+      if (opts.check && !opts.check()) return;
+      lock = true;
+      const v = ++version, active = () => v === version, later = (ms, fn) => setTimeout(() => { if (active()) fn(); }, ms);
+      const h = el.offsetHeight, w = el.offsetWidth, fold = reduce ? 0 : FOLD, flight = reduce ? 0 : FLIGHT;
+      el.style.setProperty("--fs-h", h + "px"); el.style.setProperty("--fs-fold", fold + "ms");
+      const finish = () => {
+        setStage("done");
+        later(RESET, () => { running.forEach((a) => a.cancel()); running = []; shape(0); setStage("ready"); lock = false; });
+        if (opts.onSuccess) opts.onSuccess();
+      };
+      let folded = false, result = "pending";
+      const settle = () => {
+        if (!active() || !folded) return;
+        if (result === "pending") { setStage("wait"); return; }
+        if (result === "failed") { lock = false; shape(0); setStage("error"); return; }
+        if (!flight || !plane.animate) { finish(); return; }
+        setStage("fly");
+        const travel = Math.min(w * 0.78, h * 2.35), at = (x, y, r, rx, s) => "translate(" + x + "px," + y + "px) rotate(" + r + "deg) rotateX(" + rx + "deg) scale(" + s + ")";
+        running.push(plane.animate([
+          { transform: at(0, 0, 0, 0, 1), opacity: 1, offset: 0 }, { transform: at(-6, 2, 6, 23, 0.94), opacity: 1, offset: 0.18 },
+          { transform: at(travel * 0.15, -h * 0.1, -6, 4, 1.1), opacity: 1, offset: 0.46 }, { transform: at(travel * 0.57, -h * 0.76, -23, -24, 0.94), opacity: 0.92, offset: 0.74 },
+          { transform: at(travel, -h * 2.2, -43, -55, 0.55), opacity: 0, offset: 1 }], { duration: flight, easing: "ease-in", fill: "forwards" }));
+        trails.forEach((p) => running.push(p.animate([
+          { strokeDasharray: "0 1", strokeDashoffset: "0", opacity: 0, offset: 0 }, { strokeDasharray: "0.16 1", strokeDashoffset: "0", opacity: 0.5, offset: 0.4 },
+          { strokeDasharray: "0.28 1", strokeDashoffset: "-0.24", opacity: 0.36, offset: 0.7 }, { strokeDasharray: "0 1", strokeDashoffset: "-0.98", opacity: 0, offset: 1 }], { duration: flight, easing: "ease-in", fill: "forwards" })));
+        later(flight, finish);
+      };
+      setStage("fold");
+      if (fold) {
+        const t0 = performance.now();
+        const step = (now) => {
+          if (!active() || folded) return;
+          const t = Math.min(1, (now - t0) / fold), k = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          paths.forEach((p, i) => p.setAttribute("d", k < 0.5 ? mix(F[i][0], F[i][1], k * 2) : mix(F[i][1], F[i][2], (k - 0.5) * 2)));
+          paths[2].setAttribute("opacity", (0.85 * Math.min(1, k * 2)).toFixed(2));
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+      later(fold, () => { folded = true; shape(2); settle(); });
+      Promise.resolve().then(() => opts.onSend && opts.onSend()).then(() => { result = "sent"; settle(); }, () => { result = "failed"; settle(); });
+    }
+    el.addEventListener("click", send);
+  }
+
+  // ---- leaving for another website: a short "on your way" screen before the other site opens ----
+  (function () {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const NAMES = [[/(^|\.)wa\.me$|whatsapp/, "WhatsApp"], [/maps\.app\.goo\.gl|google\.[a-z.]+$/, "Google Maps"], [/youtu\.?be/, "YouTube"], [/instagram/, "Instagram"], [/facebook|fb\.com/, "Facebook"]];
+    let box = null, timers = [];
+    const build = () => {
+      box = document.createElement("div"); box.className = "leave"; box.id = "leave";
+      if (box.showPopover) box.setAttribute("popover", "manual");
+      box.innerHTML = '<div class="leave-glow" aria-hidden="true"></div><div class="leave-row"><img src="img/halfmoon-mark-white.png" alt="Halfmoon Magic Forest" width="54" height="54"><span class="leave-beam" aria-hidden="true"><i></i><i></i><i></i></span><b class="leave-dest"></b></div><a class="leave-go" target="_blank" rel="noopener"><span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>';
+      document.body.appendChild(box);
+      box.addEventListener("click", (e) => { if (!e.target.closest(".leave-go")) hide(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && box.classList.contains("on")) hide(); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && box.classList.contains("gone")) hide(); });
+    };
+    const hide = () => {
+      timers.forEach(clearTimeout); timers = [];
+      box.classList.remove("show", "on", "gone");
+      try { if (box.hidePopover && box.matches(":popover-open")) box.hidePopover(); } catch (e) {}
+    };
+    function leave(url, blank) {
+      if (!box) build();
+      hide();
+      let host = ""; try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (e) {}
+      const known = NAMES.find((n) => n[0].test(host));
+      box.querySelector(".leave-dest").textContent = known ? known[1] : host;
+      const go = box.querySelector(".leave-go"); go.href = url; go.target = blank ? "_blank" : "_self"; go.querySelector("span").textContent = host;
+      try { if (box.showPopover) box.showPopover(); } catch (e) {}
+      box.classList.add("show"); void box.offsetWidth; box.classList.add("on");
+      timers.push(setTimeout(() => {
+        box.classList.add("gone");
+        if (blank) { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.click(); }
+        else location.href = url;
+      }, 720));
+      if (blank) timers.push(setTimeout(hide, 4200));   // stays a moment with a link, in case the browser held the new tab back
+    }
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest("a[href]");
+      if (!a || a.closest(".leave, .fold-send") || a.hasAttribute("download")) return;
+      let u; try { u = new URL(a.href, location.href); } catch (err) { return; }
+      if (!/^https?:$/.test(u.protocol) || u.host === location.host) return;
+      e.preventDefault();
+      leave(u.href, a.target === "_blank");
+    });
+  })();
+
   // ---- founder card: the React Bits "ReflectiveCard" rebuilt without React ----
   // A brushed-metal plate that tilts toward the pointer; a band of light sweeps across it and a glare follows the cursor.
   // Same plate shader as the original, reflecting its soft studio (no video or camera), tinted in the site's gold.
@@ -1376,7 +1532,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=47";
+      const s = document.createElement("script"); s.src = "staff.js?v=48";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -1518,23 +1674,28 @@ void main() {
     else loadGoogle();
     restoreAccount();
   }
+  function bookingReady() {
+    const dateText = document.getElementById("inqDate").value.trim();
+    if (!checkAll(["inqName", "inqDate", "inqContact"])) { say("bookMsg", ""); return false; }
+    const picked = /\d$/.test(selectedKey) && dateText === selectedDate;
+    if (picked && statusOf(selectedKey) === "confirmed") { say("bookMsg", "taken"); return false; }
+    return true;
+  }
   async function sendBooking() {
     const val = (id) => document.getElementById(id).value.trim();
-    const btn = document.getElementById("bookBtn");
     const dateText = val("inqDate");
-    if (!checkAll(["inqName", "inqDate", "inqContact"])) { say("bookMsg", ""); return; }
     const picked = /\d$/.test(selectedKey) && dateText === selectedDate;   // a calendar date, not text typed by hand
-    if (picked && statusOf(selectedKey) === "confirmed") { say("bookMsg", "taken"); return; }
-    btn.disabled = true; btn.textContent = bookText("sending");
+    let sent = false;
+    say("bookMsg", "");
     try {
       const r = await api("POST", "/bookings", { date_key: picked ? selectedKey : "", date_text: dateText, zone: val("inqZone"), name: val("inqName"), contact: val("inqContact"),
         guests: val("inqGuests"), notes: val("inqNotes"), lang, website: val("inqWebsite") });
-      if (r.ok) { if (r.data.dates) setBookings(r.data.dates, true); say("bookMsg", r.data.marked === false ? "okNoDate" : "ok", true); loadMine(); }
+      if (r.ok) { sent = true; if (r.data.dates) setBookings(r.data.dates, true); say("bookMsg", r.data.marked === false ? "okNoDate" : "ok", true); loadMine(); }
       else if (r.status === 401) { setToken(""); account = null; renderAccount(); }
       else say("bookMsg", ERR[r.data.error] || "fail");
       if (r.data.error === "taken") loadBookings();
     } catch (e) { say("bookMsg", "fail"); }
-    btn.disabled = false; btn.textContent = bookText("btn");
+    return sent;
   }
 
   const CAL_TEXT = {
@@ -1734,7 +1895,12 @@ void main() {
     loadBookings();
     setInterval(() => { if (!document.hidden) loadBookings(); }, 60000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) loadBookings(); });
-    document.getElementById("bookBtn").addEventListener("click", sendBooking);
+    foldSend(document.getElementById("bookBtn"), { check: bookingReady, onSend: async () => { if (!(await sendBooking())) throw new Error("not sent"); } });
+    // message buttons that open WhatsApp or the email app: the plane flies first, then the app opens
+    document.querySelectorAll('a.btn[href*="wa.me"], a.btn[href^="mailto:"]').forEach((a) => foldSend(a, { fold: 380, flight: 430, reset: 1500, onSuccess: () => {
+      if (/^mailto:/.test(a.href)) { location.href = a.href; return; }
+      const t = document.createElement("a"); t.href = a.href; t.target = "_blank"; t.rel = "noopener"; t.click();
+    } }));
     setupAccountUi();
     document.getElementById("langSelect").addEventListener("change", (e) => setLang(e.target.value, true));
 
@@ -1867,10 +2033,7 @@ void main() {
     })();
 
     // Photos: blurred backdrop behind each framed photo, and click to view it full size
-    const setBackdrop = (img) => { const f = img.closest(".frame"); if (f) f.style.setProperty("--bg", 'url("' + img.getAttribute("src") + '")');
-      // the zone photo changes shape with the zone: fit the frame to it (no narrower than 3:4)
-      if (f && img.id === "zoneImg" && img.naturalWidth) f.style.aspectRatio = String(Math.max(img.naturalWidth / img.naturalHeight, 0.75));
-    };
+    const setBackdrop = (img) => { const f = img.closest(".frame"); if (f) f.style.setProperty("--bg", 'url("' + img.getAttribute("src") + '")'); };
     document.querySelectorAll(".frame img").forEach(setBackdrop);
     document.addEventListener("load", (e) => { if (e.target.matches && e.target.matches(".frame img")) setBackdrop(e.target); }, true);
 
