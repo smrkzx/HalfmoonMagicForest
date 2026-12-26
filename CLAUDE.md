@@ -5,6 +5,15 @@ Live at https://halfmoonmagicforest.app. This repository is the whole project; p
 
 These notes exist so work can continue from another computer. Nothing secret belongs in this file or this repository: it is public.
 
+## Starting on another computer
+
+1. Install Git and Node.js (version 20 or newer), then sign in to GitHub as the owner of this repository.
+2. `git clone https://github.com/smrkzx/HalfmoonMagicForest.git`, and open that folder in Claude Code. A new chat there reads this file and can carry on; it does not have the earlier chat history.
+3. Editing and publishing the site needs nothing else: change files, bump the version (see the rules below), commit, `git push`. The site updates in about a minute.
+4. Only for backend changes: in `worker/`, run `npm install`, then `npx wrangler login` with the owner's Cloudflare account.
+
+Everything published so far is in this repository, and the live backend matches `worker/src/index.js` on `main`.
+
 ## What is where
 
 - `index.html`, `site.css`, `site.js`, `rays.js` — the one-page site. `staff.js` is the staff panel, loaded on demand (`/#staff`, `/staff`, footer link).
@@ -12,6 +21,15 @@ These notes exist so work can continue from another computer. Nothing secret bel
 - `sw.js` — offline copy of the site.
 - `worker/` — the booking backend: a Cloudflare Worker (`worker/src/index.js`) with a D1 database, served at `api.halfmoonmagicforest.app`. `worker/schema*.sql` are the database steps, in order.
 - `privacy.html` — keep it in step with what the form collects.
+
+## How a date request works (so changes keep it whole)
+
+1. The visitor fills the enquiry form. Name, date, industry experience, largest event run and portfolio are required; the message preview builds itself from the answers.
+2. They send that message to Jao (Founder) by WhatsApp or email with the send buttons. The site cannot tell whether they did.
+3. Signed-in visitors (Google sign-in) see the booking box: they tick "I have sent my message", press "Request this date", read the notice (no message to Jao means the booking will most likely be rejected or deleted) and hold the confirm button for 2 seconds. Only then is the request sent.
+4. The date turns yellow ("Booked · unconfirmed") on the public calendar. Staff confirm it (red) or delete it in the staff panel.
+5. A date that is yellow or red cannot be requested again: the form, the calendar card and the backend all refuse it, for picked dates, overlapping ranges and dates typed in English.
+6. Limits: 5 requests per hour per account. Admin accounts are not limited.
 
 ## Rules for every change
 
@@ -50,6 +68,7 @@ The Cloudflare login for `wrangler`, `worker/.dev.vars`, the local test database
 
 - **Email alert to the CEO:** built and deployed. Each new date request is emailed to tripical@halfmoonfestival.com through Cloudflare Email Sending (`ALERT` binding in `wrangler.jsonc`, `notify()` in the Worker). The sending domain is set up. The address was added under Email Routing → Destination addresses and was still **Pending**: the alert sends nothing until the link in Cloudflare's verification email is clicked. Then test with one request on the live site and delete it in the staff panel.
 - **WhatsApp alert:** not built. The free service considered (CallMeBot) was not taking sign-ups and is for personal use. The official route is Meta's WhatsApp Business Platform, which needs a Meta business account, a sender number not used in the WhatsApp app, and an approved template. The owner has not decided.
-- No live account has the Admin role yet (owner: sign in with Google, open `/staff`, enter the staff password, hold "Hold to make admin").
-- Not checked on a real phone; translations not reviewed by native speakers.
+- The owner's Google account has the Admin role on the live site (shield button in the header opens the staff panel). To make another account Admin: staff panel → hold "Hold to make admin" on that account.
+- Test requests made on the live site stay on the public calendar until deleted in the staff panel. Check the calendar for leftover test dates.
+- The tick box and request flow were seen working on the owner's phone; the hold-to-confirm notice (version 57) and the booked-date message have not been tried on a real phone. Translations not reviewed by native speakers.
 - Wanted from the owner when available: Beach Club capacity and prices, technical rider PDFs, a sharper drone photo, a better beach map.
