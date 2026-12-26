@@ -23,7 +23,7 @@
       search: "Search name, email, phone, venue…", searchUsers: "Search name, email, phone, company…",
       sortEvent: "Soonest event first", sortNew: "Newest request first",
       none: "Nothing here.", noUsers: "No customers match.",
-      customer: "Customer", contact: "Contact", account: "Account", venue: "Venue", guests: "Guests", askedFor: "Asked for", notes: "Notes", received: "Received",
+      customer: "Customer", contact: "Contact", account: "Account", venue: "Venue", guests: "Guests", experience: "Experience", scale: "Largest event run", portfolio: "Portfolio", askedFor: "Asked for", notes: "Notes", received: "Received",
       byStaff: "added by staff", byWeb: "website", noCal: "Date typed by hand, not shown on the calendar",
       confirm: "Confirm", reject: "Reject", unconfirm: "Back to unconfirmed", holdDelete: "Hold to delete", deleted: "Deleted",
       holdHint: "Press and hold for 2 seconds", working: "Working…", saved: "Done.",
@@ -59,7 +59,7 @@
       search: "ค้นหาชื่อ อีเมล เบอร์โทร สถานที่…", searchUsers: "ค้นหาชื่อ อีเมล เบอร์โทร บริษัท…",
       sortEvent: "วันงานที่ใกล้ที่สุดก่อน", sortNew: "คำขอล่าสุดก่อน",
       none: "ไม่มีรายการ", noUsers: "ไม่พบลูกค้า",
-      customer: "ลูกค้า", contact: "ติดต่อ", account: "บัญชี", venue: "สถานที่", guests: "จำนวนแขก", askedFor: "วันที่ขอ", notes: "หมายเหตุ", received: "ได้รับเมื่อ",
+      customer: "ลูกค้า", contact: "ติดต่อ", account: "บัญชี", venue: "สถานที่", guests: "จำนวนแขก", experience: "ประสบการณ์", scale: "งานใหญ่ที่สุดที่เคยจัด", portfolio: "ผลงาน", askedFor: "วันที่ขอ", notes: "หมายเหตุ", received: "ได้รับเมื่อ",
       byStaff: "พนักงานเพิ่ม", byWeb: "เว็บไซต์", noCal: "วันที่พิมพ์เอง ไม่แสดงในปฏิทิน",
       confirm: "ยืนยัน", reject: "ปฏิเสธ", unconfirm: "กลับเป็นรอยืนยัน", holdDelete: "กดค้างเพื่อลบ", deleted: "ลบแล้ว",
       holdHint: "กดค้างไว้ 2 วินาที", working: "กำลังดำเนินการ…", saved: "เรียบร้อย",
@@ -83,6 +83,11 @@
   const t = (k) => (TEXT[H.lang() === "th" ? "th" : "en"][k]) || TEXT.en[k] || k;
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const VENUES = ["Full Magic Forest Takeover (All 3 Stages)", "Prime Stage", "G-Floor", "The Cave", "Harmony Beach Club", "2-Day Combo (Beach Club + Magic Forest)"];
+  // a portfolio that is a web address becomes a link; anything else stays plain text
+  const folioNode = (v) => {
+    const m = v.match(/^(https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,}(?:\/\S*)?$/i); if (!m) return v;
+    const a = document.createElement("a"); a.href = (m[1] ? "" : "https://") + v; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = v; return a;
+  };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const pwGet = () => { try { return sessionStorage.getItem("hmf-admin") || ""; } catch (e) { return ""; } };
   const pwSet = (v) => { try { if (v) sessionStorage.setItem("hmf-admin", v); else sessionStorage.removeItem("hmf-admin"); } catch (e) {} };
@@ -290,7 +295,7 @@
     const fill = () => {
       list.textContent = "";
       const q = query.trim().toLowerCase();
-      const shown = inMonth.filter((r) => (filter === "all" || r.status === filter) && (!q || hay([r.name, r.contact, r.account, r.zone, r.date_key, r.date_text, r.notes, "#" + r.id]).includes(q)));
+      const shown = inMonth.filter((r) => (filter === "all" || r.status === filter) && (!q || hay([r.name, r.contact, r.account, r.zone, r.date_key, r.date_text, r.notes, r.portfolio, "#" + r.id]).includes(q)));
       shown.sort((a, b) => sort === "event" ? eventOrder(a) - eventOrder(b) || b.id - a.id : b.id - a.id);
       if (!shown.length) list.append(el("p", "st-muted st-empty", t("none")));
       let at = -2;
@@ -318,6 +323,7 @@
     const add = (k, v) => { if (!v || v === "—") return; dl.append(el("dt", "", k)); const dd = el("dd"); dd.append(typeof v === "string" ? document.createTextNode(v) : v); dl.append(dd); };
     add(t("customer"), r.name); add(t("contact"), r.contact && r.contact !== "—" ? contactLinks(r.contact) : ""); add(t("account"), r.account); add(t("guests"), r.guests);
     if (r.date_key && r.date_text && r.date_text !== r.date_key && r.date_text !== r.date_key + ", 2027") add(t("askedFor"), r.date_text);
+    add(t("experience"), r.experience); add(t("scale"), r.scale); add(t("portfolio"), r.portfolio ? folioNode(r.portfolio) : "");
     add(t("notes"), r.notes);
     add(t("received"), when(r.created_at, true) + " · " + t(r.source === "staff" ? "byStaff" : "byWeb") + " · #" + r.id);
     card.append(dl);

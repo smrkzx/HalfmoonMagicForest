@@ -18,7 +18,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=51">
+<link rel="stylesheet" href="site.css?v=52">
 </head>
 <body data-lang="en">
 <canvas class="rays-bg" id="raysBg" aria-hidden="true"></canvas>
@@ -494,7 +494,7 @@
     <div class="section-head">
       <span class="eyebrow"><span class="t-en" data-i="136">10 — INTERACTIVE INQUIRY BUILDER</span><span class="t-th">10 — เครื่องมือวางแผนเช่าและสร้างอีเมล</span></span>
       <h2><span class="t-en" data-i="137">Send Us Your Enquiry</span><span class="t-th">ส่งคำถามถึงเรา</span></h2>
-      <p class="lede"><span class="t-en" data-i="138">Answer four short questions, then press one button. Nothing is sent until you press it.</span><span class="t-th">ตอบคำถามสั้น ๆ 4 ข้อ แล้วกดปุ่มเดียวเพื่อส่ง ระบบจะไม่ส่งอะไรจนกว่าคุณจะกดปุ่ม</span></p>
+      <p class="lede"><span class="t-en" data-i="138">Answer a few short questions, then press one button. Nothing is sent until you press it.</span><span class="t-th">ตอบคำถามสั้น ๆ ไม่กี่ข้อ แล้วกดปุ่มเดียวเพื่อส่ง ระบบจะไม่ส่งอะไรจนกว่าคุณจะกดปุ่ม</span></p>
     </div>
     <div class="enquire-grid">
       <div class="form easy">
@@ -533,13 +533,39 @@
         <div class="step field">
           <label><span class="t-en" data-i="143">How many guests?</span><span class="t-th">ผู้เข้าร่วมกี่คน?</span></label>
           <div class="pick-grid guests" role="radiogroup">
-            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqGuests" data-value="20–200 guests"><b>20–200</b></button>
-            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqGuests" data-value="200–1,000 guests"><b>200–1,000</b></button>
-            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqGuests" data-value="1,000–3,000 guests"><b>1,000–3,000</b></button>
-            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqGuests" data-value="3,000–5,000 guests"><b>3,000–5,000</b></button>
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqGuests" data-value="20–200 guests"><b dir="ltr">20–200</b></button>
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqGuests" data-value="200–1,000 guests"><b dir="ltr">200–1,000</b></button>
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqGuests" data-value="1,000–3,000 guests"><b dir="ltr">1,000–3,000</b></button>
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqGuests" data-value="3,000–5,000 guests"><b dir="ltr">3,000–5,000</b></button>
             <button type="button" class="pick unsure active" role="radio" aria-checked="true" data-for="inqGuests" data-value=""><b><span class="t-en" data-i="187">Not sure yet</span><span class="t-th">ยังไม่แน่ใจ</span></b></button>
           </div>
           <input id="inqGuests" type="hidden" value="">
+        </div>
+        <div class="step field">
+          <label data-book="expLabel">Your experience in the events industry</label>
+          <div class="pick-grid" role="radiogroup">
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqExp" data-value="New to events"><b data-book="exp0">New to events</b></button>
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqExp" data-value="1–3 years"><b data-book="exp1">1–3 years</b></button>
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqExp" data-value="3–10 years"><b data-book="exp2">3–10 years</b></button>
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqExp" data-value="10+ years"><b data-book="exp3">10+ years</b></button>
+          </div>
+          <input id="inqExp" type="hidden" value="">
+        </div>
+        <div class="step field">
+          <label data-book="scaleLabel">The largest event you have run</label>
+          <div class="pick-grid" role="radiogroup">
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqScale" data-value="Under 200 guests"><b data-book="scale1">Under 200</b></button>
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqScale" data-value="200–1,000 guests"><b dir="ltr">200–1,000</b></button>
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqScale" data-value="1,000–5,000 guests"><b dir="ltr">1,000–5,000</b></button>
+            <button type="button" class="pick" role="radio" aria-checked="false" data-for="inqScale" data-value="5,000+ guests"><b dir="ltr">5,000+</b></button>
+            <button type="button" class="pick unsure" role="radio" aria-checked="false" data-for="inqScale" data-value="No events yet"><b data-book="scale0">None yet</b></button>
+          </div>
+          <input id="inqScale" type="hidden" value="">
+        </div>
+        <div class="step field">
+          <label for="inqFolio" data-book="folioLabel">Your portfolio or past events</label>
+          <input id="inqFolio" type="text" maxlength="300" required autocomplete="url" placeholder="instagram.com/yourbrand">
+          <small class="field-hint" data-book="folioHint">A website, Instagram page, or a few words about events you have run.</small>
         </div>
         <div class="field">
           <label for="inqNotes"><span class="t-en" data-i="154">Anything else you would like to tell us? (optional)</span><span class="t-th">มีอะไรอยากบอกเราเพิ่มเติมไหม? (ไม่บังคับ)</span></label>
@@ -812,7 +838,7 @@
   </div>
 </div>
 
-<script src="rays.js?v=51" defer></script>
-<script src="site.js?v=51" defer></script>
+<script src="rays.js?v=52" defer></script>
+<script src="site.js?v=52" defer></script>
 </body>
 </html>

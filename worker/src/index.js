@@ -26,6 +26,8 @@ const DAY = "([1-9]|[12]\\d|3[01])";
 const DATE_KEY = new RegExp(`^${MON} ${DAY}(–(${MON} )?${DAY})?$`);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STATUSES = ["pending", "confirmed", "rejected"];
+const EXPERIENCE = ["New to events", "1–3 years", "3–10 years", "10+ years"];                                  // the choices the enquiry form offers
+const SCALE = ["No events yet", "Under 200 guests", "200–1,000 guests", "1,000–5,000 guests", "5,000+ guests"];
 const LIMITS = { book: [5, 3600], login: [20, 900], admin: [10, 900], profile: [30, 3600] };   // per visitor: [how many, within seconds]
 const MAX_WEB_PER_DAY = 60;                              // booking requests from all customers together
 const SESSION_DAYS = 30;
@@ -147,20 +149,29 @@ function readBooking(body) {
     contact: clean(body.contact, 160),
     guests: clean(body.guests, 60),
     notes: clean(body.notes, 2000),
+    experience: clean(body.experience, 60),
+    scale: clean(body.scale, 60),
+    portfolio: clean(body.portfolio, 300),
     lang: clean(body.lang, 5) || "en"
   };
 }
 
-// tell the team about a new request; does nothing until an email binding is configured
-async function notify(env, b) {
+// Tell the CEO about a new request by email, through Cloudflare Email Sending (the ALERT binding in wrangler.jsonc).
+// It stays quiet until the sending domain is set up in the Cloudflare dashboard; a failed alert never blocks the request itself.
+async function notify(env, b, id) {
   if (!env.ALERT || !env.ALERT_TO || !env.ALERT_FROM) return;
   try {
-    const lines = ["A new booking request arrived on halfmoonmagicforest.app.", "", "Date: " + b.date_text, "Venue: " + b.zone, "Customer: " + b.name, "Contact: " + b.contact];
-    if (b.guests) lines.push("Guests: " + b.guests);
-    if (b.notes) lines.push("Notes: " + b.notes);
-    lines.push("", "Confirm or reject it here: https://halfmoonmagicforest.app/admin.html");
-    await env.ALERT.send({ to: env.ALERT_TO, from: env.ALERT_FROM, subject: "New booking request: " + b.date_text + " (" + b.zone + ")", text: lines.join("\n") });
-  } catch (err) { console.error("alert failed", err); }
+    const rows = [["Date", b.date_text], ["Venue", b.zone], ["Customer", b.name], ["Contact", b.contact], ["Guests", b.guests || "Not sure yet"],
+      ["Industry experience", b.experience], ["Largest event run", b.scale], ["Portfolio / past events", b.portfolio], ["Notes", b.notes]].filter((r) => r[1]);
+    const link = "https://halfmoonmagicforest.app/staff";
+    const text = ["A new date request arrived on halfmoonmagicforest.app" + (id ? " (#" + id + ")." : "."), "", ...rows.map((r) => r[0] + ": " + r[1]), "",
+      "It shows as booked, unconfirmed, on the calendar. Confirm or decline it in the staff panel:", link].join("\n");
+    const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const html = '<div style="font:16px/1.5 Arial,sans-serif;color:#1a1a1a"><p>A new date request arrived on halfmoonmagicforest.app' + (id ? " (#" + id + ")" : "") + '.</p><table cellpadding="6" style="border-collapse:collapse">'
+      + rows.map((r) => '<tr><td style="color:#666;vertical-align:top;white-space:nowrap">' + esc(r[0]) + '</td><td style="white-space:pre-wrap"><b>' + esc(r[1]) + "</b></td></tr>").join("")
+      + '</table><p>It shows as booked, unconfirmed, on the calendar.</p><p><a href="' + link + '" style="display:inline-block;padding:12px 22px;background:#c9a24a;color:#111;text-decoration:none;border-radius:8px;font-weight:bold">Open the staff panel</a></p></div>';
+    await env.ALERT.send({ to: env.ALERT_TO, from: env.ALERT_FROM, subject: "New date request: " + b.date_text + " · " + b.zone + " · " + b.name, text, html });
+  } catch (err) { console.error("alert failed", err && (err.code || err.message || err)); }
 }
 
 export default {
@@ -243,6 +254,9 @@ export default {
           b.name = b.name || me.company || me.name || me.email;
           b.contact = me.email + (b.contact || me.phone ? " · " + (b.contact || me.phone) : "");
           if (!b.date_text || !b.zone) return json(req, { error: "need_date" }, 400);
+          if (!EXPERIENCE.includes(b.experience)) return json(req, { error: "need_experience" }, 400);
+          if (!SCALE.includes(b.scale)) return json(req, { error: "need_scale" }, 400);
+          if (b.portfolio.length < 3) return json(req, { error: "need_portfolio" }, 400);
           if (b.date_key) {
             const taken = await env.DB.prepare("SELECT 1 FROM bookings WHERE date_key = ? AND status = 'confirmed' LIMIT 1").bind(b.date_key).first();
             if (taken) return json(req, { error: "taken" }, 409);
@@ -250,9 +264,9 @@ export default {
           const today = await env.DB.prepare("SELECT COUNT(*) AS n FROM bookings WHERE source = 'web' AND created_at > ?").bind(new Date(Date.now() - 86400000).toISOString()).first();
           if (today.n >= MAX_WEB_PER_DAY || (await limited(env, "book", "u" + me.id))) return json(req, { error: "too_many" }, 429);
           await hit(env, "book", "u" + me.id);
-          await env.DB.prepare("INSERT INTO bookings (created_at, date_key, date_text, zone, name, contact, guests, notes, lang, status, source, ip_hash, user_id) VALUES (?,?,?,?,?,?,?,?,?,'pending','web',?,?)")
-            .bind(new Date().toISOString(), b.date_key, b.date_text, b.zone, b.name, b.contact, b.guests, b.notes, b.lang, ip, me.id).run();
-          ctx.waitUntil(notify(env, b));
+          const saved = await env.DB.prepare("INSERT INTO bookings (created_at, date_key, date_text, zone, name, contact, guests, notes, experience, scale, portfolio, lang, status, source, ip_hash, user_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'pending','web',?,?)")
+            .bind(new Date().toISOString(), b.date_key, b.date_text, b.zone, b.name, b.contact, b.guests, b.notes, b.experience, b.scale, b.portfolio, b.lang, ip, me.id).run();
+          ctx.waitUntil(notify(env, b, saved.meta && saved.meta.last_row_id));
           return json(req, { ok: true, marked: !!b.date_key, dates: await publicDates(env) }, 201);
         }
       }
@@ -266,7 +280,7 @@ export default {
         const meId = staff === "admin" ? (await customerOf(req, env)).id : 0;   // 0 for the owner, who has no customer account here
 
         if (path === "/admin/bookings" && req.method === "GET") {
-          const { results } = await env.DB.prepare("SELECT b.id, b.created_at, b.date_key, b.date_text, b.zone, b.name, b.contact, b.guests, b.notes, b.lang, b.status, b.source, u.email AS account FROM bookings b LEFT JOIN users u ON u.id = b.user_id ORDER BY b.id DESC LIMIT 1000").all();
+          const { results } = await env.DB.prepare("SELECT b.id, b.created_at, b.date_key, b.date_text, b.zone, b.name, b.contact, b.guests, b.notes, b.experience, b.scale, b.portfolio, b.lang, b.status, b.source, u.email AS account FROM bookings b LEFT JOIN users u ON u.id = b.user_id ORDER BY b.id DESC LIMIT 1000").all();
           return json(req, { bookings: results });
         }
         if (path === "/admin/bookings" && req.method === "POST") {

@@ -213,7 +213,7 @@
   async function loadBookings() {
     try { const r = await fetch(API + "/bookings"); if (!r.ok) throw 0; setBookings((await r.json()).dates, true); } catch (e) {}
   }
-  const BOOK_TEXT = { en: {"btn":"Request this date","sending":"Sending…","ok":"Request received. The date now shows as booked, unconfirmed, until our team confirms it with you.","okNoDate":"Request received. Our team will contact you to confirm the date.","needName":"Please enter your name or company.","needDate":"Please choose a date first.","taken":"This date already has a confirmed booking. Please choose another date.","tooMany":"Too many requests just now. Please try again later, or send your message directly.","fail":"We could not save your request. Please send your message by WhatsApp or email instead.","note":"No payment is taken on this website.","orSend":"Or send your message directly","needAccount":"Sign in with Google to request a date. Enquiries by WhatsApp or email need no account.","signIn":"Sign in","signedInAs":"Signed in as","signOut":"Sign out","waOptional":"WhatsApp number (optional)","yourRequests":"Your requests","blocked":"This account has been blocked. Please contact us.","signInFail":"Sign-in did not work. Please try again.","profile":"My profile","save":"Save","saved":"Saved.","saveFail":"Could not save. Please try again.","pName":"Your name","pCompany":"Company or brand","pPhone":"Phone / WhatsApp","pCountry":"Country","pAbout":"About your events (optional)","pEmail":"Email","photoChange":"Change photo","photoRemove":"Remove photo","photoFail":"This picture could not be used. Please try another one.","noPassword":"You sign in with Google, so there is no password to set here. To change your password, use your Google account.","googleSecurity":"Open Google account security","account":"Account","signOutAll":"Sign out on all devices","deleteAcct":"Delete my account","deleteAsk":"Ask us to delete your account? Our team reviews every request. Once approved, your profile and unconfirmed requests are removed for good. Confirmed bookings stay with our team.","deleteYes":"Send request","cancel":"Cancel","myBookings":"My bookings","upcoming":"Upcoming","past":"Past","noBookings":"No bookings yet.","requestedOn":"Requested on","cancelReq":"Cancel request","cancelYes":"Yes, cancel it","declined":"Declined","guestsLabel":"Guests","keepIt":"Keep it","staffPage":"Staff panel","deletePending":"You asked us to delete this account. Our team will review your request.","deleteWithdraw":"Withdraw request","badName":"Please enter at least 2 characters.","badPhone":"Please enter a valid phone number, for example +66 81 234 5678.","badCountry":"Please enter a country name.","holdToSend":"Hold to send request","requestSent":"Request sent","holdHint":"Press and hold for 2 seconds to confirm","holdToCancel":"Hold to cancel","cancelled":"Cancelled"}, th: {"btn":"ขอจองวันนี้","sending":"กำลังส่ง…","ok":"ได้รับคำขอแล้ว วันที่นี้จะแสดงเป็น “จองแล้ว · รอยืนยัน” จนกว่าทีมงานจะยืนยันกับคุณ","okNoDate":"ได้รับคำขอแล้ว ทีมงานจะติดต่อคุณเพื่อยืนยันวันที่","needName":"กรุณากรอกชื่อหรือบริษัทของคุณ","needDate":"กรุณาเลือกวันที่ก่อน","taken":"วันที่นี้มีการจองที่ยืนยันแล้ว กรุณาเลือกวันอื่น","tooMany":"มีคำขอมากเกินไปในขณะนี้ กรุณาลองใหม่ภายหลัง หรือส่งข้อความถึงเราโดยตรง","fail":"ไม่สามารถบันทึกคำขอได้ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลแทน","note":"เว็บไซต์นี้ไม่มีการเรียกเก็บเงิน","orSend":"หรือส่งข้อความถึงเราโดยตรง","needAccount":"เข้าสู่ระบบด้วย Google เพื่อขอจองวันที่ การสอบถามทาง WhatsApp หรืออีเมลไม่ต้องมีบัญชี","signIn":"เข้าสู่ระบบ","signedInAs":"เข้าสู่ระบบในชื่อ","signOut":"ออกจากระบบ","waOptional":"เบอร์ WhatsApp (ไม่บังคับ)","yourRequests":"คำขอของคุณ","blocked":"บัญชีนี้ถูกระงับ กรุณาติดต่อเรา","signInFail":"เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","profile":"โปรไฟล์ของฉัน","save":"บันทึก","saved":"บันทึกแล้ว","saveFail":"บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","pName":"ชื่อของคุณ","pCompany":"บริษัทหรือแบรนด์","pPhone":"โทรศัพท์ / WhatsApp","pCountry":"ประเทศ","pAbout":"เกี่ยวกับงานของคุณ (ไม่บังคับ)","pEmail":"อีเมล","photoChange":"เปลี่ยนรูป","photoRemove":"ลบรูป","photoFail":"ไม่สามารถใช้รูปนี้ได้ กรุณาลองรูปอื่น","noPassword":"คุณเข้าสู่ระบบด้วย Google จึงไม่มีรหัสผ่านให้ตั้งที่นี่ หากต้องการเปลี่ยนรหัสผ่าน กรุณาใช้บัญชี Google ของคุณ","googleSecurity":"เปิดหน้าความปลอดภัยของบัญชี Google","account":"บัญชี","signOutAll":"ออกจากระบบทุกอุปกรณ์","deleteAcct":"ลบบัญชีของฉัน","deleteAsk":"ต้องการขอให้เราลบบัญชีของคุณหรือไม่? ทีมงานจะตรวจสอบทุกคำขอ เมื่ออนุมัติแล้ว โปรไฟล์และคำขอที่ยังไม่ยืนยันจะถูกลบถาวร การจองที่ยืนยันแล้วจะยังอยู่กับทีมงาน","deleteYes":"ส่งคำขอ","cancel":"ยกเลิก","myBookings":"การจองของฉัน","upcoming":"ที่กำลังจะมาถึง","past":"ที่ผ่านมา","noBookings":"ยังไม่มีการจอง","requestedOn":"ขอเมื่อ","cancelReq":"ยกเลิกคำขอ","cancelYes":"ใช่ ยกเลิก","declined":"ถูกปฏิเสธ","guestsLabel":"จำนวนผู้เข้าร่วม","keepIt":"เก็บไว้","staffPage":"แผงควบคุมพนักงาน","deletePending":"คุณได้ขอให้เราลบบัญชีนี้แล้ว ทีมงานจะตรวจสอบคำขอของคุณ","deleteWithdraw":"ถอนคำขอ","badName":"กรุณากรอกอย่างน้อย 2 ตัวอักษร","badPhone":"กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง เช่น +66 81 234 5678","badCountry":"กรุณากรอกชื่อประเทศ","holdToSend":"กดค้างเพื่อส่งคำขอ","requestSent":"ส่งคำขอแล้ว","holdHint":"กดค้างไว้ 2 วินาทีเพื่อยืนยัน","holdToCancel":"กดค้างเพื่อยกเลิก","cancelled":"ยกเลิกแล้ว"} };
+  const BOOK_TEXT = { en: {"btn":"Request this date","sending":"Sending…","ok":"Request received. The date now shows as booked, unconfirmed, until our team confirms it with you.","okNoDate":"Request received. Our team will contact you to confirm the date.","needName":"Please enter your name or company.","needDate":"Please choose a date first.","taken":"This date already has a confirmed booking. Please choose another date.","tooMany":"Too many requests just now. Please try again later, or send your message directly.","fail":"We could not save your request. Please send your message by WhatsApp or email instead.","note":"No payment is taken on this website.","orSend":"Or send your message directly","needAccount":"Sign in with Google to request a date. Enquiries by WhatsApp or email need no account.","signIn":"Sign in","signedInAs":"Signed in as","signOut":"Sign out","waOptional":"WhatsApp number (optional)","yourRequests":"Your requests","blocked":"This account has been blocked. Please contact us.","signInFail":"Sign-in did not work. Please try again.","profile":"My profile","save":"Save","saved":"Saved.","saveFail":"Could not save. Please try again.","pName":"Your name","pCompany":"Company or brand","pPhone":"Phone / WhatsApp","pCountry":"Country","pAbout":"About your events (optional)","pEmail":"Email","photoChange":"Change photo","photoRemove":"Remove photo","photoFail":"This picture could not be used. Please try another one.","noPassword":"You sign in with Google, so there is no password to set here. To change your password, use your Google account.","googleSecurity":"Open Google account security","account":"Account","signOutAll":"Sign out on all devices","deleteAcct":"Delete my account","deleteAsk":"Ask us to delete your account? Our team reviews every request. Once approved, your profile and unconfirmed requests are removed for good. Confirmed bookings stay with our team.","deleteYes":"Send request","cancel":"Cancel","myBookings":"My bookings","upcoming":"Upcoming","past":"Past","noBookings":"No bookings yet.","requestedOn":"Requested on","cancelReq":"Cancel request","cancelYes":"Yes, cancel it","declined":"Declined","guestsLabel":"Guests","keepIt":"Keep it","staffPage":"Staff panel","deletePending":"You asked us to delete this account. Our team will review your request.","deleteWithdraw":"Withdraw request","badName":"Please enter at least 2 characters.","badPhone":"Please enter a valid phone number, for example +66 81 234 5678.","badCountry":"Please enter a country name.","holdToSend":"Hold to send request","requestSent":"Request sent","holdHint":"Press and hold for 2 seconds to confirm","holdToCancel":"Hold to cancel","cancelled":"Cancelled","expLabel":"Your experience in the events industry","exp0":"New to events","exp1":"1–3 years","exp2":"3–10 years","exp3":"10+ years","scaleLabel":"The largest event you have run","scale0":"None yet","scale1":"Under 200","folioLabel":"Your portfolio or past events","folioHint":"A website, Instagram page, or a few words about events you have run.","needExp":"Please choose your experience.","needScale":"Please choose the largest event you have run.","needFolio":"Please tell us where we can see your past work."}, th: {"btn":"ขอจองวันนี้","sending":"กำลังส่ง…","ok":"ได้รับคำขอแล้ว วันที่นี้จะแสดงเป็น “จองแล้ว · รอยืนยัน” จนกว่าทีมงานจะยืนยันกับคุณ","okNoDate":"ได้รับคำขอแล้ว ทีมงานจะติดต่อคุณเพื่อยืนยันวันที่","needName":"กรุณากรอกชื่อหรือบริษัทของคุณ","needDate":"กรุณาเลือกวันที่ก่อน","taken":"วันที่นี้มีการจองที่ยืนยันแล้ว กรุณาเลือกวันอื่น","tooMany":"มีคำขอมากเกินไปในขณะนี้ กรุณาลองใหม่ภายหลัง หรือส่งข้อความถึงเราโดยตรง","fail":"ไม่สามารถบันทึกคำขอได้ กรุณาส่งข้อความทาง WhatsApp หรืออีเมลแทน","note":"เว็บไซต์นี้ไม่มีการเรียกเก็บเงิน","orSend":"หรือส่งข้อความถึงเราโดยตรง","needAccount":"เข้าสู่ระบบด้วย Google เพื่อขอจองวันที่ การสอบถามทาง WhatsApp หรืออีเมลไม่ต้องมีบัญชี","signIn":"เข้าสู่ระบบ","signedInAs":"เข้าสู่ระบบในชื่อ","signOut":"ออกจากระบบ","waOptional":"เบอร์ WhatsApp (ไม่บังคับ)","yourRequests":"คำขอของคุณ","blocked":"บัญชีนี้ถูกระงับ กรุณาติดต่อเรา","signInFail":"เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","profile":"โปรไฟล์ของฉัน","save":"บันทึก","saved":"บันทึกแล้ว","saveFail":"บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง","pName":"ชื่อของคุณ","pCompany":"บริษัทหรือแบรนด์","pPhone":"โทรศัพท์ / WhatsApp","pCountry":"ประเทศ","pAbout":"เกี่ยวกับงานของคุณ (ไม่บังคับ)","pEmail":"อีเมล","photoChange":"เปลี่ยนรูป","photoRemove":"ลบรูป","photoFail":"ไม่สามารถใช้รูปนี้ได้ กรุณาลองรูปอื่น","noPassword":"คุณเข้าสู่ระบบด้วย Google จึงไม่มีรหัสผ่านให้ตั้งที่นี่ หากต้องการเปลี่ยนรหัสผ่าน กรุณาใช้บัญชี Google ของคุณ","googleSecurity":"เปิดหน้าความปลอดภัยของบัญชี Google","account":"บัญชี","signOutAll":"ออกจากระบบทุกอุปกรณ์","deleteAcct":"ลบบัญชีของฉัน","deleteAsk":"ต้องการขอให้เราลบบัญชีของคุณหรือไม่? ทีมงานจะตรวจสอบทุกคำขอ เมื่ออนุมัติแล้ว โปรไฟล์และคำขอที่ยังไม่ยืนยันจะถูกลบถาวร การจองที่ยืนยันแล้วจะยังอยู่กับทีมงาน","deleteYes":"ส่งคำขอ","cancel":"ยกเลิก","myBookings":"การจองของฉัน","upcoming":"ที่กำลังจะมาถึง","past":"ที่ผ่านมา","noBookings":"ยังไม่มีการจอง","requestedOn":"ขอเมื่อ","cancelReq":"ยกเลิกคำขอ","cancelYes":"ใช่ ยกเลิก","declined":"ถูกปฏิเสธ","guestsLabel":"จำนวนผู้เข้าร่วม","keepIt":"เก็บไว้","staffPage":"แผงควบคุมพนักงาน","deletePending":"คุณได้ขอให้เราลบบัญชีนี้แล้ว ทีมงานจะตรวจสอบคำขอของคุณ","deleteWithdraw":"ถอนคำขอ","badName":"กรุณากรอกอย่างน้อย 2 ตัวอักษร","badPhone":"กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง เช่น +66 81 234 5678","badCountry":"กรุณากรอกชื่อประเทศ","holdToSend":"กดค้างเพื่อส่งคำขอ","requestSent":"ส่งคำขอแล้ว","holdHint":"กดค้างไว้ 2 วินาทีเพื่อยืนยัน","holdToCancel":"กดค้างเพื่อยกเลิก","cancelled":"ยกเลิกแล้ว","expLabel":"ประสบการณ์ของคุณในวงการจัดงาน","exp0":"เพิ่งเริ่มต้น","exp1":"1–3 ปี","exp2":"3–10 ปี","exp3":"มากกว่า 10 ปี","scaleLabel":"งานที่ใหญ่ที่สุดที่คุณเคยจัด","scale0":"ยังไม่เคย","scale1":"ต่ำกว่า 200 คน","folioLabel":"ผลงานหรืองานที่ผ่านมาของคุณ","folioHint":"เว็บไซต์ หน้า Instagram หรือเล่าสั้น ๆ เกี่ยวกับงานที่คุณเคยจัด","needExp":"กรุณาเลือกประสบการณ์ของคุณ","needScale":"กรุณาเลือกงานที่ใหญ่ที่สุดที่คุณเคยจัด","needFolio":"กรุณาบอกเราว่าดูผลงานที่ผ่านมาของคุณได้ที่ไหน"} };
   const bookText = (k) => (pack && pack.misc.book && pack.misc.book[k]) || BOOK_TEXT[base()][k];
   function applyBookText() {
     document.querySelectorAll("[data-book]").forEach((el) => { el.textContent = bookText(el.dataset.book); });
@@ -233,7 +233,7 @@
   }
   const say = (id, key, ok) => { const msg = document.getElementById(id); msg.dataset.key = key || ""; msg.textContent = key ? bookText(key) : ""; msg.className = "book-msg " + (ok ? "ok" : "err"); };
   const sayAuth = (key) => document.querySelectorAll(".auth-msg").forEach((msg) => { msg.dataset.key = key || ""; msg.textContent = key ? bookText(key) : ""; });
-  const ERR = { taken: "taken", too_many: "tooMany", need_name: "needName", need_date: "needDate", blocked: "blocked", bad_phone: "badPhone" };
+  const ERR = { taken: "taken", too_many: "tooMany", need_name: "needName", need_date: "needDate", blocked: "blocked", bad_phone: "badPhone", need_experience: "needExp", need_scale: "needScale", need_portfolio: "needFolio" };
   // ---- validation: every box is checked when you leave it and again before anything is sent ----
   const phoneOk = (v) => { const n = v.replace(/\D/g, "").length; return /^\+?[\d\s().-]{8,24}$/.test(v) && n >= 8 && n <= 15; };
   const COUNTRY_CODES = "AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU MK MP NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VA VE VN VG VI YE ZM ZW".split(" ");
@@ -257,9 +257,11 @@
   const phoneRule = (v) => (v && !phoneOk(v) ? "badPhone" : "");
   const RULES = {
     inqName: nameRule, inqDate: (v) => (!v ? "needDate" : ""), inqContact: phoneRule,
+    inqExp: (v) => (!v ? "needExp" : ""), inqScale: (v) => (!v ? "needScale" : ""), inqFolio: (v) => (v.length < 3 || !/[\p{L}\p{N}]/u.test(v) ? "needFolio" : ""),
     pName: nameRule, pPhone: phoneRule, pCompany: (v) => (v && v.length < 2 ? "badName" : ""),
     pCountry: (v) => (v && !COUNTRIES.includes(v) ? "badCountry" : "")
   };
+  const ASKED = ["inqName", "inqDate", "inqExp", "inqScale", "inqFolio"];   // what every enquiry must answer, whichever way it is sent
   function checkField(id) {
     const el = document.getElementById(id); if (!el) return true;
     const key = RULES[id](el.value.trim()), box = el.closest(".field") || el.parentNode;
@@ -272,7 +274,11 @@
   // true when all are fine; otherwise puts the cursor in the first box that is not
   function checkAll(ids) {
     const bad = ids.filter((id) => !checkField(id));
-    if (bad.length) { const el = document.getElementById(bad[0]); el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus({ preventScroll: true }); }
+    if (bad.length) {
+      let el = document.getElementById(bad[0]);
+      if (el.type === "hidden") el = (el.closest(".field") || el.parentNode).querySelector(".pick") || el;   // a row of choices: go to its first button
+      el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus({ preventScroll: true });
+    }
     return !bad.length;
   }
   function setupValidation() {
@@ -297,7 +303,7 @@
     });
     // WhatsApp, email and copy only go ahead with a name and a date
     const row = document.querySelector(".send-row");
-    if (row) row.addEventListener("click", (e) => { if (e.target.closest("a, button") && !checkAll(["inqName", "inqDate"])) { e.preventDefault(); e.stopPropagation(); } }, true);
+    if (row) row.addEventListener("click", (e) => { if (e.target.closest("a, button") && !checkAll(ASKED)) { e.preventDefault(); e.stopPropagation(); } }, true);
   }
   function drawGoogle() {
     if (googleState !== "ready" || account) return;
@@ -366,6 +372,7 @@
   function prefillBooking() {
     const set = (id, v) => { const el = document.getElementById(id); if (el && !el.value.trim() && v) { el.value = v; return true; } return false; };
     set("inqContact", account.phone);
+    set("inqFolio", (account.about || "").replace(/\s+/g, " ").slice(0, 300));
     if (set("inqName", account.company || account.name)) updateEmailPreview();
   }
   // shrink a chosen picture to a small square before it is saved
@@ -1532,7 +1539,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=51";
+      const s = document.createElement("script"); s.src = "staff.js?v=52";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -1676,7 +1683,7 @@ void main() {
   }
   function bookingReady() {
     const dateText = document.getElementById("inqDate").value.trim();
-    if (!checkAll(["inqName", "inqDate", "inqContact"])) { say("bookMsg", ""); return false; }
+    if (!checkAll(ASKED.concat("inqContact"))) { say("bookMsg", ""); return false; }
     const picked = /\d$/.test(selectedKey) && dateText === selectedDate;
     if (picked && statusOf(selectedKey) === "confirmed") { say("bookMsg", "taken"); return false; }
     return true;
@@ -1689,7 +1696,7 @@ void main() {
     say("bookMsg", "");
     try {
       const r = await api("POST", "/bookings", { date_key: picked ? selectedKey : "", date_text: dateText, zone: val("inqZone"), name: val("inqName"), contact: val("inqContact"),
-        guests: val("inqGuests"), notes: val("inqNotes"), lang, website: val("inqWebsite") });
+        guests: val("inqGuests"), experience: val("inqExp"), scale: val("inqScale"), portfolio: val("inqFolio"), notes: val("inqNotes"), lang, website: val("inqWebsite") });
       if (r.ok) { sent = true; if (r.data.dates) setBookings(r.data.dates, true); say("bookMsg", r.data.marked === false ? "okNoDate" : "ok", true); loadMine(); }
       else if (r.status === 401) { setToken(""); account = null; renderAccount(); }
       else say("bookMsg", ERR[r.data.error] || "fail");
@@ -1865,6 +1872,7 @@ void main() {
     const model = val("inqModel");
     const mgmt = val("inqMgmt");
     const notes = val("inqNotes").trim();
+    const exp = val("inqExp") || "—", scale = val("inqScale") || "—", folio = val("inqFolio").trim() || "—";
     const qs = Array.from(document.querySelectorAll(".qa-check:checked")).map((c) => `- ${c.dataset[base()]}`);
 
     const subject = lang !== "th"
@@ -1872,8 +1880,8 @@ void main() {
       : `สอบถามการเช่าสถานที่ Halfmoon 2027 — ${zone} | ${dt}`;
 
     const body = lang !== "th"
-      ? `Dear Mr. Pi Pattanasiri (Jao aka Tripical),\n\nWe would like to inquire about renting your venue in Koh Phangan for 2027:\n\n• Promoter / Brand: ${name}\n• Preferred Date(s): ${dt}\n• Stage / Zone Scale: ${zone}\n• Operating Hours: ${hours}\n• Expected Attendance: ${guests}\n• Preferred Business Model: ${model}\n• Management Plan: ${mgmt}\n${qs.length ? `\nQuestions & Information Requested:\n${qs.join("\n")}\n` : ""}${notes ? `\nAdditional Notes:\n${notes}\n` : ""}\nPlease share availability, tailored pricing based on our scale and management plan, and next steps for a call or site visit.\n\nBest regards,\n${name}`
-      : `เรียน คุณพี พัฒนศิริ (นาย พี พัฒนศิริ — Jao aka Tripical),\n\nทางเรามีความประสงค์สอบถามรายละเอียดการเช่าสถานที่บนเกาะพะงัน ประจำปี 2027 ดังนี้:\n\n• ผู้จัดงาน / แบรนด์: ${name}\n• วันที่ต้องการจัดงาน: ${dt}\n• โซน / ขนาดเวที: ${zone}\n• ช่วงเวลาจัดงาน: ${hours}\n• จำนวนผู้เข้าร่วมโดยประมาณ: ${guests}\n• โมเดลธุรกิจที่สนใจ: ${model}\n• แผนการบริหารจัดการ: ${mgmt}\n${qs.length ? `\nหัวข้อที่ต้องการสอบถามเพิ่มเติม:\n${qs.join("\n")}\n` : ""}${notes ? `\nรายละเอียดเพิ่มเติม:\n${notes}\n` : ""}\nรบกวนแจ้งตารางวันว่าง ข้อเสนอราคาตามขนาดงานและแผนการบริหารจัดการ รวมถึงขั้นตอนการนัดพูดคุยหรือเข้าชมสถานที่\n\nขอแสดงความนับถือ,\n${name}`;
+      ? `Dear Mr. Pi Pattanasiri (Jao aka Tripical),\n\nWe would like to inquire about renting your venue in Koh Phangan for 2027:\n\n• Promoter / Brand: ${name}\n• Preferred Date(s): ${dt}\n• Stage / Zone Scale: ${zone}\n• Operating Hours: ${hours}\n• Expected Attendance: ${guests}\n• Industry Experience: ${exp}\n• Largest Event Run: ${scale}\n• Portfolio / Past Events: ${folio}\n• Preferred Business Model: ${model}\n• Management Plan: ${mgmt}\n${qs.length ? `\nQuestions & Information Requested:\n${qs.join("\n")}\n` : ""}${notes ? `\nAdditional Notes:\n${notes}\n` : ""}\nPlease share availability, tailored pricing based on our scale and management plan, and next steps for a call or site visit.\n\nBest regards,\n${name}`
+      : `เรียน คุณพี พัฒนศิริ (นาย พี พัฒนศิริ — Jao aka Tripical),\n\nทางเรามีความประสงค์สอบถามรายละเอียดการเช่าสถานที่บนเกาะพะงัน ประจำปี 2027 ดังนี้:\n\n• ผู้จัดงาน / แบรนด์: ${name}\n• วันที่ต้องการจัดงาน: ${dt}\n• โซน / ขนาดเวที: ${zone}\n• ช่วงเวลาจัดงาน: ${hours}\n• จำนวนผู้เข้าร่วมโดยประมาณ: ${guests}\n• ประสบการณ์ในวงการจัดงาน: ${exp}\n• งานที่ใหญ่ที่สุดที่เคยจัด: ${scale}\n• ผลงาน / งานที่ผ่านมา: ${folio}\n• โมเดลธุรกิจที่สนใจ: ${model}\n• แผนการบริหารจัดการ: ${mgmt}\n${qs.length ? `\nหัวข้อที่ต้องการสอบถามเพิ่มเติม:\n${qs.join("\n")}\n` : ""}${notes ? `\nรายละเอียดเพิ่มเติม:\n${notes}\n` : ""}\nรบกวนแจ้งตารางวันว่าง ข้อเสนอราคาตามขนาดงานและแผนการบริหารจัดการ รวมถึงขั้นตอนการนัดพูดคุยหรือเข้าชมสถานที่\n\nขอแสดงความนับถือ,\n${name}`;
 
     const preview = document.getElementById("emailPreview");
     if (preview) {
@@ -1948,6 +1956,7 @@ void main() {
 
     document.querySelectorAll(".pick[data-for]").forEach((b) => b.addEventListener("click", () => {
       document.getElementById(b.dataset.for).value = b.dataset.value;
+      if (RULES[b.dataset.for]) checkField(b.dataset.for);
       updateEmailPreview();
     }));
 
@@ -2071,7 +2080,7 @@ void main() {
     poster.addEventListener("click", (e) => { if (e.target === poster) poster.classList.remove("open"); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { poster.classList.remove("open"); closeMenu(); } });
 
-    ["inqName", "inqDate", "inqZone", "inqHours", "inqGuests", "inqModel", "inqMgmt", "inqNotes"].forEach((id) => {
+    ["inqName", "inqDate", "inqZone", "inqHours", "inqGuests", "inqModel", "inqMgmt", "inqNotes", "inqFolio"].forEach((id) => {
       document.getElementById(id).addEventListener("input", updateEmailPreview);
       document.getElementById(id).addEventListener("change", updateEmailPreview);
     });
