@@ -1,6 +1,6 @@
 // Venue deck service worker: saves the whole deck on the first visit so it opens without internet.
 // Its scope is this folder only. Bump CACHE whenever a file listed in ASSETS changes.
-const CACHE = "venue-deck-v36";
+const CACHE = "venue-deck-v37";
 const ASSETS = [
   "./",
   "site.css",
@@ -48,7 +48,7 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 async function tellPages() {
@@ -84,7 +84,7 @@ self.addEventListener("fetch", (event) => {
       if (hit) return hit;
     }
     try {
-      const res = await fetch(req);
+      const res = await fetch(req.mode === "navigate" ? req : new Request(req.url, { cache: "no-cache" }));   // always ask the server whether a newer file exists
       if (res.ok) cache.put(req.mode === "navigate" ? "./" : req, res.clone());
       return res;
     } catch (err) {

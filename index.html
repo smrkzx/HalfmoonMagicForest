@@ -16,7 +16,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=37">
 </head>
 <body data-lang="en">
 <canvas class="rays-bg" id="raysBg" aria-hidden="true"></canvas>
@@ -715,7 +715,7 @@
       <div class="field"><label for="pName" data-book="pName">Your name</label><input id="pName" type="text" autocomplete="name" maxlength="120" required></div>
       <div class="field"><label for="pCompany" data-book="pCompany">Company or brand</label><input id="pCompany" type="text" autocomplete="organization" maxlength="120"></div>
       <div class="field"><label for="pPhone" data-book="pPhone">Phone / WhatsApp</label><input id="pPhone" type="text" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+66 81 234 5678"></div>
-      <div class="field"><label for="pCountry" data-book="pCountry">Country</label><input id="pCountry" type="text" autocomplete="country-name" maxlength="80"></div>
+      <div class="field"><label for="pCountry" data-book="pCountry">Country</label><select id="pCountry" autocomplete="country-name"></select></div>
       <div class="field wide"><label for="pAbout" data-book="pAbout">About your events (optional)</label><textarea id="pAbout" maxlength="1000" rows="3"></textarea></div>
       <div class="field wide"><label for="pEmail" data-book="pEmail">Email</label><input id="pEmail" type="email" readonly></div>
     </div>
@@ -735,7 +735,8 @@
       </div>
       <div class="delete-box" id="deleteBox" hidden>
         <p data-book="deleteAsk">Ask us to delete your account? Our team reviews every request. Once approved, your profile and unconfirmed requests are removed for good. Confirmed bookings stay with our team.</p>
-        <div><button type="button" id="deleteYes"></button> <button type="button" class="btn btn-line" id="deleteNo" data-book="cancel">Cancel</button></div>
+        <div><button type="button" id="deleteYes"></button> <button type="button" class="btn btn-line btn-sm" id="deleteNo" data-book="cancel">Cancel</button></div>
+        <p class="hold-hint" data-book="holdHint">Press and hold for 2 seconds to confirm</p>
       </div>
     </div>
     </form>
@@ -781,6 +782,6 @@
 </div>
 
 <script src="rays.js" defer></script>
-<script src="site.js" defer></script>
+<script src="site.js?v=37" defer></script>
 </body>
 </html>

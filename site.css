@@ -1168,3 +1168,24 @@ dialog.profile::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blu
 
 
 .delete-box .hold-button { --hb-bg: #2a2a2f; --hb-fill: #dc3745; }
+
+/* ---- light-edge buttons (after React Bits "SpecularButton"), in the site's gold ---- */
+.btn, .acct-btn, .pick, .chip, .cal-filter, .cal-jump, .profile-x, .menu-btn { position: relative; isolation: isolate; --sb-line: 255, 240, 190; }
+.btn-gold { --sb-line: 255, 255, 255; }
+.btn-danger { --sb-line: 255, 214, 204; }
+.btn::before, .acct-btn::before, .pick::before, .chip::before, .cal-filter::before, .cal-jump::before, .profile-x::before, .menu-btn::before {
+  content: ""; position: absolute; inset: -1px; z-index: 1; border-radius: inherit; padding: 1.4px; pointer-events: none;
+  background: radial-gradient(110px circle at var(--sb-x, 22%) var(--sb-y, 0%), rgba(var(--sb-line), var(--sb-a, 0.3)) 0%, rgba(var(--sb-line), calc(var(--sb-a, 0.3) * 0.45)) 38%, transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 5px rgba(var(--sb-line), calc(var(--sb-a, 0.3) * 0.5)));
+}
+.btn:active, .acct-btn:active, .chip:active, .cal-filter:active, .profile-x:active { transform: scale(0.97); }
+@media print { .btn::before, .acct-btn::before, .pick::before, .chip::before, .cal-filter::before, .cal-jump::before, .profile-x::before, .menu-btn::before { display: none; } }
+
+/* ---- profile: country drop-down, hold hint ---- */
+.field select#pCountry { width: 100%; }
+.hold-hint { font-size: 13px; color: var(--fg-3); margin: 0; }
+.hold-hint.nudge { color: #ffb3a6; animation: hold-nudge 0.5s ease; }
+@keyframes hold-nudge { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+@media (prefers-reduced-motion: reduce) { .hold-hint.nudge { animation: none; } }

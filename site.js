@@ -149,6 +149,7 @@
     updateEmailPreview();
     applyBookText();
     fitHeader();
+    fillCountries();
     loadMine();
     drawGoogle();
   }
@@ -233,13 +234,30 @@
   const sayAuth = (key) => document.querySelectorAll(".auth-msg").forEach((msg) => { msg.dataset.key = key || ""; msg.textContent = key ? bookText(key) : ""; });
   const ERR = { taken: "taken", too_many: "tooMany", need_name: "needName", need_date: "needDate", blocked: "blocked", bad_phone: "badPhone" };
   // ---- validation: every box is checked when you leave it and again before anything is sent ----
-  const phoneOk = (v) => { const n = v.replace(/\D/g, "").length; return /^\+?[\d\s().-]{7,24}$/.test(v) && n >= 7 && n <= 15; };
+  const phoneOk = (v) => { const n = v.replace(/\D/g, "").length; return /^\+?[\d\s().-]{8,24}$/.test(v) && n >= 8 && n <= 15; };
+  const COUNTRY_CODES = "AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU MK MP NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VA VE VN VG VI YE ZM ZW".split(" ");
+  const countryEn = (() => { try { const d = new Intl.DisplayNames(["en"], { type: "region" }); return (c) => d.of(c); } catch (e) { return (c) => c; } })();
+  const COUNTRIES = COUNTRY_CODES.map(countryEn);   // what is saved: the English name
+  // the country list, shown in the visitor's language and sorted for it
+  function fillCountries() {
+    const sel = document.getElementById("pCountry"); if (!sel) return;
+    const keep = sel.value || sel.dataset.value || "";
+    let local = countryEn;
+    try { const d = new Intl.DisplayNames([lang], { type: "region" }); local = (c) => d.of(c) || countryEn(c); } catch (e) {}
+    const rows = COUNTRY_CODES.map((c) => [countryEn(c), local(c)]);
+    try { rows.sort((a, b) => a[1].localeCompare(b[1], lang)); } catch (e) { rows.sort((a, b) => (a[1] < b[1] ? -1 : 1)); }
+    sel.textContent = "";
+    const first = document.createElement("option"); first.value = ""; first.textContent = "—"; sel.appendChild(first);
+    rows.forEach(([en, shown]) => { const o = document.createElement("option"); o.value = en; o.textContent = shown; sel.appendChild(o); });
+    if (keep && !COUNTRIES.includes(keep)) { const o = document.createElement("option"); o.value = keep; o.textContent = keep; sel.appendChild(o); }   // an older free-text entry
+    sel.value = keep;
+  }
   const nameRule = (v) => (!v ? "needName" : v.length < 2 || !/[\p{L}\p{N}]/u.test(v) ? "badName" : "");
   const phoneRule = (v) => (v && !phoneOk(v) ? "badPhone" : "");
   const RULES = {
     inqName: nameRule, inqDate: (v) => (!v ? "needDate" : ""), inqContact: phoneRule,
     pName: nameRule, pPhone: phoneRule, pCompany: (v) => (v && v.length < 2 ? "badName" : ""),
-    pCountry: (v) => (v && !/^[\p{L}\p{M}\s.'’()-]{2,80}$/u.test(v) ? "badCountry" : "")
+    pCountry: (v) => (v && !COUNTRIES.includes(v) ? "badCountry" : "")
   };
   function checkField(id) {
     const el = document.getElementById(id); if (!el) return true;
@@ -262,6 +280,13 @@
       el.addEventListener("blur", () => { if (el.value.trim() || el.getAttribute("aria-invalid") === "true") checkField(id); });
       el.addEventListener("input", () => { if (el.getAttribute("aria-invalid") === "true") checkField(id); });
     });
+    // phone boxes only take the characters a phone number can have
+    ["inqContact", "pPhone"].forEach((id) => {
+      const el = document.getElementById(id); if (!el) return;
+      el.addEventListener("input", () => { const v = el.value.replace(/[^\d+\s().-]/g, "").replace(/(?!^)\+/g, ""); if (v !== el.value) el.value = v; });
+    });
+    const country = document.getElementById("pCountry");
+    if (country) country.addEventListener("change", () => checkField("pCountry"));
     // long text boxes show how much room is left
     ["inqNotes", "pAbout"].forEach((id) => {
       const el = document.getElementById(id); if (!el) return;
@@ -419,6 +444,8 @@
     if (!account) return;
     showTab(e && e.currentTarget && e.currentTarget.dataset ? e.currentTarget.dataset.tab : "profile");
     const dlg = document.getElementById("profileDlg");
+    document.getElementById("pCountry").dataset.value = account.country || "";
+    fillCountries();
     [["pName", "name"], ["pCompany", "company"], ["pPhone", "phone"], ["pCountry", "country"], ["pAbout", "about"], ["pEmail", "email"]].forEach(([id, k]) => { document.getElementById(id).value = account[k] || ""; });
     newPhoto = undefined;
     drawAvatar(document.getElementById("profileAvatar"), account.photo);
@@ -484,6 +511,7 @@
       if (phase !== "holding") return;
       clearTimeout(tComplete); clearTimeout(tReset);
       pointerId = null;
+      if (performance.now() - start < 600 && opt.onTap) opt.onTap();   // let go too early: say how it works
       go("idle"); drive(0, releaseTime, easeOut);
     };
     const endPointer = (e) => {
@@ -515,6 +543,35 @@
     const measure = () => { button.style.setProperty("--hb-w", button.offsetWidth + "px"); button.style.setProperty("--hb-h", button.offsetHeight + "px"); };
     if ("ResizeObserver" in window) new ResizeObserver(measure).observe(button); else measure();
     applyBookText();
+  }
+  // The React Bits "SpecularButton" draws its edge light with one WebGL canvas per button; a browser only allows a
+  // handful of those per page and this page has dozens of buttons, so the same light is drawn here with CSS and
+  // steered by one shared pointer listener: brightest on the part of the edge nearest the cursor, a faint glint at rest.
+  const SPEC = ".btn, .acct-btn, .pick, .chip, .cal-filter, .cal-jump, .profile-x, .menu-btn";
+  function setupSpecular() {
+    if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const REACH = 220; let x = 0, y = 0, raf = 0, lit = new Set();
+    const paint = () => {
+      raf = 0;
+      const now = new Set();
+      document.querySelectorAll(SPEC).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width || r.bottom < -REACH || r.top > innerHeight + REACH) return;
+        const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = Math.hypot(dx, dy);
+        if (d > REACH) return;
+        const t = 1 - d / REACH, near = t * t * (3 - 2 * t);
+        el.style.setProperty("--sb-x", (x - r.left).toFixed(1) + "px");
+        el.style.setProperty("--sb-y", (y - r.top).toFixed(1) + "px");
+        el.style.setProperty("--sb-a", (0.3 + 0.7 * near).toFixed(3));
+        now.add(el);
+      });
+      lit.forEach((el) => { if (!now.has(el)) { el.style.removeProperty("--sb-x"); el.style.removeProperty("--sb-y"); el.style.removeProperty("--sb-a"); } });
+      lit = now;
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    window.addEventListener("pointermove", (e) => { x = e.clientX; y = e.clientY; wake(); }, { passive: true });
+    window.addEventListener("scroll", wake, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { x = y = -9999; wake(); });
   }
   // deleting an account is a request: staff approve or deny it
   function drawDeleteState() {
@@ -565,7 +622,9 @@
     document.getElementById("signOutAll").addEventListener("click", async () => { try { await api("POST", "/auth/logout-all", {}); } catch (e) {} forget(); });
     document.getElementById("deleteAcct").addEventListener("click", () => { const box = document.getElementById("deleteBox"); box.hidden = false; box.scrollIntoView({ block: "nearest" }); });
     document.getElementById("deleteNo").addEventListener("click", () => { document.getElementById("deleteBox").hidden = true; });
-    holdButton(document.getElementById("deleteYes"), { idle: "holdToSend", done: "requestSent", hint: "holdHint", holdTime: 2000, onHold: () => setTimeout(() => deleteRequest(false), 900) });
+    holdButton(document.getElementById("deleteYes"), { idle: "holdToSend", done: "requestSent", hint: "holdHint", holdTime: 2000, onHold: () => setTimeout(() => deleteRequest(false), 900),
+      onTap: () => { const h = document.querySelector(".hold-hint"); h.classList.remove("nudge"); void h.offsetWidth; h.classList.add("nudge"); } });
+    setupSpecular();
     document.getElementById("deleteWithdraw").addEventListener("click", () => deleteRequest(true));
     setupValidation();
   }

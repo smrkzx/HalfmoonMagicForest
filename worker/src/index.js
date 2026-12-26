@@ -32,8 +32,8 @@ const SESSION_DAYS = 30;
 const PHOTO = /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/;   // a small picture the browser has already shrunk
 const PHOTO_MAX = 90000;
 const GOOGLE_PHOTO = /^https:\/\/lh\d\.googleusercontent\.com\/[\w\-\/=.]+$/;
-const PHONE = /^\+?[\d\s().-]{7,24}$/;
-const phoneOk = (v) => { const n = v.replace(/\D/g, "").length; return PHONE.test(v) && n >= 7 && n <= 15; };
+const PHONE = /^\+?[\d\s().-]{8,24}$/;
+const phoneOk = (v) => { const n = v.replace(/\D/g, "").length; return PHONE.test(v) && n >= 8 && n <= 15; };
 const USER_COLS = "u.id, u.email, u.name, u.disabled, u.role, u.delete_requested_at, u.phone, u.company, u.country, u.about, u.photo, u.created_at";
 const profileOf = (u) => ({ email: u.email, name: u.name, phone: u.phone || "", company: u.company || "", country: u.country || "", about: u.about || "", photo: u.photo || "", since: u.created_at || "", admin: u.role === "admin", deleteRequested: u.delete_requested_at || "" });
 
