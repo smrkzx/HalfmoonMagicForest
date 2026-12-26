@@ -139,6 +139,12 @@ section.band { background: linear-gradient(180deg, rgba(255, 255, 255, 0.022), r
 .hero h1 em { font-style: normal; display: block; font-size: 0.56em; line-height: 1.2; margin-top: 14px;
   background-image: var(--gold-metal); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero .lede { margin-top: 28px; }
+/* Hero sentence: each venue phrase is a link that jumps to that venue further down the page */
+.lede .jump { text-decoration: underline dotted rgba(212, 168, 69, 0.55); text-decoration-thickness: 1.5px; text-underline-offset: 6px; border-radius: 4px; transition: color 0.2s, text-decoration-color 0.2s; }
+.lede .jump strong { color: var(--gold-2); transition: color 0.2s; }
+.lede .jump:hover, .lede .jump:focus-visible, .lede .jump:active { color: var(--fg); text-decoration-style: solid; text-decoration-color: var(--gold-2); }
+.lede .jump:hover strong, .lede .jump:focus-visible strong, .lede .jump:active strong { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .lede .jump, .lede .jump strong { transition: none; } }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
 .hero-photo { position: relative; }
 .hero-photo .frame { aspect-ratio: 3 / 2; border-radius: 16px; }
@@ -203,6 +209,19 @@ figure > figcaption { transition: color 0.3s; }
 .note p { font-size: 16.5px; }
 .badge { display: inline-block; font-size: 14px; font-weight: 700; color: var(--gold-2); border: 1px solid rgba(212, 168, 69, 0.45); border-radius: 999px; padding: 5px 14px; white-space: nowrap; }
 .venue-title { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin: 26px 0 8px; }
+/* G-Floor and The Cave, one section each: name with its guest range, photos shown whole, then the facts */
+.section-head .venue-title { justify-content: flex-start; align-items: center; gap: 12px 22px; margin: 0; }
+.venue-photos { gap: 24px; }
+.venue-photos .frame { aspect-ratio: 3 / 2; }
+.venue-solo { align-items: center; }
+.venue-solo .frame { aspect-ratio: 4 / 3; }
+.facts-row { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 48px; margin-top: 40px; }
+.facts-row li:last-child { border-bottom: 0; }
+@media (max-width: 900px) {
+  .venue-photos { gap: 10px; }
+  .facts-row { grid-template-columns: 1fr; margin-top: 28px; }
+  .facts-row li:last-child { border-bottom: 1px solid var(--line); }
+}
 
 /* ---------- Zone map ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -229,7 +248,6 @@ figure > figcaption { transition: color 0.3s; }
 /* ---------- Galleries ---------- */
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .pair .frame { aspect-ratio: 4 / 3; }
-.cave-photo .frame { aspect-ratio: 16 / 10; }
 .tall .frame { aspect-ratio: 16 / 9; }
 .gallery { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: auto auto; gap: 16px; margin-bottom: 64px; }
 .gallery figure:first-child { grid-row: span 2; display: flex; flex-direction: column; }
@@ -1361,14 +1379,6 @@ section.band { background: linear-gradient(180deg, transparent, rgba(255, 255, 2
 .why-grid > .pullquote { grid-area: quote; max-width: none; margin-bottom: 0; }
 .why-grid > .reasons { grid-area: reasons; align-self: end; }
 @media (max-width: 900px) { .why-grid { grid-template-areas: "quote" "photo" "reasons"; grid-template-rows: auto; gap: 40px; } }
-@media (min-width: 901px) {
-  /* G-Floor and The Cave: photos end level, so the two titles and lists start on the same line */
-  .venue-duo { grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto auto; row-gap: 0; }
-  @supports (grid-template-rows: subgrid) {
-    .venue-duo > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
-    .venue-duo > div > .pair { align-self: end; }
-  }
-}
 @media (min-width: 1061px) {
   /* FAQ: heading on one side, questions on the other */
   #faq > .wrap { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.6fr); gap: 72px; align-items: start; }
@@ -1493,10 +1503,11 @@ p:has(> .badge) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px
 .lang-float { position: fixed; z-index: 44; left: 20px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); direction: ltr; transition: opacity 0.25s, transform 0.3s; }
 .dd-lang .dd-btn { width: auto; min-height: 46px; padding: 0 16px; gap: 9px; border-radius: 999px; border-color: rgba(255, 255, 255, 0.14); background: rgba(15, 15, 17, 0.8); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07); font-size: 14.5px; font-weight: 600; }
-.dd-globe { flex: none; width: 18px; height: 18px; color: var(--gold-2); }
 .dd-lang .dd-code { display: none; letter-spacing: 0.04em; }
 .dd-lang .dd-list { display: grid; grid-auto-flow: column; grid-template-rows: repeat(8, auto); column-gap: 4px; }
 .dd-lang .dd-opt { white-space: nowrap; }
+.dd-flag { flex: none; width: 27px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22); }
+.dd-btn > .dd-flag { width: 24px; height: 16px; }
 @media (max-width: 1499px) {
   /* narrower windows: short form, so it never sits on the text */
   .dd-lang .dd-value, .dd-lang .dd-chev { display: none; }
@@ -1647,7 +1658,6 @@ dialog.staff { background: radial-gradient(120% 55% at 50% -12%, rgba(46, 92, 40
 .zone-detail .frame.fit { --fit-max: 520px; }
 /* tile grids keep equal tiles: the photo fills its tile; pressing it opens the whole photo */
 .gallery .photo, .strip .photo { object-fit: cover; }
-@media (min-width: 901px) { .venue-duo { grid-template-columns: 2.29fr 1fr; } }
 @media (max-width: 600px) { .frame.fit { --fit-max: 470px; } }
 
 /* ---- a light that follows the cursor over a photo, a brighter edge near it, and one sweep of shine on entering ---- */

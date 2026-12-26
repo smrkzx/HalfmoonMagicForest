@@ -1321,6 +1321,26 @@ void main() {
     const ICON = (cls, inner) => '<svg class="' + cls + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + "</svg>";
     let current = null, uid = 0;
 
+    // Language list flags, drawn here (30 x 20) so they look the same on every device: Windows has no flag emoji.
+    // One country stands for each language: English UK, Chinese China, Spanish Spain, Arabic UAE, Portuguese Brazil.
+    const FLAGS = {
+      en: '<rect x="0" y="0" width="30" height="20" fill="#012169"/><path d="M0,0 30,20M30,0 0,20" stroke="#fff" stroke-width="4"/><path d="M0,0 30,20M30,0 0,20" stroke="#C8102E" stroke-width="1.4"/><path d="M15,0V20M0,10H30" stroke="#fff" stroke-width="6.6"/><path d="M15,0V20M0,10H30" stroke="#C8102E" stroke-width="4"/>',
+      th: '<rect x="0" y="0" width="30" height="3.33" fill="#A51931"/><rect x="0" y="3.33" width="30" height="3.33" fill="#F4F5F8"/><rect x="0" y="6.67" width="30" height="6.67" fill="#2D2A4A"/><rect x="0" y="13.33" width="30" height="3.33" fill="#F4F5F8"/><rect x="0" y="16.67" width="30" height="3.33" fill="#A51931"/>',
+      zh: '<rect x="0" y="0" width="30" height="20" fill="#EE1C25"/><g fill="#FFDE00"><polygon points="5,2 5.67,4.07 7.85,4.07 6.09,5.35 6.76,7.43 5,6.15 3.24,7.43 3.91,5.35 2.15,4.07 4.33,4.07"/><polygon points="9.14,2.51 9.62,1.97 9.25,1.34 9.91,1.63 10.39,1.08 10.33,1.8 11,2.09 10.29,2.25 10.22,2.97 9.85,2.35"/><polygon points="11.01,4.14 11.66,3.82 11.56,3.1 12.07,3.62 12.72,3.3 12.38,3.95 12.88,4.47 12.17,4.34 11.83,4.99 11.73,4.27"/><polygon points="11.04,6.73 11.76,6.7 11.96,6 12.21,6.68 12.94,6.66 12.37,7.1 12.62,7.79 12.01,7.38 11.44,7.83 11.64,7.13"/><polygon points="9.22,8.38 9.9,8.63 10.35,8.06 10.32,8.79 11,9.05 10.3,9.24 10.26,9.96 9.87,9.36 9.16,9.55 9.62,8.98"/></g>',
+      hi: '<rect x="0" y="0" width="30" height="6.67" fill="#FF9933"/><rect x="0" y="6.67" width="30" height="6.67" fill="#fff"/><rect x="0" y="13.33" width="30" height="6.67" fill="#138808"/><g fill="none" stroke="#000080"><circle cx="15" cy="10" r="2.6" stroke-width="0.55"/><path d="M15,10L17.6,10M15,10L17.25,11.3M15,10L16.3,12.25M15,10L15,12.6M15,10L13.7,12.25M15,10L12.75,11.3M15,10L12.4,10M15,10L12.75,8.7M15,10L13.7,7.75M15,10L15,7.4M15,10L16.3,7.75M15,10L17.25,8.7" stroke-width="0.3"/></g>',
+      es: '<rect x="0" y="0" width="30" height="5" fill="#AA151B"/><rect x="0" y="5" width="30" height="10" fill="#F1BF00"/><rect x="0" y="15" width="30" height="5" fill="#AA151B"/>',
+      fr: '<rect x="0" y="0" width="10" height="20" fill="#0055A4"/><rect x="10" y="0" width="10" height="20" fill="#fff"/><rect x="20" y="0" width="10" height="20" fill="#EF4135"/>',
+      ar: '<rect x="0" y="0" width="30" height="6.67" fill="#009739"/><rect x="0" y="6.67" width="30" height="6.67" fill="#fff"/><rect x="0" y="13.33" width="30" height="6.67" fill="#000"/><rect x="0" y="0" width="7.5" height="20" fill="#EF3340"/>',
+      pt: '<rect x="0" y="0" width="30" height="20" fill="#009C3B"/><polygon points="15,2.2 27,10 15,17.8 3,10" fill="#FFDF00"/><circle cx="15" cy="10" r="4.6" fill="#002776"/><path d="M10.55,9Q15.5,8 19.3,11.5" fill="none" stroke="#fff" stroke-width="0.9"/>',
+      ru: '<rect x="0" y="0" width="30" height="6.67" fill="#fff"/><rect x="0" y="6.67" width="30" height="6.67" fill="#0039A6"/><rect x="0" y="13.33" width="30" height="6.67" fill="#D52B1E"/>',
+      de: '<rect x="0" y="0" width="30" height="6.67" fill="#000"/><rect x="0" y="6.67" width="30" height="6.67" fill="#DD0000"/><rect x="0" y="13.33" width="30" height="6.67" fill="#FFCE00"/>',
+      ja: '<rect x="0" y="0" width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#BC002D"/>',
+      ko: '<rect x="0" y="0" width="30" height="20" fill="#fff"/><g transform="translate(15 10) rotate(33.69)"><circle r="5" fill="#0047A0"/><path d="M-5,0A5,5 0 0 1 5,0A2.5,2.5 0 0 0 0,0A2.5,2.5 0 0 1 -5,0Z" fill="#CD2E3A"/></g><g transform="rotate(213.69 15 10)"><rect x="22" y="7.5" width="0.8" height="5" fill="#000"/><rect x="23.25" y="7.5" width="0.8" height="5" fill="#000"/><rect x="24.5" y="7.5" width="0.8" height="5" fill="#000"/></g><g transform="rotate(33.69 15 10)"><rect x="22" y="7.5" width="0.8" height="2.25" fill="#000"/><rect x="22" y="10.25" width="0.8" height="2.25" fill="#000"/><rect x="23.25" y="7.5" width="0.8" height="2.25" fill="#000"/><rect x="23.25" y="10.25" width="0.8" height="2.25" fill="#000"/><rect x="24.5" y="7.5" width="0.8" height="2.25" fill="#000"/><rect x="24.5" y="10.25" width="0.8" height="2.25" fill="#000"/></g><g transform="rotate(-33.69 15 10)"><rect x="22" y="7.5" width="0.8" height="2.25" fill="#000"/><rect x="22" y="10.25" width="0.8" height="2.25" fill="#000"/><rect x="23.25" y="7.5" width="0.8" height="5" fill="#000"/><rect x="24.5" y="7.5" width="0.8" height="2.25" fill="#000"/><rect x="24.5" y="10.25" width="0.8" height="2.25" fill="#000"/></g><g transform="rotate(146.31 15 10)"><rect x="22" y="7.5" width="0.8" height="5" fill="#000"/><rect x="23.25" y="7.5" width="0.8" height="2.25" fill="#000"/><rect x="23.25" y="10.25" width="0.8" height="2.25" fill="#000"/><rect x="24.5" y="7.5" width="0.8" height="5" fill="#000"/></g>',
+      it: '<rect x="0" y="0" width="10" height="20" fill="#009246"/><rect x="10" y="0" width="10" height="20" fill="#fff"/><rect x="20" y="0" width="10" height="20" fill="#CE2B37"/>',
+      id: '<rect x="0" y="0" width="30" height="10" fill="#CE1126"/><rect x="0" y="10" width="30" height="10" fill="#fff"/>',
+      he: '<rect x="0" y="0" width="30" height="20" fill="#fff"/><rect x="0" y="2.2" width="30" height="2.6" fill="#0038B8"/><rect x="0" y="15.2" width="30" height="2.6" fill="#0038B8"/><g fill="none" stroke="#0038B8" stroke-width="0.7"><polygon points="15,6.5 18.03,11.75 11.97,11.75"/><polygon points="15,13.5 11.97,8.25 18.03,8.25"/></g>',
+    };
+
     function enhance(select) {
       if (select._dd || select.multiple || select.hidden || !select.parentNode) return;
       select._dd = true;
@@ -1330,7 +1350,9 @@ void main() {
       btn.setAttribute("role", "combobox"); btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
       const valueEl = document.createElement("span"); valueEl.className = "dd-value";
       const codeEl = document.createElement("span"); codeEl.className = "dd-code";
-      btn.innerHTML = isLang ? ICON("dd-globe", '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.900 3.900 5.900 3.900 9s-1.300 6.100-3.900 9c-2.600-2.900-3.900-5.900-3.900-9S9.400 5.900 12 3z"/>') : "";
+      // the language button shows the flag of the language in use (sync fills it in)
+      btn.innerHTML = isLang ? '<svg class="dd-flag" viewBox="0 0 30 20" aria-hidden="true"></svg>' : "";
+      const flagEl = btn.querySelector(".dd-flag");
       btn.append(valueEl); if (isLang) btn.append(codeEl);
       btn.insertAdjacentHTML("beforeend", ICON("dd-chev", '<path d="M6 9l6 6 6-6"/>'));
       const panel = document.createElement("div"); panel.className = "dd-panel"; panel.hidden = true;
@@ -1348,6 +1370,7 @@ void main() {
         const o = select.options[select.selectedIndex];
         valueEl.textContent = o ? o.textContent : "";
         codeEl.textContent = (valueProp.get.call(select) || "").toUpperCase();
+        if (flagEl) flagEl.innerHTML = FLAGS[valueProp.get.call(select)] || "";
         btn.disabled = select.disabled;
         const name = select.getAttribute("aria-label") || (select.labels && select.labels[0] ? select.labels[0].textContent.trim() : "");
         if (name) { btn.setAttribute("aria-label", name + (o ? ": " + o.textContent : "")); list.setAttribute("aria-label", name); }
@@ -1375,6 +1398,7 @@ void main() {
         Array.from(select.options).forEach((o, i) => {
           if (o.hidden) return;
           const li = document.createElement("li"); li.className = "dd-opt"; li.id = list.id + "-" + i; li.dataset.index = i; li.setAttribute("role", "option"); li.textContent = o.textContent;
+          if (isLang && FLAGS[o.value]) li.insertAdjacentHTML("afterbegin", '<svg class="dd-flag" viewBox="0 0 30 20" aria-hidden="true">' + FLAGS[o.value] + "</svg>");
           if (o.lang) li.lang = o.lang;
           if (o.disabled) li.setAttribute("aria-disabled", "true");
           li.setAttribute("aria-selected", String(i === select.selectedIndex));
@@ -1560,7 +1584,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=57";
+      const s = document.createElement("script"); s.src = "staff.js?v=58";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
