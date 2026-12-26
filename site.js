@@ -911,7 +911,7 @@ void main() {
   }
   // ---- photo frames: each frame takes the shape of its photo, so the whole photo shows with no bands and no cropping ----
   (function () {
-    const AR = {"beach_day_party":1.517,"beach_dj_live":1.501,"beach_drone_map":1.333,"beach_fire_show":1.499,"beach_lounge_day":1.501,"beach_night_guests":1.501,"beach_pool_night":1.333,"drone_center":1.778,"drone_parking":1.773,"drone_wide":1.773,"forest_aerial_day":0.563,"gfloor_bamboo":1.501,"gfloor_lasers":1.5,"halfmoon-festival-logo":6.897,"halfmoon-seal":1,"icon-512":1,"og":1.905,"past_canopy":1.181,"past_lasers":1.662,"past_main_blue":1.501,"past_stage_night":1.501,"past_stage_wide":1.501,"poster_2027":0.563,"prime_canopy":1.778,"prime_vip":1.772,"security":1.6,"site_map":2.661,"the_cave":1.341};
+    const AR = {"beach_day_party":1.517,"beach_dj_live":1.501,"beach_drone_map":1.333,"beach_fire_show":1.499,"beach_lounge_day":1.501,"beach_night_guests":1.501,"beach_pool_moon":0.8,"drone_center":1.778,"drone_parking":1.773,"drone_wide":1.773,"forest_aerial_day":0.563,"gfloor_bamboo":1.501,"gfloor_lasers":1.5,"halfmoon-festival-logo":6.897,"halfmoon-seal":1,"icon-512":1,"og":1.905,"past_canopy":1.181,"past_lasers":1.662,"past_main_blue":1.501,"past_stage_night":1.501,"past_stage_wide":1.501,"poster_2027":0.563,"prime_canopy":1.778,"prime_vip":1.772,"security":1.6,"site_map":2.661,"the_cave":1.341};
     const fit = (img) => {
       const frame = img.closest(".frame"); if (!frame || (!frame.classList.contains("fit") && getComputedStyle(img).objectFit === "cover")) return;   // tile grids fill their tiles instead
       const key = (img.getAttribute("src") || "").replace(/^.*\//, "").replace(/\.\w+(\?.*)?$/, "");
@@ -1584,7 +1584,7 @@ void main() {
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=58";
+      const s = document.createElement("script"); s.src = "staff.js?v=59";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -2067,7 +2067,7 @@ void main() {
         past_stage_wide: ["forest", 0, 0, "Halfmoon Magic Forest"], past_stage_night: ["forest", 0, 0, "Halfmoon Magic Forest"],
         past_lasers: ["forest", 0, 0, "Halfmoon Magic Forest"],
         beach_lounge_day: ["beach", 0, 0, "Harmony Beach Club · Lounge"], beach_night_guests: ["beach", 0, 0, "Harmony Beach Club · Night"],
-        beach_pool_night: ["beach", 250, 388, "Harmony Beach Club · Pool"],
+        beach_pool_moon: ["beach", 250, 388, "Harmony Beach Club · Pool"],
         beach_day_party: ["beach", 380, 388, "Harmony Beach Club · Beachfront"],
         beach_dj_live: ["beach", 470, 388, "Harmony Beach Club · DJ Booth"],
         beach_fire_show: ["beach", 560, 388, "Harmony Beach Club · Beachfront"],

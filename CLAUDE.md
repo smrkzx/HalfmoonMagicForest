@@ -34,7 +34,8 @@ Everything published so far is in this repository, and the live backend matches 
 ## Rules for every change
 
 - **Version bump on every publish:** the same number in `CACHE` in `sw.js` (`venue-deck-vN`), in `?v=N` on `site.css`, `site.js` and `rays.js` in `index.html`, and in `staff.js?v=N` inside `openStaff` in `site.js`. Read the current number from `sw.js`. Without it, visitors get a new page with an old script.
-- A replaced image needs a new file name, or browsers keep the old copy.
+- A replaced image needs a new file name, or browsers keep the old copy. Also rename it in `AR` and the photo list in `site.js`, and in `ASSETS` in `sw.js`.
+- New photos come from https://www.halfmoonfestival.com and should be from 2025 or later (owner's request, 26 December 2026). Only use a photo for a named venue when the place is certain: beach club photos carry the Harmony mark, Magic Forest photos the Halfmoon mark.
 - The site promotes the **venue**, not the festival. Say "Magic Forest", never "jungle".
 - Do not invent facts: no made-up bookings, quotes, capacities or prices.
 - Every text shown to visitors needs all 15 languages. New translations have not been checked by native speakers.
