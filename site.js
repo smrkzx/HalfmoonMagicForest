@@ -565,7 +565,7 @@
     document.getElementById("acctPanel").hidden = true;
     document.getElementById("acctBtn").setAttribute("aria-expanded", "false");
     if (!staffLoading) staffLoading = new Promise((ok, fail) => {
-      const s = document.createElement("script"); s.src = "staff.js?v=41";
+      const s = document.createElement("script"); s.src = "staff.js?v=42";
       s.onload = ok; s.onerror = () => { staffLoading = null; s.remove(); fail(); };
       document.head.appendChild(s);
     });
@@ -1210,42 +1210,197 @@
     document.querySelectorAll(".proof-tab").forEach((x) => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on); });
     document.querySelectorAll(".proof-gallery").forEach((g) => { g.hidden = g.dataset.site !== b.dataset.site; });
   }));
-  // hero: the photo changes every 5 seconds with a soft cross-fade
+  // hero carousel: the React Bits "Carousel" (scale effect, timer bars, arrows, loop) rebuilt without React.
+  // Same spring, drag and swipe behaviour; the cards are the venue photos with their names.
   (function () {
     const fig = document.getElementById("heroPhoto"); if (!fig) return;
-    const frame = fig.querySelector(".frame"), img = frame.querySelector("img"), cap = document.getElementById("heroCap"), dots = document.getElementById("heroDots");
-    const SLIDES = [
-      ["gfloor_lasers", "G-Floor bamboo arch stage with lasers and a full crowd", null],
-      ["past_stage_wide", "Main stage and crowd at Halfmoon Magic Forest", "Halfmoon Magic Forest"],
-      ["prime_canopy", "Prime Stage white Star Canopy from above", "Prime Stage"],
-      ["the_cave", "The Cave underground Magic Forest stage", "The Cave"],
-      ["past_canopy", "Full dance floor under the decorated canopy", "Halfmoon Magic Forest"],
-      ["beach_day_party", "Day party crowd at Harmony Beach Club", "Harmony Beach Club"]
+    const SLIDES = [   // [photo, what it shows, name on the card, number of the translated line under it]
+      ["gfloor_lasers", "G-Floor bamboo arch stage with lasers and a full crowd", "G-Floor", 13],
+      ["past_stage_wide", "Main stage and crowd at Halfmoon Magic Forest", "Halfmoon Magic Forest", 0],
+      ["prime_canopy", "Prime Stage white Star Canopy from above", "Prime Stage", 36],
+      ["the_cave", "The Cave underground Magic Forest stage", "The Cave", 0],
+      ["past_canopy", "Full dance floor under the decorated canopy", "Halfmoon Magic Forest", 0],
+      ["beach_day_party", "Day party crowd at Harmony Beach Club", "Harmony Beach Club", 64]
     ];
-    const firstCap = cap.innerHTML;
-    let i = 0, timer = null, busy = false;
-    SLIDES.forEach((s, n) => { const d = document.createElement("i"); if (!n) d.className = "on"; dots.appendChild(d); });
-    const go = (n) => {
-      if (busy) return; busy = true;
-      const s = SLIDES[n], src = "img/" + s[0] + ".jpg", next = new Image();
-      next.className = "slide-next"; next.alt = "";
-      next.onload = () => {
-        frame.appendChild(next);
-        requestAnimationFrame(() => requestAnimationFrame(() => next.classList.add("in")));
-        setTimeout(() => {
-          img.src = src; img.alt = s[1];
-          if (s[2]) cap.textContent = s[2]; else cap.innerHTML = firstCap;
-          [...dots.children].forEach((d, x) => d.classList.toggle("on", x === n));
-          i = n;
-          setTimeout(() => { next.remove(); busy = false; }, 120);
-        }, 1000);
-      };
-      next.onerror = () => { busy = false; };
-      next.src = src;
+    const COUNT = SLIDES.length, DELAY = 5000, GAP = 16, RATIO = 1.5, PEEK = 20, STIFFNESS = 150, DAMPING = 24;
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const wrap = (v) => ((v % COUNT) + COUNT) % COUNT;
+    const nearest = (o) => wrap(o + COUNT / 2) - COUNT / 2;
+    const smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+    const make = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; return n; };
+    const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    const root = make("div", "carousel-container hero-carousel"), stage = make("div", "carousel-stage"), viewport = make("div", "carousel-viewport");
+    root.setAttribute("role", "region"); root.setAttribute("aria-roledescription", "carousel"); root.setAttribute("aria-label", "Venue photos"); root.tabIndex = 0;
+    viewport.dataset.draggable = "true"; viewport.setAttribute("aria-live", "off");
+    const slides = SLIDES.map((sl, n) => {
+      const slide = make("div", "carousel-slide"), card = make("div", "carousel-card has-image"), img = make("img", "carousel-image");
+      slide.setAttribute("role", "group"); slide.setAttribute("aria-roledescription", "slide"); slide.setAttribute("aria-label", (n + 1) + " / " + COUNT);
+      img.alt = sl[1]; img.draggable = false; img.decoding = "async";
+      if (n < 2 || n === COUNT - 1) img.src = "img/" + sl[0] + ".jpg"; else img.dataset.src = "img/" + sl[0] + ".jpg";   // the rest load a moment later
+      const text = make("div", "carousel-text"), title = make("div", "carousel-title"); title.textContent = sl[2]; text.appendChild(title);
+      const from = sl[3] && document.querySelector('.t-en[data-i="' + sl[3] + '"]');
+      if (from) {   // the line under the name is a caption the page already has in every language
+        const p = make("p", "carousel-description");
+        p.appendChild(from.cloneNode(true)); if (from.nextElementSibling) p.appendChild(from.nextElementSibling.cloneNode(true));
+        text.appendChild(p);
+      }
+      card.append(img, make("span", "carousel-scrim"), text, make("span", "carousel-card-rim"));
+      slide.appendChild(card);
+      slide.addEventListener("click", () => { if (n !== state.shown) goTo(n); });
+      viewport.appendChild(slide);
+      return slide;
+    });
+    stage.appendChild(viewport);
+    const controls = make("div", "carousel-controls"), bars = make("div", "carousel-bars");
+    const arrow = (label, path, dir) => {
+      const btn = make("button", "carousel-arrow"); btn.type = "button"; btn.setAttribute("aria-label", label);
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
+      btn.addEventListener("click", () => step(dir));
+      return btn;
     };
-    const paused = () => document.hidden || frame.matches(":hover, :focus") || document.querySelector("#lightbox.open");
-    const start = () => { stop(); timer = setInterval(() => { if (!paused()) go((i + 1) % SLIDES.length); }, 5000); };
-    const stop = () => { if (timer) clearInterval(timer); timer = null; };
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) start();
+    const fills = SLIDES.map((sl, n) => {
+      const bar = make("button", "carousel-bar"), track = make("span", "carousel-bar-track"), fill = make("span", "carousel-bar-fill");
+      bar.type = "button"; bar.setAttribute("aria-label", sl[2] + " (" + (n + 1) + " / " + COUNT + ")");
+      bar.addEventListener("click", () => goTo(n));
+      track.appendChild(fill); bar.appendChild(track); bars.appendChild(bar);
+      return fill;
+    });
+    controls.append(arrow("Previous photo", "M15 6l-6 6 6 6", -1), bars, arrow("Next photo", "M9 6l6 6-6 6", 1));
+    root.append(stage, controls);
+    Array.from(fig.children).forEach((c) => { c.hidden = true; });   // the plain photo stays in the page for the photo viewer and for browsers without scripts
+    fig.appendChild(root);
+    setTimeout(() => slides.forEach((sl) => { const im = sl.querySelector("img"); if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } }), 1500);
+
+    const g = { width: 0, card: 0, span: 0, inset: 0, bleed: 0 };
+    const state = { p: 0, v: 0, target: 0, shown: 0, elapsed: 0, hovered: false, focused: false, visible: true, drag: null, wheeling: false, wheelTimer: 0, suppress: false, last: 0 };
+    let raf = 0;
+
+    function layout() {
+      const box = stage.getBoundingClientRect(); if (!box.width) return;
+      const room = Math.max(0, Math.min(box.left, document.documentElement.clientWidth - box.right));   // never wider than the page
+      g.width = box.width;
+      g.card = Math.max(40, g.width - clamp(PEEK, 0, g.width * 0.2) * 2);
+      g.bleed = Math.round(Math.min(48, g.card * 0.12, room));
+      g.inset = g.bleed + (g.width - g.card) / 2;
+      g.span = g.card + GAP;
+      const h = g.card / RATIO;
+      viewport.style.height = h + "px";
+      viewport.style.marginInline = -g.bleed + "px";
+      const stops = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1].map((t) => [smoother(t).toFixed(3), (t * g.inset).toFixed(1)]);
+      const mask = "linear-gradient(to right, " + stops.map((x) => "rgba(0,0,0," + x[0] + ") " + x[1] + "px").concat(stops.slice().reverse().map((x) => "rgba(0,0,0," + x[0] + ") calc(100% - " + x[1] + "px)")).join(", ") + ")";
+      viewport.style.maskImage = mask; viewport.style.webkitMaskImage = mask;
+      slides.forEach((sl) => { sl.style.left = g.inset + "px"; sl.style.width = g.card + "px"; sl.style.height = h + "px"; });
+      controls.style.width = g.card + "px";
+      root.style.setProperty("--carousel-scale", clamp(g.card / 300, 0.86, 1));
+      apply();
+    }
+    function apply() {
+      for (let i = 0; i < COUNT; i++) {
+        const offset = nearest(i - state.p), distance = Math.abs(offset), near = Math.min(distance, 1);
+        let x = offset * g.span;
+        const visible = x > -(g.inset + g.card + 2) && x < g.width + g.bleed * 2 - g.inset + 2;
+        x -= Math.sign(offset) * near * g.card * 0.06;
+        const st = slides[i].style;
+        st.transform = "translate3d(" + x + "px, 0, 0) scale(" + (1 - 0.12 * near) + ")";
+        st.opacity = String(1 - 0.5 * near);
+        st.visibility = visible ? "visible" : "hidden";
+        st.zIndex = String(10 - Math.min(9, Math.round(distance * 2)));
+        st.setProperty("--carousel-focus", String(1 - near * near * (3 - 2 * near)));
+      }
+      const progress = reduce ? 1 : clamp(state.elapsed / DELAY, 0, 1);
+      fills.forEach((f, i) => { f.style.transform = "scaleX(" + (i < state.shown ? 1 : i === state.shown ? progress : 0) + ")"; });
+    }
+    function announce() {
+      const index = wrap(Math.round(state.target));
+      if (index === state.shown) return;
+      state.shown = index;
+      slides.forEach((sl, n) => { if (n === index) sl.dataset.current = "true"; else delete sl.dataset.current; });
+      Array.from(bars.children).forEach((bar, n) => { if (n === index) bar.setAttribute("aria-current", "true"); else bar.removeAttribute("aria-current"); });
+    }
+    const paused = () => state.hovered || state.focused || !!state.drag || state.wheeling || !state.visible || document.hidden || !!document.querySelector("#lightbox.open, dialog[open]");
+    function tick(now) {
+      raf = 0;
+      const dt = state.last ? Math.min(0.05, (now - state.last) / 1000) : 1 / 60;
+      state.last = now;
+      let busy = false;
+      if (!(state.drag && state.drag.moved) && !state.wheeling) {
+        if (reduce) { state.p = state.target; state.v = 0; }
+        else {
+          const steps = Math.ceil(dt * 240), h = dt / steps;
+          for (let k = 0; k < steps; k++) { state.v += (STIFFNESS * (state.target - state.p) - DAMPING * state.v) * h; state.p += state.v * h; }
+          if (Math.abs(state.target - state.p) < 0.0004 && Math.abs(state.v) < 0.004) { state.p = state.target; state.v = 0; } else busy = true;
+        }
+        if (!busy) { state.target = wrap(Math.round(state.target)); state.p = state.target; }
+      }
+      if (!reduce && !paused()) { state.elapsed += dt * 1000; if (state.elapsed >= DELAY) step(1); busy = true; }
+      apply();
+      if (busy) raf = requestAnimationFrame(tick); else state.last = 0;
+    }
+    const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    function moveTo(target) { state.target = target; state.elapsed = 0; announce(); apply(); wake(); }
+    function step(dir) { moveTo(Math.round(state.target) + dir); }
+    function goTo(index) { const current = Math.round(state.target); moveTo(current + nearest(clamp(index, 0, COUNT - 1) - wrap(current))); }
+
+    viewport.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      state.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p: state.p, from: 0, moved: false, samples: [] };
+    });
+    viewport.addEventListener("pointermove", (e) => {
+      const drag = state.drag; if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dy) > Math.abs(dx)) { state.drag = null; return; }   // an up-and-down swipe scrolls the page
+        drag.moved = true; drag.x = e.clientX; drag.p = state.p; drag.from = Math.round(state.target);
+        try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
+        viewport.dataset.dragging = "true";
+      }
+      state.p = drag.p - (e.clientX - drag.x) / g.span; state.v = 0; state.target = Math.round(state.p);
+      drag.samples.push([e.timeStamp, e.clientX]); if (drag.samples.length > 8) drag.samples.shift();
+      announce(); apply();
+    });
+    const pointerEnd = (e) => {
+      const drag = state.drag; if (!drag || e.pointerId !== drag.id) return;
+      state.drag = null; delete viewport.dataset.dragging;
+      if (!drag.moved) { wake(); return; }
+      state.suppress = true; setTimeout(() => { state.suppress = false; }, 0);
+      const sample = drag.samples.find((x) => e.timeStamp - x[0] < 90) || [e.timeStamp, e.clientX];
+      const velocity = clamp(((sample[1] - e.clientX) / Math.max(16, e.timeStamp - sample[0])) * (1000 / g.span), -12, 12), travelled = state.p - drag.from;
+      let target = Math.round(state.p + velocity * 0.2);
+      if (target === drag.from) { if (Math.abs(velocity) > 0.8) target += Math.sign(velocity); else if (Math.abs(travelled) > 0.18) target += Math.sign(travelled); }
+      state.v = velocity;
+      moveTo(target);
+    };
+    viewport.addEventListener("pointerup", pointerEnd);
+    viewport.addEventListener("pointercancel", pointerEnd);
+    viewport.addEventListener("click", (e) => { if (!state.suppress) return; e.preventDefault(); e.stopPropagation(); state.suppress = false; }, true);
+    viewport.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;   // only a sideways scroll moves the cards
+      e.preventDefault();
+      state.p += e.deltaX / g.span; state.v = 0; state.wheeling = true; state.target = Math.round(state.p);
+      announce(); apply();
+      clearTimeout(state.wheelTimer);
+      state.wheelTimer = setTimeout(() => { state.wheeling = false; moveTo(Math.round(state.p)); }, 120);
+    }, { passive: false });
+    root.addEventListener("keydown", (e) => {
+      const rtl = getComputedStyle(root).direction === "rtl";
+      const keys = { ArrowRight: () => step(rtl ? -1 : 1), ArrowLeft: () => step(rtl ? 1 : -1), Home: () => goTo(0), End: () => goTo(COUNT - 1) };
+      if (!keys[e.key]) return;
+      e.preventDefault(); keys[e.key]();
+    });
+    root.addEventListener("mouseenter", () => { state.hovered = true; });
+    root.addEventListener("mouseleave", () => { state.hovered = false; wake(); });
+    root.addEventListener("focusin", () => { try { state.focused = root.matches(":focus-visible") || !!root.querySelector(":focus-visible"); } catch (err) { state.focused = false; } });
+    root.addEventListener("focusout", (e) => { if (root.contains(e.relatedTarget)) return; state.focused = false; wake(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { state.last = 0; wake(); } });
+    if ("ResizeObserver" in window) new ResizeObserver(layout).observe(stage);
+    window.addEventListener("resize", layout);
+    if ("IntersectionObserver" in window) new IntersectionObserver((es) => { state.visible = es.some((x) => x.isIntersecting); if (state.visible) wake(); }).observe(root);
+    // the timer waits while a pop-up window is open, and picks up again when it closes
+    setInterval(() => { if (!raf && !reduce && !paused()) wake(); }, 1000);
+
+    slides[0].dataset.current = "true"; bars.children[0].setAttribute("aria-current", "true");
+    layout(); wake();
   })();
 })();
